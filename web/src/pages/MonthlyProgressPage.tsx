@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorNotice } from '../components/ErrorNotice'
+import { ProgressDashboard } from '../components/ProgressDashboard'
 import { StreakBadge } from '../components/StreakBadge'
 import { dayOfMonth, formatMonthYear } from '../lib/dates'
 import { monthCells, monthSummary, progressApi, shiftMonth, type DayCell, type MonthlyProgress } from '../lib/progress'
@@ -132,6 +133,7 @@ export function MonthlyProgressPage() {
       <div className="page progress-body">
         {/* F-08 §6: the Streak badge is on Today and Progress, and Progress links to History. */}
         <StreakBadge />
+        <ProgressDashboard />
         <div className="calendar-card">
           <div className="cal-head">
             <Arrow
