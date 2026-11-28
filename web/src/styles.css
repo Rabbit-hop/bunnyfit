@@ -2073,6 +2073,8 @@ button.bottom-nav-item {
 /* S-05 My Plan (issue #124): the day summary uses the search-icon pink, and the cards have a 2 px outline */
 .plan-page .day-summary {
   background: var(--color-pink);
+  /* dark outline, as thick as the other My Plan cards (2 px) */
+  border: 2px solid var(--color-text);
 }
 
 .plan-page .calendar-card,
