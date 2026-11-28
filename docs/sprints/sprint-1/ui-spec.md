@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.10
+**Document Version:** 0.17.11
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -46,6 +46,7 @@
 | **0.17.8** | 29 Nov 2026 | Navigation (behavior change, not styling): the Profile item of the participant bottom bar now opens S-07 Profile on `/profile` (implemented in issue #71) instead of the notice "Profile is coming in Sprint 2."; the notice (`nav-coming-soon`) is removed. This supersedes the "placeholder page" wording for Profile in the Scope line and Sections 2 and 4 (Navigation), which were not rewritten. E2E: the bottom-bar test in `tests/e2e/plan_ui.spec.ts` now expects `/profile` and `profile-page`. | Onsinee | Draft (review-pending) |
 | **0.17.9** | 29 Nov 2026 | S-04 Add exercise, issue #124 (styling only; no markup, behavior or test-id change): every blue button in the dialog looks like the active "All modes" pill, page fill blue `--color-cloud` with a 2 px `--color-text` outline: the chosen tab, chosen mode pill, chosen template card, chosen repeat day and the primary buttons (Save `plan-save`, Retry). Supersedes the 2 px `--color-primary` outlines of 0.17.5 and 0.17.6 inside this dialog; the edit dialog keeps them. Checked by a screenshot at 360 px on the local dev server. | Onsinee | Draft (review-pending) |
 | **0.17.10** | 29 Nov 2026 | Issue #124, styling only. Supersedes the picture part of 0.17.0 and 0.17.7: the sub-page background (every screen except Loading, S-01 Login, S-07 Profile) is drawn in CSS with no image: a 72 px light-blue band (`#dfe9fd`), 6 px light-blue side edges, and a light-blue grid (`#dce4fc`, 2 px lines, 28 px cells) on white (`#fcfdfe`) below the band; colours sampled from the design picture `Background_Mobile_Sub.png`. `Background_Mobile_Sub_Grid.png` (added in 0.17.7) is removed; `Background_Mobile_Sub.png` stays in the repository as the design reference but is no longer used by the stylesheet. Checked by screenshots of Today and My Plan at 360 px on the local dev server. | Onsinee | Draft (review-pending) |
+| **0.17.11** | 29 Nov 2026 | S-05 My Plan, issue #124 (layout only; same link, text, target `/schedule` and test id `plan-schedule-link`): "Schedule & reminders" moves from the page header to the top right of the day panel, the card under the day summary with "Add exercise"; it shows in every panel state (loading, error, empty, list). The 1.5rem header padding of 0.17.7 is removed since the header holds only the title now. Checked by a screenshot at 360 px on the local dev server. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 

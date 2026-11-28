@@ -1944,9 +1944,11 @@ button.bottom-nav-item {
   background: var(--color-sky);
 }
 
-/* S-05 My Plan (issue #124): "Schedule & reminders" starts below the header band at any bar height */
-.plan-page .page-holder {
-  padding-top: 1.5rem;
+/* S-05 My Plan (issue #124): "Schedule & reminders" sits at the top of the day panel, under the day summary */
+.day-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
 }
 
 /* S-05 My Plan (issue #124): the day summary uses the search-icon pink, and the cards have a 2 px outline */

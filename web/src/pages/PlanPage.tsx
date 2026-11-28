@@ -131,9 +131,6 @@ export function PlanPage() {
     <section className="plan-page" data-testid="plan-page">
       <header className="page-holder">
         <h2>My Plan</h2>
-        <Link to="/schedule" className="btn btn-secondary" data-testid="plan-schedule-link">
-          Schedule &amp; reminders
-        </Link>
       </header>
 
       {selected && (
@@ -168,6 +165,11 @@ export function PlanPage() {
       )}
 
       <div className="day-panel">
+        <div className="day-panel-actions">
+          <Link to="/schedule" className="btn btn-secondary" data-testid="plan-schedule-link">
+            Schedule &amp; reminders
+          </Link>
+        </div>
         {state === 'loading' && (
           <div className="skeleton-rows" data-testid="plan-loading" aria-busy="true">
             <div className="skeleton" />
