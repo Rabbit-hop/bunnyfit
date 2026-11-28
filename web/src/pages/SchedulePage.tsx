@@ -191,12 +191,15 @@ export function SchedulePage() {
     <section className="schedule-page" data-testid="schedule-page">
       <header className="page-holder">
         <h2>Schedule &amp; reminders</h2>
-        <Link to="/plan" className="btn btn-secondary" data-testid="schedule-back">
-          Back to My Plan
-        </Link>
       </header>
 
       <div className="page schedule-panel">
+        {/* Back link sits inside the card, as "Schedule & reminders" does on My Plan (issue #124) */}
+        <div className="schedule-panel-actions">
+          <Link to="/plan" className="btn btn-secondary" data-testid="schedule-back">
+            Back to My Plan
+          </Link>
+        </div>
         <div className="schedule-head">
           <div className="cal-toggle" role="group" aria-label="Schedule view">
             {(['week', 'month'] as const).map((v) => (

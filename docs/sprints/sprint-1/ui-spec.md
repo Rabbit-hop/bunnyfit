@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.36
+**Document Version:** 0.17.37
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -72,6 +72,7 @@
 | **0.17.34** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling only): the pink day summary card (date, "N exercises planned", Add exercise) has a 2 px dark outline (`--color-text`), the same thickness as the other My Plan cards. | Onsinee | Draft (review-pending) |
 | **0.17.35** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling only): the day summary outline uses the same colour as the other My Plan cards (`--color-border`, 2 px) instead of the dark outline of 0.17.34. | Onsinee | Draft (review-pending) |
 | **0.17.36** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling only): the day summary outline is pink, 2 px, using the new token `--color-pink-line` (#f6b3d8), a deeper pink than the card fill `--color-pink` so the outline stays visible. | Onsinee | Draft (review-pending) |
+| **0.17.37** | 29 Nov 2026 | S-06 Schedule & reminders, issue #124 (styling; the Back link moves). In the My Plan style: the title is smaller so it fits the header band in two lines; "Back to My Plan" (`schedule-back`) moves from the header into the top of the schedule card; both cards are white with a 2 px border; the Week / Month switch and the range arrows span the card; day rows are rounded pale-blue rows like the plan cards, today is pink with the pink outline and its "Today" badge stays on the date line; the reminder notice is pink; the Repeat-on circles show in one row like the My Plan cards (chosen = light pink with a 2 px dark outline); the "On" checkbox, which shared the password show/hide class and was positioned outside the card, is a normal row in the form. Checked at 360 px on the local dev server: screenshots of the schedule and the open reminder form, no sideways scroll, no page error. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 

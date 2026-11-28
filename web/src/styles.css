@@ -3059,6 +3059,134 @@ button.bottom-nav-item {
   margin: 0;
 }
 
+/* S-06 Schedule & reminders in the My Plan style (issue #124): white cards with a 2 px border, the title fits
+   in the header band, day rows like the My Plan plan cards, day circles like the My Plan cards */
+.app-shell:has(.session-header) .schedule-page .page-holder h2 {
+  max-width: 8.5rem;
+  font-size: 1.15rem;
+}
+
+.schedule-page .page-holder {
+  margin-bottom: 0;
+}
+
+.schedule-page .schedule-panel,
+.schedule-page .reminder-panel {
+  padding: 0.9rem 0.8rem 0.8rem;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 20px;
+}
+
+/* Week | Month switch and the range arrows span the card, as on the My Plan calendar */
+.schedule-page .schedule-head {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.schedule-page .schedule-head .cal-toggle {
+  margin-bottom: 0;
+}
+
+.schedule-page .schedule-nav {
+  justify-content: space-between;
+}
+
+.schedule-page .schedule-nav .cal-title {
+  flex: 1;
+  text-align: center;
+}
+
+.schedule-panel-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.schedule-page .schedule-days {
+  gap: 0.5rem;
+}
+
+.schedule-page .schedule-day {
+  padding: 0.65rem 0.9rem;
+  background: var(--color-sky);
+  border: 2px solid var(--color-border);
+  border-radius: 18px;
+}
+
+.schedule-page .schedule-today {
+  background: var(--color-pink);
+  border-color: var(--color-pink-line);
+  outline: none;
+}
+
+.schedule-page .schedule-date .badge {
+  margin-left: 0.35rem;
+  white-space: nowrap;
+}
+
+.schedule-page .reminder-notice {
+  background: var(--color-pink);
+  border: 2px solid var(--color-pink-line);
+  border-radius: 14px;
+}
+
+.schedule-page .reminder-row {
+  background: var(--color-sky);
+  border: 2px solid var(--color-border);
+  border-radius: 18px;
+}
+
+/* Repeat-on circles: one row, short day names, light pink with a 2 px dark outline when chosen */
+.reminder-form .day-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0 0;
+}
+
+.reminder-form .day-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 52px;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.reminder-form .day-chip-on {
+  background: var(--color-pink);
+  border: 2px solid var(--color-text);
+}
+
+.reminder-form .day-chip:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* The "On" checkbox shares the class of the password show/hide button (absolute, inside an input);
+   here it is a normal row in the form */
+.reminder-form .input-toggle {
+  position: static;
+  transform: none;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  width: auto;
+  height: auto;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
 @media (max-width: 520px) {
   .schedule-day {
     grid-template-columns: 1fr;
