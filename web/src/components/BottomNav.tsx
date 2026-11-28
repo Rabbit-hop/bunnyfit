@@ -29,10 +29,11 @@ const PARTICIPANT_ITEMS: Item[] = [
 ]
 
 /**
- * A pink bump rises out of the bar under the chosen tab and slides along the bar when another tab is chosen
- * (issue #124, design reference: an animated bottom navigation with a floating circle). It is decoration only
- * (aria-hidden); the tabs stay plain links. The Add button never becomes the chosen tab, so the bump stays
- * where it was; it hides on screens that are not a tab (e.g. History).
+ * The bar has a round notch cut out under the chosen tab, so the lifted tab floats apart from the bar with a gap
+ * around it, and the notch slides along the bar when another tab is chosen (issue #124, design reference: an
+ * animated bottom navigation with a floating circle). It is drawn by the bar's background only; the tabs stay
+ * plain links. Add never becomes the chosen tab, so the notch stays where it was; there is no notch on screens
+ * that are not a tab (e.g. History).
  */
 function useFollow(navRef: React.RefObject<HTMLElement | null>) {
   const location = useLocation()
@@ -69,12 +70,12 @@ export function BottomNav() {
   const items = PARTICIPANT_ITEMS
 
   return (
-    <nav className="bottom-nav" aria-label="Main" ref={navRef}>
-      <span
-        className={`bottom-nav-follow${follow.shown ? ' is-shown' : ''}${follow.animate ? ' is-animated' : ''}`}
-        style={{ transform: `translateX(${follow.x}px)` }}
-        aria-hidden="true"
-      />
+    <nav
+      className={`bottom-nav${follow.shown ? ' is-notched' : ''}${follow.animate ? ' is-animated' : ''}`}
+      style={{ '--notch-x': `${follow.x}px` } as React.CSSProperties}
+      aria-label="Main"
+      ref={navRef}
+    >
       {items.map((item) =>
         item.center ? (
           <Link

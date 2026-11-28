@@ -379,56 +379,49 @@ body {
   background: transparent;
 }
 
-/* The bump under the chosen tab: a pink circle in the bar colour rising out of the bar, joined to the bar's top
-   edge by two concave shoulders, sliding to the chosen tab (left edge of the element = centre of the tab).
-   Circle radius 32 px, centre 20 px below the bar top (where the lifted tab sits), so it meets the top edge
-   25 px either side of the centre; the shoulders sit just outside that. */
-.bottom-nav-follow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  width: 0;
-  height: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
+/* The notch under the chosen tab (issue #124): the bar's pink is drawn by ::before, masked with a round hole
+   centred on the lifted tab (centre 20 px below the bar top, radius 31 px = the 23 px tab + an 8 px gap), so the
+   tab floats apart from the bar with the page showing in the gap. --notch-x (the tab centre) is a registered
+   length, so the hole slides when another tab is chosen. The tabs are children of the nav, not of ::before,
+   so the mask never hides them. */
+@property --notch-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
-.bottom-nav-follow.is-shown {
-  opacity: 1;
+@property --notch-r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
-.bottom-nav-follow.is-animated {
+.bottom-nav {
+  --notch-r: 0px;
+  background: transparent;
+  border-top: 0;
+}
+
+.bottom-nav.is-notched {
+  --notch-r: 31px;
+}
+
+.bottom-nav.is-animated {
   transition:
-    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 0.2s ease;
+    --notch-x 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    --notch-r 0.25s ease;
 }
 
-.bottom-nav-follow::before {
+.bottom-nav::before {
   content: '';
   position: absolute;
-  top: -13px;
-  left: -32px;
-  width: 64px;
-  height: 64px;
+  inset: 0;
+  z-index: 0;
   background: var(--color-pink);
-  border-radius: 50%;
-}
-
-.bottom-nav-follow::after {
-  /* Both shoulders in one box. Each is a 12 px fillet tangent to the bar's top edge and to the circle: its
-     centre is 12 px above the bar and 44 px (32 + 12) from the circle centre, i.e. 31 px either side; it ends
-     where it touches the circle, about 22 px from the centre. Extends 1 px into the bar so no seam shows. */
-  content: '';
-  position: absolute;
-  top: -12px;
-  left: -31px;
-  width: 62px;
-  height: 13px;
-  background:
-    radial-gradient(circle at 0 0, transparent 11.5px, var(--color-pink) 12px) left top / 9px 13px no-repeat,
-    radial-gradient(circle at 100% 0, transparent 11.5px, var(--color-pink) 12px) right top / 9px 13px no-repeat;
+  border-top: 1px solid var(--color-border);
+  pointer-events: none;
+  -webkit-mask: radial-gradient(circle at var(--notch-x) 20px, transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px));
+  mask: radial-gradient(circle at var(--notch-x) 20px, transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px));
 }
 
 .bottom-nav-item {
@@ -507,7 +500,7 @@ body {
     transition: none;
   }
 
-  .bottom-nav-follow.is-animated {
+  .bottom-nav.is-animated {
     transition: none;
   }
 
