@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.49
+**Document Version:** 0.17.50
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -85,6 +85,7 @@
 | **0.17.47** | 29 Nov 2026 | Bottom bar, issue #124 (styling / animation only): the notch has rounded corners where the bar edge turns into it (14 px arcs tangent to the bar top and the hole; mask = bar minus hole minus two corner pieces, `mask-composite`); the chosen tab is lifted higher (24 px, was 14; the jump peaks at 32) and is dark (`--color-text`) with a white icon instead of light blue; hole radius 30 px around it. Checked by zoomed screenshots on the local dev server (Progress, My Plan, Profile chosen), no page error. | Onsinee | Draft (review-pending) |
 | **0.17.48** | 29 Nov 2026 | Bottom bar, issue #124 (colours only), after the colours of the design reference: bar dark navy `#1d1b2f` with 18 px rounded top corners (supersedes the pink of 0.17.43); tabs are grey `#4a4a5c` circles with white icons; the chosen tab is navy with a peach `#f6b8a0` icon and a white label; the Add icon is peach with the plus cut out. Colours sampled from the reference image. Checked by a zoomed screenshot on the local dev server, no page error. | Onsinee | Draft (review-pending) |
 | **0.17.49** | 29 Nov 2026 | Bottom bar, issue #124 (colours only): reverts the navy scheme of 0.17.48 at the user's request. The bar is `--color-pink` again with its 1 px top border (no rounded corners); tabs are `--color-cloud` circles with dark icons; the chosen tab is dark (`--color-text`) with a white icon and a dark label; Add is the dark rounded square with the plus cut out. The notch, lift and slide of 0.17.46-0.17.47 are kept. Checked: screenshot of the bar, and the full E2E suite (71 passed) plus `pnpm test` (626 passed in 39 files) and type-check on this branch against the migrated and seeded test database. | Onsinee | Draft (review-pending) |
+| **0.17.50** | 29 Nov 2026 | Bottom bar, issue #124 (styling only): the bar gets its 18 px rounded top corners back (the 1 px top border of 0.17.49 is dropped), and its colours are sampled from the user's reference image: bar `#fecbdb`, tab circles `#e0e9ff` (set on `.bottom-nav` only, so `--color-pink` and `--color-cloud` elsewhere are unchanged). Icons, the dark chosen tab, the Add square and the notch slide are as in 0.17.49. Checked: screenshot of the bar at 360 px on the dev server. Not run: E2E (colour/radius only). | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
