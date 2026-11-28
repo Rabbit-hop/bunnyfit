@@ -370,20 +370,24 @@ body {
 }
 
 .bottom-nav-item.active {
-  transform: translateY(-14px);
-  background: var(--color-cloud);
-  box-shadow: 0 6px 12px rgba(120, 140, 220, 0.4);
+  transform: translateY(-24px);
+  /* the chosen tab is dark with a white icon, floating in the notch */
+  color: #fff;
+  background: var(--color-text);
+  box-shadow: 0 6px 12px rgba(61, 59, 85, 0.35);
 }
 
 .bottom-nav-item.is-center.active {
   background: transparent;
 }
 
-/* The notch under the chosen tab (issue #124): the bar's pink is drawn by ::before, masked with a round hole
-   centred on the lifted tab (centre 20 px below the bar top, radius 31 px = the 23 px tab + an 8 px gap), so the
-   tab floats apart from the bar with the page showing in the gap. --notch-x (the tab centre) is a registered
-   length, so the hole slides when another tab is chosen. The tabs are children of the nav, not of ::before,
-   so the mask never hides them. */
+/* The notch under the chosen tab (issue #124): the bar's pink is drawn by ::before and masked, so the lifted
+   tab floats apart from the bar with the page showing in the gap. Mask = the whole bar minus (a round hole
+   around the tab, plus two corner pieces that round off the bar's edge where it turns into the hole).
+   Geometry (px, from the bar top): the tab (46) is lifted 24, so its centre is 10 below the top; hole radius 30
+   (7 px gap). Each rounded corner is a 14 px arc tangent to the bar top and to the hole: its centre is 14 below
+   the top and 44 (30 + 14) from the hole centre, about 44 px to the side, so the piece to remove is the
+   14 x 14 box between 30 and 44 from the centre, outside that arc. --notch-x (the tab centre) is a registered length, so the whole notch slides. */
 @property --notch-x {
   syntax: '<length>';
   inherits: true;
@@ -403,7 +407,7 @@ body {
 }
 
 .bottom-nav.is-notched {
-  --notch-r: 31px;
+  --notch-r: 30px;
 }
 
 .bottom-nav.is-animated {
@@ -420,8 +424,30 @@ body {
   background: var(--color-pink);
   border-top: 1px solid var(--color-border);
   pointer-events: none;
-  -webkit-mask: radial-gradient(circle at var(--notch-x) 20px, transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px));
-  mask: radial-gradient(circle at var(--notch-x) 20px, transparent var(--notch-r), #000 calc(var(--notch-r) + 0.5px));
+  mask-image:
+    linear-gradient(#000, #000),
+    radial-gradient(circle at var(--notch-x) 10px, #000 var(--notch-r), transparent calc(var(--notch-r) + 0.5px)),
+    radial-gradient(circle at 0 100%, transparent 14px, #000 14.5px),
+    radial-gradient(circle at 100% 100%, transparent 14px, #000 14.5px);
+  mask-size:
+    100% 100%,
+    100% 100%,
+    14px 14px,
+    14px 14px;
+  mask-position:
+    0 0,
+    0 0,
+    calc(var(--notch-x) - 44px) 0,
+    calc(var(--notch-x) + 30px) 0;
+  mask-repeat: no-repeat;
+  /* the bar, minus (hole + both corners) */
+  mask-composite: subtract, add, add;
+}
+
+/* No corner pieces while there is no notch */
+.bottom-nav:not(.is-notched)::before {
+  mask-image: linear-gradient(#000, #000);
+  mask-composite: add;
 }
 
 .bottom-nav-item {
@@ -448,13 +474,13 @@ body {
     transform: translateY(0);
   }
   45% {
-    transform: translateY(-22px);
+    transform: translateY(-32px);
   }
   70% {
-    transform: translateY(-11px);
+    transform: translateY(-21px);
   }
   100% {
-    transform: translateY(-14px);
+    transform: translateY(-24px);
   }
 }
 
