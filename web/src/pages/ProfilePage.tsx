@@ -115,23 +115,34 @@ export function ProfilePage() {
   const [activeAction, setActiveAction] = useState(0)
   const [arcAngles, setArcAngles] = useState(() => ROUND_ACTIONS.map((_, index) => ARC_ANGLES[slotOf(index, 0)]))
 
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+  // Pop-up after "Copy name"; it hides itself after a few seconds
+  const [copyPopup, setCopyPopup] = useState('')
+
+  useEffect(() => {
+    if (!copyPopup) return
+    const timer = window.setTimeout(() => setCopyPopup(''), 2500)
+    return () => window.clearTimeout(timer)
+  }, [copyPopup])
 
   async function copyDisplayName() {
     if (state.status !== 'ready') return
     try {
       await navigator.clipboard.writeText(state.profile.displayName)
-      setCopyStatus('copied')
+      setCopyPopup('Name copied')
     } catch {
-      setCopyStatus('failed')
+      setCopyPopup('Could not copy the name')
     }
   }
 
   function chooseAction(index: number) {
+    // "Copy name" is an action, not a section: it copies the user's own display name and shows a pop-up,
+    // while the chosen section and the circles stay where they are
+    if (ROUND_ACTIONS[index].id === 'copy-name') {
+      void copyDisplayName()
+      return
+    }
     setActiveAction(index)
     setArcAngles((current) => nextAngles(current, index))
-    // Pressing "Copy name" copies the user's own display name, as a copy button does
-    if (ROUND_ACTIONS[index].id === 'copy-name') void copyDisplayName()
   }
   // The weight form opens from the pen button on the My stat card (issue #124); it stays open after a rejected save
   const [editingWeight, setEditingWeight] = useState(false)
@@ -196,6 +207,10 @@ export function ProfilePage() {
 
   return (
     <section className="profile-page" data-testid="profile-page">
+      {/* Always in the page so screen readers announce the text when it appears */}
+      <p className={copyPopup ? 'profile-popup' : 'sr-only'} role="status" data-testid="profile-copy-popup">
+        {copyPopup}
+      </p>
       <header className="page-holder">
         <h2>Profile</h2>
       </header>
@@ -207,6 +222,7 @@ export function ProfilePage() {
           </div>
           {ROUND_ACTIONS.map((a, index) => {
             const active = index === activeAction
+            const isAction = a.id === 'copy-name'
             return (
               <button
                 key={a.id}
@@ -214,8 +230,8 @@ export function ProfilePage() {
                 className={active ? 'profile-arc-btn is-active' : 'profile-arc-btn'}
                 style={{ '--arc-angle': `${arcAngles[index]}deg` } as CSSProperties}
                 aria-label={a.label}
-                aria-pressed={active}
-                aria-controls="profile-panel"
+                aria-pressed={isAction ? undefined : active}
+                aria-controls={isAction ? undefined : 'profile-panel'}
                 title={a.label}
                 onClick={() => chooseAction(index)}
                 data-testid={`profile-mock-${a.id}`}
@@ -330,22 +346,6 @@ export function ProfilePage() {
                 )}
               </>
             )}
-          </div>
-        )}
-
-        {ROUND_ACTIONS[activeAction].id === 'copy-name' && (
-          <div className="page profile-card" data-testid="profile-panel-copy-name">
-            <h3 className="profile-card-title">Copy name</h3>
-            <p className="profile-copy-name" data-testid="profile-copy-value">
-              {state.status === 'ready' ? state.profile.displayName : '…'}
-            </p>
-            <p role="status" className="muted" data-testid="profile-copy-status">
-              {copyStatus === 'copied' && 'Copied to the clipboard.'}
-              {copyStatus === 'failed' && 'Could not copy. Select the name and copy it yourself.'}
-            </p>
-            <button type="button" className="btn btn-secondary" onClick={() => void copyDisplayName()} disabled={state.status !== 'ready'} data-testid="profile-copy-again">
-              Copy again
-            </button>
           </div>
         )}
 

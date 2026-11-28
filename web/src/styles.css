@@ -2524,11 +2524,35 @@ button.bottom-nav-item {
   border-top: 1px solid var(--color-border);
 }
 
-.profile-copy-name {
-  margin: 0 0 0.5rem;
-  font-size: 1.4rem;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+/* Pop-up after "Copy name": floats above the bottom bar and hides itself */
+.profile-popup {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: 6.5rem;
+  margin: 0;
+  padding: 0.65rem 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  background: var(--color-text);
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(63, 63, 87, 0.25);
+  transform: translateX(-50%);
+  animation: profile-popup-in 0.25s ease-out;
+}
+
+@keyframes profile-popup-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-popup {
+    animation: none;
+  }
 }
 
 #profile-panel > .profile-menu {
