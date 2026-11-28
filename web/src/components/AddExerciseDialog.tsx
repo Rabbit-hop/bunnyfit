@@ -426,7 +426,75 @@ export function AddExerciseDialog({ onClose, onSaved }: Props) {
 
             {tab === 'library' && (
               <div className="library-picker">
-                <div className="library-filters">
+                {/* Same filter look as the Manager library: category circles, search box, mode pills */}
+                <div className="chip-row" role="group" aria-label="Category">
+                  <button
+                    type="button"
+                    aria-pressed={categoryFilter === ''}
+                    className={categoryFilter === '' ? 'chip-circle active' : 'chip-circle'}
+                    onClick={() => setCategoryFilter('')}
+                    data-testid="picker-category-chip-all"
+                  >
+                    All
+                  </button>
+                  {categories.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      aria-pressed={categoryFilter === c.id}
+                      className={categoryFilter === c.id ? 'chip-circle active' : 'chip-circle'}
+                      onClick={() => setCategoryFilter(c.id)}
+                      data-testid={`picker-category-chip-${c.id}`}
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="search-box picker-search-box">
+                  <span className="search-dot" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="M20 20l-4-4" />
+                    </svg>
+                  </span>
+                  <span className="sr-only">Search by name</span>
+                  <input
+                    id="picker-search"
+                    type="search"
+                    value={search}
+                    placeholder="Search exercises"
+                    onChange={(e) => setSearch(e.target.value)}
+                    data-testid="picker-search"
+                  />
+                </label>
+
+                <div className="chip-row chip-row-pills" role="group" aria-label="Mode">
+                  <button
+                    type="button"
+                    aria-pressed={modeFilter === ''}
+                    className={modeFilter === '' ? 'chip-pill active' : 'chip-pill'}
+                    onClick={() => setModeFilter('')}
+                    data-testid="picker-mode-chip-all"
+                  >
+                    All modes
+                  </button>
+                  {TRACKING_MODES.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={modeFilter === m}
+                      className={modeFilter === m ? 'chip-pill active' : 'chip-pill'}
+                      onClick={() => setModeFilter(m)}
+                      data-testid={`picker-mode-chip-${m}`}
+                    >
+                      {MODE_LABEL[m]}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="sr-only">
+                  {/* Kept for tests and screen readers, as on the Manager library; the circles and pills above are the visible filters */}
                   <label>
                     Category
                     <select
@@ -453,16 +521,6 @@ export function AddExerciseDialog({ onClose, onSaved }: Props) {
                       ))}
                     </select>
                   </label>
-                </div>
-                <div className="field">
-                  <label htmlFor="picker-search">Search by name</label>
-                  <input
-                    id="picker-search"
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    data-testid="picker-search"
-                  />
                 </div>
 
                 {templatesFailed && (
