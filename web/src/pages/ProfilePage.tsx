@@ -2,6 +2,73 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { describeProfileError, parseWeight, profileApi, type Profile } from '../lib/profile'
 
+/*
+ * Mock-up controls (issue #124): the round icon buttons, "Biography" and the menu rows follow the design
+ * reference but have no feature behind them yet. They are buttons with aria-disabled="true" and no handler,
+ * so clicking them does nothing and screen readers announce them as unavailable.
+ */
+const ICONS = {
+  info: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="11" r="2" />
+      <path d="M6.5 16c.6-1.3 1.5-2 2.5-2s1.9.7 2.5 2M14 10h4M14 13.5h4" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M8 4h8v5a4 4 0 0 1-8 0z" />
+      <path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4" />
+    </>
+  ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.6v.7M12 17h.01" />
+    </>
+  ),
+  about: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.5h.01" />
+    </>
+  ),
+  chevron: <path d="M9 6l6 6-6 6" />,
+} as const
+
+function Icon({ name }: { name: keyof typeof ICONS }) {
+  return (
+    <svg className="profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  )
+}
+
+const ROUND_ACTIONS = [
+  { id: 'info', label: 'Profile information', icon: 'info', pos: 'tl' },
+  { id: 'copy-name', label: 'Copy name', icon: 'copy', pos: 'bl' },
+  { id: 'achievements', label: 'Achievements', icon: 'trophy', pos: 'tr' },
+  { id: 'settings', label: 'Settings', icon: 'settings', pos: 'br' },
+] as const
+
+const MENU_ROWS = [
+  { id: 'menu-settings', label: 'Settings', icon: 'settings' },
+  { id: 'menu-help', label: 'Help & FAQ', icon: 'help' },
+  { id: 'menu-about', label: 'About BunnyFit', icon: 'about' },
+] as const
+
 type LoadState = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; profile: Profile }
 
 /**
@@ -76,9 +143,28 @@ export function ProfilePage() {
         <p className="profile-hero-name" data-testid="profile-display-name">
           {state.status === 'ready' ? state.profile.displayName : ' '}
         </p>
-        <div className="profile-avatar">
-          <img src="/character/emoji.png" alt="" />
+        <div className="profile-avatar-wrap">
+          <div className="profile-avatar">
+            <img src="/character/emoji.png" alt="" />
+          </div>
+          {ROUND_ACTIONS.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              className={`profile-round-btn profile-round-${a.pos}`}
+              aria-label={a.label}
+              title={`${a.label} (coming soon)`}
+              aria-disabled="true"
+              data-testid={`profile-mock-${a.id}`}
+            >
+              <Icon name={a.icon} />
+            </button>
+          ))}
         </div>
+        <button type="button" className="profile-bio-btn" aria-disabled="true" title="Biography (coming soon)" data-testid="profile-mock-biography">
+          <Icon name="info" />
+          Biography
+        </button>
       </div>
       <div className="page profile-card">
         {state.status === 'loading' && <p data-testid="profile-loading">Loading…</p>}
@@ -140,6 +226,19 @@ export function ProfilePage() {
           </>
         )}
       </div>
+      <ul className="profile-menu" aria-label="More">
+        {MENU_ROWS.map((row) => (
+          <li key={row.id}>
+            <button type="button" className="profile-menu-row" aria-disabled="true" title={`${row.label} (coming soon)`} data-testid={`profile-mock-${row.id}`}>
+              <span className="profile-menu-icon">
+                <Icon name={row.icon} />
+              </span>
+              <span className="profile-menu-label">{row.label}</span>
+              <Icon name="chevron" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
