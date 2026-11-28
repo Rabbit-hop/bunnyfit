@@ -366,7 +366,8 @@ body {
 
 .bottom-nav-item.active {
   transform: translateY(-14px);
-  background: var(--color-primary);
+  background: var(--color-cloud);
+  border: 2px solid var(--color-text);
   box-shadow: 0 6px 12px rgba(120, 140, 220, 0.4);
 }
 
@@ -723,8 +724,16 @@ body {
   outline-offset: 2px;
 }
 
+/* Blue buttons on every page look like the active "All modes" pill: page fill blue with a 2 px dark
+   outline (issue #124). The Welcome and Login ("Welcome!") buttons keep their own look. */
 .btn-primary {
   color: var(--color-text);
+  background: var(--color-cloud);
+  border: 2px solid var(--color-text);
+}
+
+.btn-primary.welcome-login,
+.btn-primary.login-submit {
   background: var(--color-primary);
   border-color: transparent;
 }
@@ -1217,7 +1226,7 @@ body {
 }
 
 .chip-pill.active {
-  background: var(--color-primary);
+  background: var(--color-cloud);
 }
 
 .chip-circle:focus-visible,
@@ -1515,7 +1524,8 @@ button.bottom-nav-item {
 
 .tab-active {
   font-weight: 600;
-  background: var(--color-primary);
+  background: var(--color-cloud);
+  border: 2px solid var(--color-text);
 }
 
 /* S-04 picker: the Manager search box, full width inside the dialog */
@@ -1592,7 +1602,7 @@ button.bottom-nav-item {
 }
 
 .template-card-selected {
-  background: var(--color-primary);
+  background: var(--color-cloud);
   box-shadow: 0 4px 0 var(--color-text);
 }
 
@@ -1640,7 +1650,8 @@ button.bottom-nav-item {
 
 .chip-toggle-on {
   font-weight: 600;
-  background: var(--color-primary);
+  background: var(--color-cloud);
+  border: 2px solid var(--color-text);
 }
 
 /* Priority weight (radio) and repeat days (checkbox) in the S-04/S-05 dialogs, issue #124.
@@ -1695,7 +1706,7 @@ button.bottom-nav-item {
 
 .priority-row .chip-toggle-on:has(input[type='checkbox']) {
   background: var(--color-cloud);
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--color-text);
 }
 
 /* S-04 Add exercise, issue #124: every blue button in the dialog looks like the active "All modes" pill,
@@ -2251,7 +2262,8 @@ button.bottom-nav-item {
 }
 
 .pill[aria-pressed='true'] {
-  background: var(--color-primary);
+  background: var(--color-cloud);
+  border: 2px solid var(--color-text);
 }
 
 /* Activity cards sit directly on the page, so they are solid white (was 65 % white over the panel) */
