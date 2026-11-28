@@ -154,6 +154,14 @@ export function ProfilePage() {
     if (notice) noticeRef.current?.focus()
   }, [notice])
 
+  // Cancel closes the edit area and drops what was typed and any error, so nothing is saved
+  function cancelEdit() {
+    setEditingWeight(false)
+    setWeight('')
+    setFieldError('')
+    setNotice('')
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault()
     setToast('')
@@ -299,9 +307,6 @@ export function ProfilePage() {
                           </p>
                         )}
                       </div>
-                      <button type="submit" className="btn btn-primary" data-testid="profile-save" disabled={pending}>
-                        {pending ? 'Saving…' : 'Save'}
-                      </button>
                     </form>
                     {/* Not supported by the API yet: shown disabled so the layout is complete */}
                     <div className="field">
@@ -311,6 +316,15 @@ export function ProfilePage() {
                     <div className="field">
                       <label htmlFor="profile-password-input">New password</label>
                       <input id="profile-password-input" type="password" disabled placeholder="Coming soon" data-testid="profile-password-input" />
+                    </div>
+                    <div className="form-actions">
+                      <button type="button" className="btn btn-secondary" onClick={cancelEdit} data-testid="profile-cancel">
+                        Cancel
+                      </button>
+                      {/* Outside the <form> element but still its submit button (form attribute), so Enter in the field still saves */}
+                      <button type="submit" form="profile-weight-form" className="btn btn-primary" data-testid="profile-save" disabled={pending}>
+                        {pending ? 'Saving…' : 'Save'}
+                      </button>
                     </div>
                   </div>
                 )}
