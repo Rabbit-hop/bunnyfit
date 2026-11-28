@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.43
+**Document Version:** 0.17.44
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -79,6 +79,7 @@
 | **0.17.41** | 29 Nov 2026 | History, issue #124 (styling; the Show button loses its visible word): the Show button (`history-apply`) is a round magnifier icon on the same row as From / To; its accessible name stays "Show" (`aria-label`, `title`). Each day is a rounded pale-blue row with a 2 px border and a chevron that turns when the day is open (date, percent / "Rest day" and chevron on one line, the status line under them), as in the tracker-row design reference. Behaviour of the range and of opening a day is unchanged. Checked at 360 px on the local dev server: screenshot with a day open, the icon button found by its name "Show" and pressed, no sideways scroll, no page error. | Onsinee | Draft (review-pending) |
 | **0.17.42** | 29 Nov 2026 | Issue #124 (styling only): every dialog (e.g. Add exercise) scrolls without a visible scrollbar at its side (`scrollbar-width: none` / `::-webkit-scrollbar`); scrolling and the dialog content are unchanged. S-06 Monthly Progress: "View your history" stays under the calendar, aligned to the right. | Onsinee | Draft (review-pending) |
 | **0.17.43** | 29 Nov 2026 | Bottom bar, issue #124 (styling only): the bar uses `--color-pink` (the pink of the My Plan day summary card; was `--color-pink-welcome`, now removed as unused); the chosen tab loses its 2 px dark outline (it still lifts, with its label and shadow); the centre Add button has no circle behind it: the add icon itself (dark rounded square, plus cut out so the bar pink shows) is drawn at 46 px, as in the design reference. Checked by a screenshot of the bar on the local dev server. | Onsinee | Draft (review-pending) |
+| **0.17.44** | 29 Nov 2026 | Bottom bar, issue #124 (animation only): pressing Today, Progress, My Plan or Profile makes the chosen circle jump out of the bar, overshoot and settle (0.55 s), with a squash-and-stretch of its icon and the label sliding up under it; the centre Add button is not animated. Off under `prefers-reduced-motion`. Checked on the local dev server: the tab offset sampled over time (about -7, -21, -12, -14, -14 px), Add has no animation. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
