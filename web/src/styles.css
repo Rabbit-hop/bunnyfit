@@ -2448,10 +2448,13 @@ button.bottom-nav-item {
   background: var(--color-text);
 }
 
-/* The label hangs under the circle; hidden (folded up) until the button is chosen */
+/* The label hangs under the circle; hidden (folded up) until the button is chosen. It overlaps the circle by
+   12 px, and two small concave corners (::before / ::after) fill the notches where the round circle meets the
+   flat top of the label, so circle and label read as one shape. 12 px above the bottom of a 52 px circle the
+   circle is 22 px wide on each side of the middle, so each corner sits just outside that. */
 .profile-arc-label {
   position: absolute;
-  top: calc(100% - 8px);
+  top: calc(100% - 12px);
   left: 50%;
   padding: 0.55rem 1.1rem;
   font-size: 0.95rem;
@@ -2465,6 +2468,25 @@ button.bottom-nav-item {
   transition:
     transform 0.3s ease,
     opacity 0.2s ease;
+}
+
+.profile-arc-label::before,
+.profile-arc-label::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  width: 12px;
+  height: 12px;
+}
+
+.profile-arc-label::before {
+  left: calc(50% - 32px);
+  background: radial-gradient(circle at 0 0, transparent 11.5px, var(--color-text) 12px);
+}
+
+.profile-arc-label::after {
+  right: calc(50% - 32px);
+  background: radial-gradient(circle at 100% 0, transparent 11.5px, var(--color-text) 12px);
 }
 
 .profile-arc-btn.is-active .profile-arc-label {
