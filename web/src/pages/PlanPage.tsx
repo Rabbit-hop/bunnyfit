@@ -31,6 +31,15 @@ export function PlanPage() {
   // F-07: Edit and End always act on the latest version of the item, not on the version shown for the selected day.
   const [editing, setEditing] = useState<PlanEntry | null>(null)
   const [ending, setEnding] = useState<PlanEntry | null>(null)
+  // Plan cards are collapsed rows; the details open like a dropdown (issue #124). Ids of the open cards.
+  const [openCards, setOpenCards] = useState<ReadonlySet<string>>(() => new Set())
+  const toggleCard = (id: string) =>
+    setOpenCards((current) => {
+      const next = new Set(current)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   const [toast, setToast] = useState('')
   const [params, setParams] = useSearchParams()
   const loadSeq = useRef(0)
@@ -203,46 +212,68 @@ export function PlanPage() {
         {ready && entries.length > 0 && (
           <ul className="plan-list" data-testid="plan-list">
             {entries.map(({ planItem, userExercise }) => (
-              <li key={planItem.id} className="plan-card" data-testid={`plan-item-${planItem.id}`}>
+              <li
+                key={planItem.id}
+                className={openCards.has(planItem.id) ? 'plan-card plan-card-open' : 'plan-card'}
+                data-testid={`plan-item-${planItem.id}`}
+              >
                 <div className="plan-card-head">
-                  <h3>{userExercise.name}</h3>
+                  <div className="plan-card-title">
+                    <h3>{userExercise.name}</h3>
+                    <p className="plan-target" data-testid={`plan-target-${planItem.id}`}>
+                      {formatTarget(planItem)}
+                    </p>
+                  </div>
                   <span className="plan-priority" data-testid={`plan-priority-${planItem.id}`}>
                     Priority {planItem.priorityWeight}
                   </span>
+                  <button
+                    type="button"
+                    className="plan-card-toggle"
+                    aria-expanded={openCards.has(planItem.id)}
+                    aria-controls={`plan-details-${planItem.id}`}
+                    aria-label={`${openCards.has(planItem.id) ? 'Hide' : 'Show'} details of ${userExercise.name}`}
+                    onClick={() => toggleCard(planItem.id)}
+                    data-testid="plan-item-toggle"
+                  >
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
                 </div>
-                <p className="plan-meta">
-                  {MODE_LABEL[userExercise.trackingMode]} · {userExercise.targetBodyPart}
-                </p>
-                <p className="plan-target" data-testid={`plan-target-${planItem.id}`}>
-                  {formatTarget(planItem)}
-                </p>
-                <ul className="day-chips" aria-label="Repeat days">
-                  {WEEKDAYS.map(({ day, short }) => (
-                    <li
-                      key={day}
-                      className={planItem.repeatDays.includes(day) ? 'day-chip day-chip-on' : 'day-chip'}
-                      aria-label={`${short} ${planItem.repeatDays.includes(day) ? 'on' : 'off'}`}
-                    >
-                      {short}
-                    </li>
-                  ))}
-                </ul>
-                <p className="plan-meta">{formatDateRange(planItem)}</p>
-                {(() => {
-                  // Buttons only for an item whose LATEST version can still be changed (F-07 R10).
-                  const latest = latestVersionOf(all, planItem.planKey)
-                  if (!latest || today === '' || editState(latest.planItem, today) !== 'editable') return null
-                  return (
-                    <div className="row-actions">
-                      <button type="button" className="btn btn-secondary" onClick={() => setEditing(latest)} data-testid="plan-item-edit">
-                        Edit
-                      </button>
-                      <button type="button" className="btn btn-secondary" onClick={() => setEnding(latest)} data-testid="plan-item-end">
-                        End
-                      </button>
-                    </div>
-                  )
-                })()}
+                {/* Details stay in the page while closed (hidden), so their text is still part of the card */}
+                <div className="plan-card-details" id={`plan-details-${planItem.id}`} hidden={!openCards.has(planItem.id)}>
+                  <p className="plan-meta">
+                    {MODE_LABEL[userExercise.trackingMode]} · {userExercise.targetBodyPart}
+                  </p>
+                  <ul className="day-chips" aria-label="Repeat days">
+                    {WEEKDAYS.map(({ day, short }) => (
+                      <li
+                        key={day}
+                        className={planItem.repeatDays.includes(day) ? 'day-chip day-chip-on' : 'day-chip'}
+                        aria-label={`${short} ${planItem.repeatDays.includes(day) ? 'on' : 'off'}`}
+                      >
+                        {short}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="plan-meta">{formatDateRange(planItem)}</p>
+                  {(() => {
+                    // Buttons only for an item whose LATEST version can still be changed (F-07 R10).
+                    const latest = latestVersionOf(all, planItem.planKey)
+                    if (!latest || today === '' || editState(latest.planItem, today) !== 'editable') return null
+                    return (
+                      <div className="row-actions">
+                        <button type="button" className="btn btn-secondary" onClick={() => setEditing(latest)} data-testid="plan-item-edit">
+                          Edit
+                        </button>
+                        <button type="button" className="btn btn-secondary" onClick={() => setEnding(latest)} data-testid="plan-item-end">
+                          End
+                        </button>
+                      </div>
+                    )
+                  })()}
+                </div>
               </li>
             ))}
           </ul>

@@ -1955,7 +1955,7 @@ button.bottom-nav-item {
 }
 
 /* Repeat days on a plan card look like the repeat-day circles of the add and edit dialogs (issue #124):
-   one row of circles with the short day name, white when off, page fill blue with a 2 px dark outline when on */
+   one row of circles with the short day name, white when off, light pink with a 2 px dark outline when on */
 .plan-card .day-chips {
   flex-wrap: nowrap;
   gap: 0.3rem;
@@ -1977,8 +1977,92 @@ button.bottom-nav-item {
 }
 
 .plan-card .day-chip-on {
-  background: var(--color-cloud);
+  background: var(--color-pink);
   border: 2px solid var(--color-text);
+}
+
+/* Plan cards are compact rows (name and target, priority, a round chevron); the details drop down under the
+   row when the chevron is pressed (issue #124, design reference: a tracker list row) */
+.day-panel .plan-card {
+  padding: 0.75rem 0.75rem 0.75rem 1rem;
+  border-radius: 22px;
+}
+
+.plan-card .plan-card-head {
+  align-items: center;
+}
+
+.plan-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.plan-card-title h3 {
+  overflow-wrap: anywhere;
+}
+
+.plan-card-title .plan-target {
+  margin: 0.1rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.plan-card .plan-priority {
+  padding: 0.2rem 0.7rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--color-text);
+}
+
+.plan-card-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.plan-card-toggle svg {
+  transition: transform 0.25s ease;
+}
+
+.plan-card-open .plan-card-toggle svg {
+  transform: rotate(180deg);
+}
+
+.plan-card-toggle:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.plan-card-details {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+  animation: plan-card-drop 0.2s ease;
+}
+
+@keyframes plan-card-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-card-toggle svg,
+  .plan-card-details {
+    transition: none;
+    animation: none;
+  }
 }
 
 /* S-05 My Plan (issue #124): "Schedule & reminders" sits at the top of the day panel, under the day summary */
