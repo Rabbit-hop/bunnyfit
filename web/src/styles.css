@@ -2375,7 +2375,7 @@ button.bottom-nav-item {
   z-index: -1;
   left: 50%;
   top: -9rem;
-  bottom: calc(300px - 105px); /* the arc ends at the middle of the avatar (300 px button area, avatar centre at 105 px) */
+  bottom: calc(330px - 120px); /* the arc ends at the middle of the avatar (330 px button area, avatar centre at 120 px) */
   width: 170%;
   background: #dfe9fd;
   border-radius: 50%;
@@ -2386,8 +2386,8 @@ button.bottom-nav-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 210px;
-  height: 210px;
+  width: 240px;
+  height: 240px;
   background: var(--color-surface);
   border: 2px solid var(--color-text);
   border-radius: 50%;
@@ -2404,7 +2404,7 @@ button.bottom-nav-item {
 .profile-avatar-wrap {
   position: relative;
   width: 100%;
-  height: 300px; /* avatar 210 px plus the buttons and the dropped-down label under it */
+  height: 330px; /* avatar 240 px plus the buttons and the dropped-down label under it */
 }
 
 .profile-avatar-wrap > .profile-avatar {
@@ -2430,7 +2430,7 @@ button.bottom-nav-item {
    drops down under it as a dark pill, joined to the circle like a tab, as in the design reference.
    The position is an angle on a circle around the avatar (--arc-angle, set inline); the angle is a registered
    property, so it animates and the buttons travel along the curve, not in a straight line.
-   Radius 139 px = avatar radius 105 + 12 gap + half a circle; avatar centre 105 px from the top. */
+   Radius 154 px = avatar radius 120 + 12 gap + half a circle; avatar centre 120 px from the top. */
 @property --arc-angle {
   syntax: '<angle>';
   inherits: false;
@@ -2456,8 +2456,8 @@ button.bottom-nav-item {
   border-radius: 999px;
   cursor: pointer;
   transform: translate(
-    calc(-50% + cos(var(--arc-angle)) * 139px),
-    calc(-50% + 105px + sin(var(--arc-angle)) * 139px)
+    calc(-50% + cos(var(--arc-angle)) * 154px),
+    calc(-50% + 120px + sin(var(--arc-angle)) * 154px)
   );
   transition:
     --arc-angle 0.7s cubic-bezier(0.45, 0, 0.25, 1),

@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.30
+**Document Version:** 0.17.31
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -66,6 +66,7 @@
 | **0.17.28** | 29 Nov 2026 | S-07 Profile, issue #124 (styling only): the Settings icon (round button and menu row) is a gear (8 teeth and an axle hole, inline SVG drawn for this app) instead of the sun-like spokes. Checked by a screenshot on the local dev server. | Onsinee | Draft (review-pending) |
 | **0.17.29** | 29 Nov 2026 | S-07 Profile, issue #124 (styling only): the dropped-down label of the chosen round button overlaps the circle by 12 px and has two small concave corners where the circle meets its flat top, so circle and label read as one smooth tab shape as in the design reference. Checked by a zoomed screenshot on the local dev server. | Onsinee | Draft (review-pending) |
 | **0.17.30** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling; visible text of the day chips changes). Supersedes the card colour of 0.17.27: the plan cards use `--color-sky`, the pale blue of the priority carrots that are not chosen. The repeat-day chips on a plan card look like the repeat-day circles of the add and edit dialogs: one row of circles showing the short day name ("Mon" ... "Sun", was the first letter), white with a thin border when off, `--color-cloud` with a 2 px dark outline when on; accessible names ("Mon on" / "Mon off") unchanged. The "Add exercise" button stays dark (0.17.27). The schedule screen's day chips are not changed. Checked by a screenshot of a plan card at 360 px on the local dev server. | Onsinee | Draft (review-pending) |
+| **0.17.31** | 29 Nov 2026 | S-07 Profile, issue #124 (styling only): the avatar is 240 px (was 210 px); the round buttons follow it on a circle of radius 154 px (was 139 px) and the button area is 330 px high. Checked at 360 px and 480 px on the local dev server: the rightmost circle stays inside the screen (right edge 350 of 360, 410 of 480) and the page does not scroll sideways. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
