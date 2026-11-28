@@ -329,10 +329,10 @@ body {
 }
 
 .bottom-nav-item.is-center {
-  /* No circle behind it: the add icon itself (a dark rounded square with the plus cut out) is the button */
+  /* No circle behind it: the add icon itself (a pink rounded square with the plus cut out) is the button */
   width: 52px;
   height: 52px;
-  color: var(--color-text);
+  color: var(--nav-add);
   background: transparent;
 }
 
@@ -360,7 +360,7 @@ body {
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
-  color: var(--color-text);
+  color: var(--nav-label);
   opacity: 0;
   transform: translateY(-4px);
   transition:
@@ -371,7 +371,7 @@ body {
 
 .bottom-nav-item.active {
   transform: translateY(-24px);
-  /* the chosen tab is dark with a white icon, floating in the notch */
+  /* the chosen tab is pink with a dark icon, floating in the notch */
   color: var(--nav-chosen-icon);
   background: var(--nav-chosen);
   box-shadow: 0 6px 12px rgba(61, 59, 85, 0.35);
@@ -401,13 +401,15 @@ body {
 }
 
 .bottom-nav {
-  /* Colour scheme (issue #124): pink bar, light blue circles with dark icons, the chosen tab dark with a white
-     icon, Add a dark rounded square with the plus cut out (the bar pink shows through) */
-  --nav-bg: #fecbdb; /* bar and circle colours sampled from the issue #124 reference image */
+  /* Colour scheme (issue #124): dark bar, light blue circles with dark icons, the chosen tab pink with a dark
+     icon and white label, Add a pink rounded square with the plus cut out (the dark bar shows through) */
+  --nav-bg: var(--color-text);
   --nav-item: #e0e9ff;
   --nav-icon: var(--color-text);
-  --nav-chosen: var(--color-text);
-  --nav-chosen-icon: #fff;
+  --nav-chosen: #fecbdb; /* the reference pink */
+  --nav-chosen-icon: var(--color-text);
+  --nav-add: #fecbdb;
+  --nav-label: #fff;
   --notch-r: 0px;
   background: transparent;
   border-top: 0;
