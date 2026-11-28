@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.34
+**Document Version:** 0.17.35
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -70,6 +70,7 @@
 | **0.17.32** | 29 Nov 2026 | S-05 My Plan, issue #124 (interaction change on the plan cards; data and actions unchanged). Each plan card is a compact row as in the design reference (a tracker list row): name with the target under it, the priority badge (now dark with white text) and a round chevron button (`plan-item-toggle`, `aria-expanded`, `aria-controls`). Pressing the chevron drops the details down under the row: tracking mode and body part, the repeat-day circles (on = light pink `--color-pink` with a 2 px dark outline, was `--color-cloud`), the date range and Edit / End. Closed details stay in the page as `hidden`, so Edit / End need one press on the chevron first. E2E change: `tests/e2e/plan_edit_ui.spec.ts` presses `plan-item-toggle` before `plan-item-edit` / `plan-item-end` (3 places); not run yet. Checked on the local dev server at 360 px: closed and open screenshots, Edit hidden while closed and visible after the press, no page error. | Onsinee | Draft (review-pending) |
 | **0.17.33** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling only): reverts the dark priority badge of 0.17.32; the plan card priority badge is pink (`--color-pink`) with dark text again (slightly bolder and padded to sit with the chevron). | Onsinee | Draft (review-pending) |
 | **0.17.34** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling only): the pink day summary card (date, "N exercises planned", Add exercise) has a 2 px dark outline (`--color-text`), the same thickness as the other My Plan cards. | Onsinee | Draft (review-pending) |
+| **0.17.35** | 29 Nov 2026 | S-05 My Plan, issue #124 (styling only): the day summary outline uses the same colour as the other My Plan cards (`--color-border`, 2 px) instead of the dark outline of 0.17.34. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
