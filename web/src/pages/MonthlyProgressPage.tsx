@@ -129,7 +129,7 @@ export function MonthlyProgressPage() {
       <header className="page-holder">
         <h2>Progress</h2>
       </header>
-      <div className="page">
+      <div className="page progress-body">
         {/* F-08 §6: the Streak badge is on Today and Progress, and Progress links to History. */}
         <StreakBadge />
         <div className="calendar-card">
@@ -180,7 +180,7 @@ export function MonthlyProgressPage() {
           {state.status === 'ready' && current && <MonthBody progress={state.progress} today={current.today} onOpen={(d) => void openDay(d)} />}
         </div>
         <p className="progress-history">
-          <Link to="/history" data-testid="progress-history-link">
+          <Link to="/history" className="btn btn-secondary pill" data-testid="progress-history-link">
             View your history
           </Link>
         </p>

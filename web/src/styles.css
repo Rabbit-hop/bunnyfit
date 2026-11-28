@@ -2814,6 +2814,37 @@ button.bottom-nav-item {
   gap: 0.6rem;
 }
 
+/* Progress in the My Plan style (issue #124): no blue panel around the content; the streak, the white calendar
+   card with a 2 px border and the history button sit straight on the page */
+.progress-page .progress-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.progress-page .progress-body > .streak-badge {
+  align-self: flex-start;
+}
+
+.progress-page .calendar-card {
+  border-width: 2px;
+}
+
+/* "View your history" is a pill button like History on Today */
+.progress-page .progress-history {
+  margin: 0;
+}
+
+.progress-page .progress-history .pill {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .month-card {
   display: flex;
   flex-direction: column;
