@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.13
+**Document Version:** 0.17.14
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -49,6 +49,7 @@
 | **0.17.11** | 29 Nov 2026 | S-05 My Plan, issue #124 (layout only; same link, text, target `/schedule` and test id `plan-schedule-link`): "Schedule & reminders" moves from the page header to the top right of the day panel, the card under the day summary with "Add exercise"; it shows in every panel state (loading, error, empty, list). The 1.5rem header padding of 0.17.7 is removed since the header holds only the title now. Checked by a screenshot at 360 px on the local dev server. | Onsinee | Draft (review-pending) |
 | **0.17.12** | 29 Nov 2026 | S-07 Profile, issue #124 (styling only): supersedes 0.17.0 point (2); Profile uses the same CSS grid-paper background as My Plan and the other sub-pages (0.17.10). Only Loading and S-01 Login keep `Background_Mobile.png`. | Onsinee | Draft (review-pending) |
 | **0.17.13** | 29 Nov 2026 | Issue #124, styling only. (1) Every pink of the logged-in screens uses one shade `#ffe5f3`: the tokens `--color-pink` (was `#fed6f2`) and `--color-pink-bar` (was `#fecbdb`) are both `#ffe5f3`. This covers the bottom bar, progress bar fill, rest banner, priority badges, search icon circle, chosen priority carrot, calendar plan dot, My Plan day summary, pink mode tiles and the streak badge. Loading and Welcome/Login use no pink token (their pink is in `Background_Mobile.png`) and do not change. (2) Supersedes the side edges of 0.17.10: the grid paper goes edge to edge with no light-blue side edges; only the 72 px header band stays. **Not covered:** the calendar plan dot and the progress bar fill are paler now; their visibility was not measured. | Onsinee | Draft (review-pending) |
+| **0.17.14** | 29 Nov 2026 | Issue #124, styling only. Exception to 0.17.13: the participant bottom bar uses the pink of the Welcome background floor, `#fed6f2` (new token `--color-pink-welcome`, the most common pink sampled from the bottom of `Background_Mobile.png`); every other pink stays `#ffe5f3`. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
