@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { ErrorNotice } from './ErrorNotice'
 import {
   CARDIO_CATEGORIES,
+  DEFAULT_TEMPLATE_IMAGE,
   MODE_LABEL,
   RANGE_LIMITS,
   TRACKING_MODES,
@@ -491,6 +492,7 @@ export function AddExerciseDialog({ onClose, onSaved }: Props) {
                             onClick={() => pickTemplate(t)}
                             data-testid={`template-card-${t.id}`}
                           >
+                            <img src={t.imageUrl || DEFAULT_TEMPLATE_IMAGE} alt="" className="template-card-art" />
                             <strong>{t.name}</strong>
                             <span>
                               {MODE_LABEL[t.trackingMode]} · {t.targetBodyPart}
