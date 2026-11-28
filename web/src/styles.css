@@ -6,8 +6,8 @@
   --color-cloud: #dee7fd;
   --color-card: #dfe8fe;
   --color-primary: #b6cbfe;
-  --color-pink: #fed6f2;
-  --color-pink-bar: #fecbdb;
+  --color-pink: #ffe5f3;
+  --color-pink-bar: #ffe5f3;
   --color-surface: #ffffff;
   --color-text: #3f3f57;
   --color-text-muted: #545879;
@@ -46,35 +46,26 @@ body {
   overflow-x: hidden;
   /* Sub-page background for every screen except Loading and Login, drawn in CSS (no picture):
      a light-blue band as tall as the session bar row (56 px, or 72 px when the role pill wraps under
-     the name), thin light-blue side edges, and light-blue grid paper on white below the band.
+     the name), and light-blue grid paper on white below the band, edge to edge.
      Colours and proportions are taken from the design picture Background_Mobile_Sub.png. */
   --sub-band-h: 4.5rem;
   --sub-band: #dfe9fd;
   --grid-line: #dce4fc;
   --grid-cell: 28px;
-  --grid-edge: 6px;
   background-color: #fcfdfe;
   background-image:
     linear-gradient(var(--sub-band), var(--sub-band)),
-    linear-gradient(
-      to right,
-      var(--sub-band) 0 var(--grid-edge),
-      transparent var(--grid-edge) calc(100% - var(--grid-edge)),
-      var(--sub-band) calc(100% - var(--grid-edge))
-    ),
     linear-gradient(to right, var(--grid-line) 0 2px, transparent 2px),
     linear-gradient(to bottom, var(--grid-line) 0 2px, transparent 2px);
   background-size:
     100% var(--sub-band-h),
-    100% 100%,
     var(--grid-cell) var(--grid-cell),
     var(--grid-cell) var(--grid-cell);
   background-position:
     center top,
-    center top,
     center var(--sub-band-h),
     center var(--sub-band-h);
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
+  background-repeat: no-repeat, repeat, repeat;
 }
 
 /* S-01 Login: same decorative background as the Loading screen, pink floor anchored bottom (UI_spec §3.9) */
