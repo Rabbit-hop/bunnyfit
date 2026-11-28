@@ -71,7 +71,16 @@ export function ProfilePage() {
       <header className="page-holder">
         <h2>Profile</h2>
       </header>
-      <div className="page">
+      {/* Hero (issue #124): the user's name over a light-blue arc, then the round avatar */}
+      <div className="profile-hero">
+        <p className="profile-hero-name" data-testid="profile-display-name">
+          {state.status === 'ready' ? state.profile.displayName : ' '}
+        </p>
+        <div className="profile-avatar">
+          <img src="/character/emoji.png" alt="" />
+        </div>
+      </div>
+      <div className="page profile-card">
         {state.status === 'loading' && <p data-testid="profile-loading">Loading…</p>}
         {state.status === 'error' && (
           <>
@@ -89,21 +98,30 @@ export function ProfilePage() {
               </p>
             )}
             {notice && <ErrorNotice ref={noticeRef}>{notice}</ErrorNotice>}
+            <h3 className="profile-card-title">My stat</h3>
+            <div className="stat-grid">
+              <div className="stat-tile">
+                <span className="stat-label">Current weight</span>
+                <span className="stat-value" data-testid="profile-current-weight">
+                  {state.profile.currentWeightKg === null ? (
+                    <span data-testid="profile-no-weight">No weight set. Needed to estimate calories.</span>
+                  ) : (
+                    <>{state.profile.currentWeightKg} kg</>
+                  )}
+                </span>
+              </div>
+              {state.profile.currentWeightKg !== null && (
+                <div className="stat-tile">
+                  <span className="stat-label">Since</span>
+                  <span className="stat-value" data-testid="profile-weight-date">
+                    {state.profile.weightEffectiveDate}
+                  </span>
+                </div>
+              )}
+            </div>
             <dl className="profile-details">
-              <dt>Name</dt>
-              <dd data-testid="profile-display-name">{state.profile.displayName}</dd>
               <dt>Email</dt>
               <dd data-testid="profile-email">{state.profile.email}</dd>
-              <dt>Current weight</dt>
-              <dd data-testid="profile-current-weight">
-                {state.profile.currentWeightKg === null ? (
-                  <span data-testid="profile-no-weight">No weight set. Needed to estimate calories.</span>
-                ) : (
-                  <>
-                    {state.profile.currentWeightKg} kg <span className="muted" data-testid="profile-weight-date">(since {state.profile.weightEffectiveDate})</span>
-                  </>
-                )}
-              </dd>
             </dl>
             <form onSubmit={onSubmit} noValidate data-testid="profile-form">
               <div className="field">
