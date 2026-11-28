@@ -10,6 +10,7 @@
   --color-pink-bar: #ffe5f3;
   /* The pink of the Welcome background floor (Background_Mobile.png); only the bottom bar uses it */
   --color-pink-welcome: #fed6f2;
+  --color-pink-line: #f6b3d8; /* outline for pink cards: deeper than --color-pink so it shows on it */
   --color-surface: #ffffff;
   --color-text: #3f3f57;
   --color-text-muted: #545879;
@@ -2073,8 +2074,8 @@ button.bottom-nav-item {
 /* S-05 My Plan (issue #124): the day summary uses the search-icon pink, and the cards have a 2 px outline */
 .plan-page .day-summary {
   background: var(--color-pink);
-  /* same outline as the other My Plan cards (2 px, border colour) */
-  border: 2px solid var(--color-border);
+  /* 2 px like the other My Plan cards, in a deeper pink so it shows on the pink fill */
+  border: 2px solid var(--color-pink-line);
 }
 
 .plan-page .calendar-card,
