@@ -2982,9 +2982,10 @@ button.bottom-nav-item {
   fill: var(--color-text);
 }
 
-/* "View your history" is a pill button like History on Today */
+/* "View your history" is a pill button like History on Today, at the right under the calendar */
 .progress-page .progress-history {
   margin: 0;
+  text-align: right;
 }
 
 .progress-page .progress-history .pill {
@@ -3453,4 +3454,14 @@ button.bottom-nav-item {
   .reminder-row {
     flex-wrap: wrap;
   }
+}
+
+/* Dialogs scroll without a visible scrollbar at the side (issue #124); scrolling by touch, wheel and keyboard
+   is unchanged */
+.dialog {
+  scrollbar-width: none;
+}
+
+.dialog::-webkit-scrollbar {
+  display: none;
 }
