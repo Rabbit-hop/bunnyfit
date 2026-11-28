@@ -223,7 +223,7 @@ export function PlanPage() {
                       className={planItem.repeatDays.includes(day) ? 'day-chip day-chip-on' : 'day-chip'}
                       aria-label={`${short} ${planItem.repeatDays.includes(day) ? 'on' : 'off'}`}
                     >
-                      {short.charAt(0)}
+                      {short}
                     </li>
                   ))}
                 </ul>

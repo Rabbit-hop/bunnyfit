@@ -1950,8 +1950,35 @@ button.bottom-nav-item {
 }
 
 .day-panel .plan-card {
-  /* The user's own plan cards use the page fill blue (issue #124) */
+  /* The user's own plan cards use the pale blue of the priority carrots that are not chosen (issue #124) */
+  background: var(--color-sky);
+}
+
+/* Repeat days on a plan card look like the repeat-day circles of the add and edit dialogs (issue #124):
+   one row of circles with the short day name, white when off, page fill blue with a 2 px dark outline when on */
+.plan-card .day-chips {
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+  margin: 0.5rem 0;
+}
+
+.plan-card .day-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 52px;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.plan-card .day-chip-on {
   background: var(--color-cloud);
+  border: 2px solid var(--color-text);
 }
 
 /* S-05 My Plan (issue #124): "Schedule & reminders" sits at the top of the day panel, under the day summary */
