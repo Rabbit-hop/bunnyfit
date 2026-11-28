@@ -1658,15 +1658,42 @@ button.bottom-nav-item {
   background-color: var(--color-pink);
 }
 
+/* The seven days share one row: each circle shrinks with the dialog width (at most 52 px) */
+.priority-row:has(input[type='checkbox']) {
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+}
+
 .priority-row .chip-toggle:has(input[type='checkbox']) {
-  width: 52px;
-  height: 52px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 52px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 1;
+  font-size: 0.75rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
 .priority-row .chip-toggle-on:has(input[type='checkbox']) {
   background: var(--color-cloud);
+  border: 2px solid var(--color-primary);
+}
+
+/* S-04 Add exercise: every chosen blue control uses the page fill blue (--color-cloud), issue #124 */
+.add-exercise-form .tab {
+  background: var(--color-surface);
+}
+
+.add-exercise-form .tab-active,
+.add-exercise-form .chip-pill.active,
+.add-exercise-form .template-card-selected {
+  background: var(--color-cloud);
+}
+
+.add-exercise-form .tab-active {
   border: 2px solid var(--color-primary);
 }
 
