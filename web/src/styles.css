@@ -44,23 +44,37 @@ body {
   background-color: var(--color-cloud);
   box-shadow: 0 0 40px rgba(63, 63, 87, 0.12);
   overflow-x: hidden;
-  /* Sub-page background for every screen except Loading, Login and Profile: a light-blue band
-     as tall as the session bar row (title, name, Log out; 56 px, or 72 px when the role pill wraps
-     under the name), then the grid paper. The band is
-     drawn in CSS instead of taken from the picture, because the picture's band grows with the page
-     height (background-size: cover) and reached the controls under the title on long pages. */
+  /* Sub-page background for every screen except Loading, Login and Profile, drawn in CSS (no picture):
+     a light-blue band as tall as the session bar row (56 px, or 72 px when the role pill wraps under
+     the name), thin light-blue side edges, and light-blue grid paper on white below the band.
+     Colours and proportions are taken from the design picture Background_Mobile_Sub.png. */
   --sub-band-h: 4.5rem;
-  background-color: var(--color-cloud);
+  --sub-band: #dfe9fd;
+  --grid-line: #dce4fc;
+  --grid-cell: 28px;
+  --grid-edge: 6px;
+  background-color: #fcfdfe;
   background-image:
-    linear-gradient(#dfe9fd, #dfe9fd),
-    url('/assets/Background_Mobile_Sub_Grid.png');
+    linear-gradient(var(--sub-band), var(--sub-band)),
+    linear-gradient(
+      to right,
+      var(--sub-band) 0 var(--grid-edge),
+      transparent var(--grid-edge) calc(100% - var(--grid-edge)),
+      var(--sub-band) calc(100% - var(--grid-edge))
+    ),
+    linear-gradient(to right, var(--grid-line) 0 2px, transparent 2px),
+    linear-gradient(to bottom, var(--grid-line) 0 2px, transparent 2px);
   background-size:
     100% var(--sub-band-h),
-    cover;
+    100% 100%,
+    var(--grid-cell) var(--grid-cell),
+    var(--grid-cell) var(--grid-cell);
   background-position:
     center top,
+    center top,
+    center var(--sub-band-h),
     center var(--sub-band-h);
-  background-repeat: no-repeat;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
 /* S-01 Login and S-07 Profile: same decorative background as the Loading
