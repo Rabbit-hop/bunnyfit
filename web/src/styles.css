@@ -1693,19 +1693,20 @@ button.bottom-nav-item {
   border: 2px solid var(--color-primary);
 }
 
-/* S-04 Add exercise: every chosen blue control uses the page fill blue (--color-cloud), issue #124 */
+/* S-04 Add exercise, issue #124: every blue button in the dialog looks like the active "All modes" pill,
+   page fill blue (--color-cloud) with the 2 px dark outline: chosen tab, chosen mode pill, chosen template card,
+   chosen repeat day, and the primary buttons (Save, Retry). */
 .add-exercise-form .tab {
   background: var(--color-surface);
 }
 
 .add-exercise-form .tab-active,
 .add-exercise-form .chip-pill.active,
-.add-exercise-form .template-card-selected {
+.add-exercise-form .template-card-selected,
+.add-exercise-form .priority-row .chip-toggle-on:has(input[type='checkbox']),
+[data-testid='add-exercise-dialog'] .btn-primary {
   background: var(--color-cloud);
-}
-
-.add-exercise-form .tab-active {
-  border: 2px solid var(--color-primary);
+  border: 2px solid var(--color-text);
 }
 
 .plan-summary {
