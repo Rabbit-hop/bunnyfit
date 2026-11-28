@@ -44,7 +44,7 @@ body {
   background-color: var(--color-cloud);
   box-shadow: 0 0 40px rgba(63, 63, 87, 0.12);
   overflow-x: hidden;
-  /* Sub-page background for every screen except Loading, Login and Profile, drawn in CSS (no picture):
+  /* Sub-page background for every screen except Loading and Login, drawn in CSS (no picture):
      a light-blue band as tall as the session bar row (56 px, or 72 px when the role pill wraps under
      the name), thin light-blue side edges, and light-blue grid paper on white below the band.
      Colours and proportions are taken from the design picture Background_Mobile_Sub.png. */
@@ -77,10 +77,8 @@ body {
   background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
-/* S-01 Login and S-07 Profile: same decorative background as the Loading
-   screen, pink floor anchored bottom (UI_spec §3.9, 0.17.0) */
-.app-shell:has(.login-card),
-.app-shell:has(.profile-page) {
+/* S-01 Login: same decorative background as the Loading screen, pink floor anchored bottom (UI_spec §3.9) */
+.app-shell:has(.login-card) {
   background-image: url('/assets/Background_Mobile.png');
   background-size: cover;
   background-position: center bottom;
