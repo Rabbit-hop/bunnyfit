@@ -2340,7 +2340,7 @@ button.bottom-nav-item {
   z-index: -1;
   left: 50%;
   top: -9rem;
-  bottom: calc(226px - 85px); /* the arc ends at the middle of the avatar (226 px button area, avatar centre at 85 px) */
+  bottom: calc(266px - 105px); /* the arc ends at the middle of the avatar (266 px button area, avatar centre at 105 px) */
   width: 170%;
   background: #dfe9fd;
   border-radius: 50%;
@@ -2351,25 +2351,25 @@ button.bottom-nav-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 170px;
-  height: 170px;
+  width: 210px;
+  height: 210px;
   background: var(--color-surface);
   border: 2px solid var(--color-text);
   border-radius: 50%;
   overflow: hidden;
 }
 
-/* emoji.png has wide transparent margins around the face, so it is drawn larger than the circle */
+/* emoji2.png fills most of its square, so it sits inside the circle with a small margin */
 .profile-avatar img {
-  width: 150%;
-  height: 150%;
+  width: 88%;
+  height: 88%;
   object-fit: contain;
 }
 
 .profile-avatar-wrap {
   position: relative;
   width: 100%;
-  height: 226px; /* avatar 170 px plus the arc of buttons under it */
+  height: 266px; /* avatar 210 px plus the buttons under it */
 }
 
 .profile-avatar-wrap > .profile-avatar {

@@ -70,11 +70,12 @@ const ROUND_ACTIONS = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ] as const
 
-// Places on the arc under the avatar, by distance from the chosen item: 0 = bottom centre (the pill),
-// 1 and 2 climb the right side, 3 sits on the left. Angles in degrees, 90 = straight down from the avatar centre.
-const ARC_ANGLES = [90, 38, -12, 142]
-const ARC_RADIUS = 119 // avatar radius 85 + 12 gap + half a 44 px circle
-const AVATAR_CENTRE_Y = 85
+// Places around the avatar, by distance from the chosen item: 0 = bottom centre (the pill); 1, 2 and 3 climb
+// the lower right of the avatar on a slanted curve, as in the design reference. Angles in degrees, 90 = straight
+// down from the avatar centre, 0 = straight right.
+const ARC_ANGLES = [90, 40, 12, -16]
+const ARC_RADIUS = 139 // avatar radius 105 + 12 gap + half a 44 px circle
+const AVATAR_CENTRE_Y = 105
 
 function arcPosition(slot: number) {
   const rad = (ARC_ANGLES[slot] * Math.PI) / 180
@@ -164,7 +165,7 @@ export function ProfilePage() {
       <div className="profile-hero">
         <div className="profile-avatar-wrap">
           <div className="profile-avatar">
-            <img src="/character/emoji.png" alt="" />
+            <img src="/character/emoji2.png" alt="" />
           </div>
           {ROUND_ACTIONS.map((a, index) => {
             const slot = (index - activeAction + ROUND_ACTIONS.length) % ROUND_ACTIONS.length
