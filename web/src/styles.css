@@ -2011,8 +2011,6 @@ button.bottom-nav-item {
 .plan-card .plan-priority {
   padding: 0.2rem 0.7rem;
   font-weight: 600;
-  color: #fff;
-  background: var(--color-text);
 }
 
 .plan-card-toggle {
