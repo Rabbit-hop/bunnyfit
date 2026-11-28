@@ -379,6 +379,62 @@ body {
   background: transparent;
 }
 
+/* The bump under the chosen tab: a pink circle in the bar colour rising out of the bar, joined to the bar's top
+   edge by two concave shoulders, sliding to the chosen tab (left edge of the element = centre of the tab).
+   Circle radius 32 px, centre 20 px below the bar top (where the lifted tab sits), so it meets the top edge
+   25 px either side of the centre; the shoulders sit just outside that. */
+.bottom-nav-follow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.bottom-nav-follow.is-shown {
+  opacity: 1;
+}
+
+.bottom-nav-follow.is-animated {
+  transition:
+    transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 0.2s ease;
+}
+
+.bottom-nav-follow::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  background: var(--color-pink);
+  border-radius: 50%;
+}
+
+.bottom-nav-follow::after {
+  /* Both shoulders in one box. Each is a 12 px fillet tangent to the bar's top edge and to the circle: its
+     centre is 12 px above the bar and 44 px (32 + 12) from the circle centre, i.e. 31 px either side; it ends
+     where it touches the circle, about 22 px from the centre. Extends 1 px into the bar so no seam shows. */
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: -31px;
+  width: 62px;
+  height: 13px;
+  background:
+    radial-gradient(circle at 0 0, transparent 11.5px, var(--color-pink) 12px) left top / 9px 13px no-repeat,
+    radial-gradient(circle at 100% 0, transparent 11.5px, var(--color-pink) 12px) right top / 9px 13px no-repeat;
+}
+
+.bottom-nav-item {
+  z-index: 1;
+}
+
 /* Pressing a tab (issue #124, design reference): the chosen circle jumps up out of the bar, overshoots and
    settles, the icon inside gives a small squash-and-stretch, and the label slides up under it. The Add button
    is a plain link and never gets .active, so it is not animated. */
@@ -448,6 +504,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav-item,
   .bottom-nav-label {
+    transition: none;
+  }
+
+  .bottom-nav-follow.is-animated {
     transition: none;
   }
 

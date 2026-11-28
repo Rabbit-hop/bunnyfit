@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
 type Item = { to: string; label: string; testId: string; icon: ReactNode; center?: boolean }
@@ -28,15 +28,53 @@ const PARTICIPANT_ITEMS: Item[] = [
   { to: '/profile', label: 'Profile', testId: 'nav-profile', icon: PROFILE },
 ]
 
+/**
+ * A pink bump rises out of the bar under the chosen tab and slides along the bar when another tab is chosen
+ * (issue #124, design reference: an animated bottom navigation with a floating circle). It is decoration only
+ * (aria-hidden); the tabs stay plain links. The Add button never becomes the chosen tab, so the bump stays
+ * where it was; it hides on screens that are not a tab (e.g. History).
+ */
+function useFollow(navRef: React.RefObject<HTMLElement | null>) {
+  const location = useLocation()
+  const [follow, setFollow] = useState<{ x: number; shown: boolean; animate: boolean }>({ x: 0, shown: false, animate: false })
+
+  useLayoutEffect(() => {
+    const measure = (animate: boolean) => {
+      const nav = navRef.current
+      const active = nav?.querySelector<HTMLElement>('.bottom-nav-item.active:not(.is-center)')
+      if (!nav || !active) {
+        setFollow((f) => ({ ...f, shown: false }))
+        return
+      }
+      const x = active.offsetLeft + active.offsetWidth / 2
+      // The first placement (and a resize) jumps straight there; only a change of tab slides
+      setFollow((f) => ({ x, shown: true, animate: animate && f.shown }))
+    }
+    measure(true)
+    const onResize = () => measure(false)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [location.pathname, location.search, navRef])
+
+  return follow
+}
+
 export function BottomNav() {
   const { user } = useAuth()
+  const navRef = useRef<HTMLElement>(null)
+  const follow = useFollow(navRef)
 
   // The Manager's only Sprint 1 screen is the Library, so there is nothing to switch to.
   if (user?.role !== 'PARTICIPANT') return null
   const items = PARTICIPANT_ITEMS
 
   return (
-    <nav className="bottom-nav" aria-label="Main">
+    <nav className="bottom-nav" aria-label="Main" ref={navRef}>
+      <span
+        className={`bottom-nav-follow${follow.shown ? ' is-shown' : ''}${follow.animate ? ' is-animated' : ''}`}
+        style={{ transform: `translateX(${follow.x}px)` }}
+        aria-hidden="true"
+      />
       {items.map((item) =>
         item.center ? (
           <Link
