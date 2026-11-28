@@ -2392,7 +2392,15 @@ button.bottom-nav-item {
 }
 
 /* Round buttons on the arc: a 44 px circle; the chosen one moves to the bottom centre and grows into a
-   dark pill with its label. Position comes from an inline transform, so the move animates too. */
+   dark pill with its label. The position is an angle on a circle around the avatar (--arc-angle, set inline);
+   the angle is a registered property, so it animates and the buttons travel along the curve, not in a
+   straight line. Radius 139 px = avatar radius 105 + 12 gap + half a circle; avatar centre 105 px from the top. */
+@property --arc-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 90deg;
+}
+
 .profile-arc-btn {
   position: absolute;
   top: 0;
@@ -2413,8 +2421,12 @@ button.bottom-nav-item {
   border: 2px solid var(--color-text);
   border-radius: 999px;
   cursor: pointer;
+  transform: translate(
+    calc(-50% + cos(var(--arc-angle)) * 139px),
+    calc(-50% + 105px + sin(var(--arc-angle)) * 139px)
+  );
   transition:
-    transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
+    --arc-angle 0.7s cubic-bezier(0.45, 0, 0.25, 1),
     width 0.35s ease,
     background-color 0.3s ease,
     color 0.3s ease,

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { describeProfileError, parseWeight, profileApi, type Profile } from '../lib/profile'
 
@@ -70,16 +70,25 @@ const ROUND_ACTIONS = [
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ] as const
 
-// Places around the avatar: 0 = bottom centre (the chosen item, shown as the pill); 1, 2 and 3 climb
-// the lower right of the avatar on a slanted curve, as in the design reference. Angles in degrees, 90 = straight
-// down from the avatar centre, 0 = straight right.
+// Places on a circle around the avatar: slot 0 = bottom centre (the chosen item, shown as the pill); slots 1, 2
+// and 3 climb the lower right of the avatar on a slanted curve, as in the design reference. Angles in degrees,
+// 90 = straight down from the avatar centre, 0 = straight right. The CSS turns the angle into a position.
 const ARC_ANGLES = [90, 40, 12, -16]
-const ARC_RADIUS = 139 // avatar radius 105 + 12 gap + half a 44 px circle
-const AVATAR_CENTRE_Y = 105
 
-function arcPosition(slot: number) {
-  const rad = (ARC_ANGLES[slot] * Math.PI) / 180
-  return { x: Math.round(Math.cos(rad) * ARC_RADIUS), y: Math.round(AVATAR_CENTRE_Y + Math.sin(rad) * ARC_RADIUS) }
+// The four keep their cyclic order (information -> copy name -> achievements -> settings -> information): the
+// chosen one takes slot 0 and the ones after it fill slots 1, 2, 3. Every move only goes forward around the circle
+// (the angle only grows), so the circles flow along the curve towards the pill and the old pill travels on around
+// the avatar to the top of the line instead of jumping back.
+function slotOf(index: number, active: number) {
+  return (index - active + ROUND_ACTIONS.length) % ROUND_ACTIONS.length
+}
+
+function nextAngles(current: number[], active: number) {
+  return current.map((angle, index) => {
+    let target = ARC_ANGLES[slotOf(index, active)]
+    while (target < angle) target += 360
+    return target
+  })
 }
 
 const MENU_ROWS = [
@@ -103,6 +112,12 @@ export function ProfilePage() {
   const [toast, setToast] = useState('')
   const [pending, setPending] = useState(false)
   const [activeAction, setActiveAction] = useState(0)
+  const [arcAngles, setArcAngles] = useState(() => ROUND_ACTIONS.map((_, index) => ARC_ANGLES[slotOf(index, 0)]))
+
+  function chooseAction(index: number) {
+    setActiveAction(index)
+    setArcAngles((current) => nextAngles(current, index))
+  }
   // The weight form opens from the pen button on the My stat card (issue #124); it stays open after a rejected save
   const [editingWeight, setEditingWeight] = useState(false)
   const noticeRef = useRef<HTMLDivElement>(null)
@@ -168,21 +183,17 @@ export function ProfilePage() {
             <img src="/character/emoji2.png" alt="" />
           </div>
           {ROUND_ACTIONS.map((a, index) => {
-            // The chosen one takes the pill (slot 0); the others always keep the list order up the curve:
-            // Profile information, Copy name, Achievements, Settings (the chosen one is skipped).
-            const slot = index === activeAction ? 0 : index < activeAction ? index + 1 : index
-            const { x, y } = arcPosition(slot)
-            const active = slot === 0
+            const active = index === activeAction
             return (
               <button
                 key={a.id}
                 type="button"
                 className={active ? 'profile-arc-btn is-active' : 'profile-arc-btn'}
-                style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
+                style={{ '--arc-angle': `${arcAngles[index]}deg` } as CSSProperties}
                 aria-label={a.label}
                 aria-pressed={active}
                 title={`${a.label} (coming soon)`}
-                onClick={() => setActiveAction(index)}
+                onClick={() => chooseAction(index)}
                 data-testid={`profile-mock-${a.id}`}
               >
                 <Icon name={a.icon} />
