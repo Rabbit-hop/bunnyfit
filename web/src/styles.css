@@ -44,11 +44,22 @@ body {
   background-color: var(--color-cloud);
   box-shadow: 0 0 40px rgba(63, 63, 87, 0.12);
   overflow-x: hidden;
-  /* Sub-page background (grid paper) for every screen except Loading, Login and Profile */
+  /* Sub-page background for every screen except Loading, Login and Profile: a light-blue band
+     as tall as the session bar row (title, name, Log out; 56 px, or 72 px when the role pill wraps
+     under the name), then the grid paper. The band is
+     drawn in CSS instead of taken from the picture, because the picture's band grows with the page
+     height (background-size: cover) and reached the controls under the title on long pages. */
+  --sub-band-h: 4.5rem;
   background-color: var(--color-cloud);
-  background-image: url('/assets/Background_Mobile_Sub.png');
-  background-size: cover;
-  background-position: center top;
+  background-image:
+    linear-gradient(#dfe9fd, #dfe9fd),
+    url('/assets/Background_Mobile_Sub_Grid.png');
+  background-size:
+    100% var(--sub-band-h),
+    cover;
+  background-position:
+    center top,
+    center var(--sub-band-h);
   background-repeat: no-repeat;
 }
 
@@ -1916,6 +1927,22 @@ button.bottom-nav-item {
 
 .day-panel .plan-card {
   background: var(--color-sky);
+}
+
+/* S-05 My Plan (issue #124): "Schedule & reminders" starts below the header band at any bar height */
+.plan-page .page-holder {
+  padding-top: 1.5rem;
+}
+
+/* S-05 My Plan (issue #124): the day summary uses the search-icon pink, and the cards have a 2 px outline */
+.plan-page .day-summary {
+  background: var(--color-pink);
+}
+
+.plan-page .calendar-card,
+.plan-page .day-panel,
+.plan-page .plan-card {
+  border-width: 2px;
 }
 
 /* Library header: title + two actions share one line on phones instead of wrapping and growing the blue block */
