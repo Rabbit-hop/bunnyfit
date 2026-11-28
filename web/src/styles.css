@@ -1934,6 +1934,13 @@ button.bottom-nav-item {
   background: var(--color-surface);
 }
 
+/* "Add exercise" on the pink day summary is dark with white text (issue #124) */
+.day-summary .btn-primary {
+  color: #fff;
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+
 .day-panel {
   min-height: 45vh;
   padding: 0.9rem;
@@ -1943,7 +1950,8 @@ button.bottom-nav-item {
 }
 
 .day-panel .plan-card {
-  background: var(--color-sky);
+  /* The user's own plan cards use the page fill blue (issue #124) */
+  background: var(--color-cloud);
 }
 
 /* S-05 My Plan (issue #124): "Schedule & reminders" sits at the top of the day panel, under the day summary */
