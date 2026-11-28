@@ -44,7 +44,7 @@ body {
   background-color: var(--color-cloud);
   box-shadow: 0 0 40px rgba(63, 63, 87, 0.12);
   overflow-x: hidden;
-  /* Sub-page background for every screen except Welcome and Login */
+  /* Sub-page background (grid paper) for every screen except Loading, Login and Profile */
   background-color: var(--color-cloud);
   background-image: url('/assets/Background_Mobile_Sub.png');
   background-size: cover;
@@ -52,8 +52,10 @@ body {
   background-repeat: no-repeat;
 }
 
-/* S-01 Login: decorative background, pink floor anchored bottom (UI_spec §3.9) */
-.app-shell:has(.login-card) {
+/* S-01 Login and S-07 Profile: same decorative background as the Loading
+   screen, pink floor anchored bottom (UI_spec §3.9, 0.17.0) */
+.app-shell:has(.login-card),
+.app-shell:has(.profile-page) {
   background-image: url('/assets/Background_Mobile.png');
   background-size: cover;
   background-position: center bottom;
