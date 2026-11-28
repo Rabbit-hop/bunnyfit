@@ -3,9 +3,10 @@ import { ErrorNotice } from '../components/ErrorNotice'
 import { describeProfileError, parseWeight, profileApi, type Profile } from '../lib/profile'
 
 /*
- * Mock-up controls (issue #124): the round icon buttons, "Biography" and the menu rows follow the design
- * reference but have no feature behind them yet. They are buttons with aria-disabled="true" and no handler,
- * so clicking them does nothing and screen readers announce them as unavailable.
+ * Mock-up controls (issue #124): the round icon buttons on the arc under the avatar and the menu rows follow
+ * the design reference but have no feature behind them yet. On the arc, pressing a circle only moves it to the
+ * bottom centre, where it grows into a dark pill with its label (the others slide along the arc); nothing else
+ * happens. The menu rows are buttons with aria-disabled="true" and no handler.
  */
 const ICONS = {
   info: (
@@ -57,11 +58,22 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 }
 
 const ROUND_ACTIONS = [
-  { id: 'info', label: 'Profile information', icon: 'info', pos: 'tl' },
-  { id: 'copy-name', label: 'Copy name', icon: 'copy', pos: 'bl' },
-  { id: 'achievements', label: 'Achievements', icon: 'trophy', pos: 'tr' },
-  { id: 'settings', label: 'Settings', icon: 'settings', pos: 'br' },
+  { id: 'info', label: 'Profile information', icon: 'info' },
+  { id: 'copy-name', label: 'Copy name', icon: 'copy' },
+  { id: 'achievements', label: 'Achievements', icon: 'trophy' },
+  { id: 'settings', label: 'Settings', icon: 'settings' },
 ] as const
+
+// Places on the arc under the avatar, by distance from the chosen item: 0 = bottom centre (the pill),
+// 1 and 2 climb the right side, 3 sits on the left. Angles in degrees, 90 = straight down from the avatar centre.
+const ARC_ANGLES = [90, 38, -12, 142]
+const ARC_RADIUS = 119 // avatar radius 85 + 12 gap + half a 44 px circle
+const AVATAR_CENTRE_Y = 85
+
+function arcPosition(slot: number) {
+  const rad = (ARC_ANGLES[slot] * Math.PI) / 180
+  return { x: Math.round(Math.cos(rad) * ARC_RADIUS), y: Math.round(AVATAR_CENTRE_Y + Math.sin(rad) * ARC_RADIUS) }
+}
 
 const MENU_ROWS = [
   { id: 'menu-settings', label: 'Settings', icon: 'settings' },
@@ -83,6 +95,7 @@ export function ProfilePage() {
   const [notice, setNotice] = useState('')
   const [toast, setToast] = useState('')
   const [pending, setPending] = useState(false)
+  const [activeAction, setActiveAction] = useState(0)
   const noticeRef = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
@@ -147,24 +160,30 @@ export function ProfilePage() {
           <div className="profile-avatar">
             <img src="/character/emoji.png" alt="" />
           </div>
-          {ROUND_ACTIONS.map((a) => (
-            <button
-              key={a.id}
-              type="button"
-              className={`profile-round-btn profile-round-${a.pos}`}
-              aria-label={a.label}
-              title={`${a.label} (coming soon)`}
-              aria-disabled="true"
-              data-testid={`profile-mock-${a.id}`}
-            >
-              <Icon name={a.icon} />
-            </button>
-          ))}
+          {ROUND_ACTIONS.map((a, index) => {
+            const slot = (index - activeAction + ROUND_ACTIONS.length) % ROUND_ACTIONS.length
+            const { x, y } = arcPosition(slot)
+            const active = slot === 0
+            return (
+              <button
+                key={a.id}
+                type="button"
+                className={active ? 'profile-arc-btn is-active' : 'profile-arc-btn'}
+                style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
+                aria-label={a.label}
+                aria-pressed={active}
+                title={`${a.label} (coming soon)`}
+                onClick={() => setActiveAction(index)}
+                data-testid={`profile-mock-${a.id}`}
+              >
+                <Icon name={a.icon} />
+                <span className="profile-arc-label" aria-hidden="true">
+                  {a.label}
+                </span>
+              </button>
+            )
+          })}
         </div>
-        <button type="button" className="profile-bio-btn" aria-disabled="true" title="Biography (coming soon)" data-testid="profile-mock-biography">
-          <Icon name="info" />
-          Biography
-        </button>
       </div>
       <div className="page profile-card">
         {state.status === 'loading' && <p data-testid="profile-loading">Loading…</p>}

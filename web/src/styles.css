@@ -2266,6 +2266,14 @@ button.bottom-nav-item {
   border: 2px solid var(--color-text);
 }
 
+/* S-02 Today (issue #124): the cards have the same 2 px outline as the My Plan cards */
+.today-page .week-row-card,
+.today-page .overall-card,
+.today-page .item-card,
+.today-page .empty-card {
+  border: 2px solid var(--color-border);
+}
+
 /* Activity cards sit directly on the page, so they are solid white (was 65 % white over the panel) */
 .today-panel .item-card {
   background: var(--color-surface);
@@ -2332,7 +2340,7 @@ button.bottom-nav-item {
   z-index: -1;
   left: 50%;
   top: -9rem;
-  bottom: calc(85px + 0.75rem + 44px); /* the arc ends at the middle of the avatar (above the gap and the Biography button) */
+  bottom: calc(226px - 85px); /* the arc ends at the middle of the avatar (226 px button area, avatar centre at 85 px) */
   width: 170%;
   background: #dfe9fd;
   border-radius: 50%;
@@ -2369,7 +2377,15 @@ button.bottom-nav-item {
 
 .profile-avatar-wrap {
   position: relative;
-  padding: 0 56px;
+  width: 100%;
+  height: 226px; /* avatar 170 px plus the arc of buttons under it */
+}
+
+.profile-avatar-wrap > .profile-avatar {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .profile-icon {
@@ -2378,44 +2394,73 @@ button.bottom-nav-item {
   flex: 0 0 auto;
 }
 
-/* Mock-up controls (no feature behind them yet): same look as real buttons, default cursor */
-.profile-round-btn,
-.profile-bio-btn,
 .profile-menu-row {
   font: inherit;
   color: var(--color-text);
   cursor: default;
 }
 
-.profile-round-btn {
+/* Round buttons on the arc: a 44 px circle; the chosen one moves to the bottom centre and grows into a
+   dark pill with its label. Position comes from an inline transform, so the move animates too. */
+.profile-arc-btn {
   position: absolute;
+  top: 0;
+  left: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0;
   width: 44px;
   height: 44px;
-  padding: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-text);
   background: var(--color-surface);
   border: 2px solid var(--color-text);
-  border-radius: 50%;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 0.35s ease,
+    background-color 0.3s ease,
+    color 0.3s ease,
+    gap 0.3s ease;
 }
 
-.profile-round-tl { top: 12px; left: 0; }
-.profile-round-bl { bottom: 12px; left: 0; }
-.profile-round-tr { top: 12px; right: 0; }
-.profile-round-br { bottom: 12px; right: 0; }
-
-.profile-bio-btn {
-  display: inline-flex;
-  align-items: center;
+.profile-arc-btn.is-active {
+  z-index: 1;
+  width: 200px;
   gap: 0.5rem;
-  min-height: 44px;
-  padding: 0 1.25rem;
-  font-weight: 600;
   color: #fff;
   background: var(--color-text);
-  border: 0;
-  border-radius: 999px;
+}
+
+.profile-arc-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-width 0.35s ease, opacity 0.2s ease;
+}
+
+.profile-arc-btn.is-active .profile-arc-label {
+  max-width: 150px;
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+
+.profile-arc-btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-arc-btn,
+  .profile-arc-label {
+    transition: none;
+  }
 }
 
 .profile-menu {
