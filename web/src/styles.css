@@ -1628,8 +1628,9 @@ button.bottom-nav-item {
 }
 
 /* Priority weight (radio) and repeat days (checkbox) in the S-04/S-05 dialogs, issue #124.
-   Priority: each number sits on a carrot (mask, so its colour can change): pale pink off, pink on.
-   Repeat days: a plain circle, pale blue off, light blue on. */
+   Priority: each number sits on a carrot (mask, so its colour can change): pale lilac off,
+   the search-icon pink (--color-pink) on.
+   Repeat days: a plain circle, white off, the page fill blue (--color-cloud) on. */
 .priority-row .chip-toggle {
   isolation: isolate;
   width: 60px;
@@ -1648,25 +1649,25 @@ button.bottom-nav-item {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: var(--color-pink);
+  background-color: var(--color-sky);
   -webkit-mask: url('/icon/carrot.svg') center / contain no-repeat;
   mask: url('/icon/carrot.svg') center / contain no-repeat;
 }
 
 .priority-row .chip-toggle-on:has(input[type='radio'])::before {
-  background-color: #f48cc4;
+  background-color: var(--color-pink);
 }
 
 .priority-row .chip-toggle:has(input[type='checkbox']) {
   width: 52px;
   height: 52px;
-  background: var(--color-sky);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
 }
 
 .priority-row .chip-toggle-on:has(input[type='checkbox']) {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--color-cloud);
+  border: 2px solid var(--color-primary);
 }
 
 .plan-summary {

@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.4
+**Document Version:** 0.17.5
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -40,6 +40,7 @@
 | **0.17.2** | 29 Nov 2026 | S-04 Add exercise, "From library" filters, issue #124 (no route, API, AC or behavior change): the filters use the Manager library look. Category is a row of round chips (All + one per category, `picker-category-chip-<id>`), Mode a row of pill chips (All modes + one per tracking mode, `picker-mode-chip-<mode>`), both `button` with `aria-pressed`; the name search is the Manager search box (magnifier circle, rounded input, placeholder "Search exercises", accessible name still "Search by name", test id `picker-search` unchanged). The two `select` elements stay in the DOM visually hidden (`sr-only`) with their test ids `picker-category` and `picker-mode`, as on the Manager library, and set the same filter state as the chips. **Not covered:** keyword pills of the Manager library are not added to the picker. | Onsinee | Draft (review-pending) |
 | **0.17.3** | 29 Nov 2026 | Priority weight (1-5) and Repeat days (Mon-Sun) chips in the S-04 Add exercise and S-05 edit dialogs, issue #124 (styling only; no markup, behavior or test-id change): each chip sits on a carrot (`web/public/icon/carrot.svg`, used as a CSS mask) of 60 x 60 px, pale peach when not chosen and orange when chosen; the radio/checkbox inputs, `priority-<n>` and `repeat-day-<n>` are unchanged. Reminder toggles (`ReminderList`) keep the old chip look. **Not covered:** text contrast on the carrot colours was not measured. | Onsinee | Draft (review-pending) |
 | **0.17.4** | 29 Nov 2026 | Supersedes the colours and day shape of 0.17.3 (issue #124, styling only; no markup, behavior or test-id change): Priority weight 1-5 keep the carrot, now pale pink (`--color-pink`) when not chosen and pink (`#f48cc4`) when chosen. Repeat days Mon-Sun no longer use the carrot: each is a plain 52 px circle, pale blue (`--color-sky`) when not chosen and light blue (`--color-primary`) when chosen. | Onsinee | Draft (review-pending) |
+| **0.17.5** | 29 Nov 2026 | Supersedes the colours of 0.17.4 (issue #124, styling only): a chosen priority carrot uses the search-icon pink (`--color-pink`), a carrot not chosen is pale lilac (`--color-sky`); a chosen repeat-day circle uses the page fill blue (`--color-cloud`) with a 2 px `--color-primary` outline, a day not chosen is white with the thin border. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
