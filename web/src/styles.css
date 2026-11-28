@@ -329,7 +329,7 @@ body {
 }
 
 .bottom-nav-item.is-center {
-  /* No circle behind it: the add icon itself (a pink rounded square with the plus cut out) is the button */
+  /* No circle behind it: the add icon itself (a white rounded square with the plus cut out) is the button */
   width: 52px;
   height: 52px;
   color: var(--nav-add);
@@ -401,14 +401,14 @@ body {
 }
 
 .bottom-nav {
-  /* Colour scheme (issue #124): dark bar, light blue circles with dark icons, the chosen tab pink with a dark
-     icon and white label, Add a pink rounded square with the plus cut out (the dark bar shows through) */
+  /* Colour scheme (issue #124): dark bar, white circles with dark icons, the chosen tab pink with a dark
+     icon and white label, Add a white rounded square with the plus cut out (the dark bar shows through) */
   --nav-bg: var(--color-text);
-  --nav-item: #e0e9ff;
+  --nav-item: #fff;
   --nav-icon: var(--color-text);
   --nav-chosen: #fecbdb; /* the reference pink */
   --nav-chosen-icon: var(--color-text);
-  --nav-add: #fecbdb;
+  --nav-add: #fff;
   --nav-label: #fff;
   --notch-r: 0px;
   background: transparent;

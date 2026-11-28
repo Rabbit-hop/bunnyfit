@@ -2,7 +2,7 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.52
+**Document Version:** 0.17.53
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved
@@ -88,6 +88,7 @@
 | **0.17.50** | 29 Nov 2026 | Bottom bar, issue #124 (styling only): the bar gets its 18 px rounded top corners back (the 1 px top border of 0.17.49 is dropped), and its colours are sampled from the user's reference image: bar `#fecbdb`, tab circles `#e0e9ff` (set on `.bottom-nav` only, so `--color-pink` and `--color-cloud` elsewhere are unchanged). Icons, the dark chosen tab, the Add square and the notch slide are as in 0.17.49. Checked: screenshot of the bar at 360 px on the dev server. Not run: E2E (colour/radius only). | Onsinee | Draft (review-pending) |
 | **0.17.51** | 29 Nov 2026 | Bottom bar, issue #124 (colours only): pink and dark are swapped at the user's request. The bar is dark (`--color-text`); the chosen tab is pink `#fecbdb` with a dark icon; Add is a pink rounded square with the plus cut out (the dark bar shows through); tab labels are white. Tab circles (`#e0e9ff`, dark icons), the rounded corners and the notch slide are as in 0.17.50. Checked: screenshot of the bar at 360 px on the dev server and a build. Not run: E2E after this change. | Onsinee | Draft (review-pending) |
 | **0.17.52** | 29 Nov 2026 | Bottom bar, issue #124 (styling only): the notch under the chosen tab is redrawn as one SVG mask shape (a radius-30 half circle with curved shoulders into the top edge) in place of the circle plus two 14 px corner pieces of 0.17.47, which left dark specks at the shoulders and uneven corners. Size still follows `--notch-r` and position `--notch-x`, so the grow-in and slide are unchanged; colours as in 0.17.51. Checked: 2x screenshots at 360 px with Today and Progress chosen, and a build. Not run: E2E after this change. | Onsinee | Draft (review-pending) |
+| **0.17.53** | 29 Nov 2026 | Bottom bar, issue #124 (colours only): the tab circles change from light blue `#e0e9ff` to white, and Add from pink to a white rounded square with the plus cut out. The bar (dark), the chosen tab (pink `#fecbdb` with a dark icon), the white labels and the notch are as in 0.17.52. Checked: 2x screenshot at 360 px and a build. Not run: E2E after this change. | Onsinee | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
