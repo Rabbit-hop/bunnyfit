@@ -1627,6 +1627,35 @@ button.bottom-nav-item {
   background: var(--color-primary);
 }
 
+/* Priority weight and repeat days (S-04/S-05 dialogs): each choice sits on a carrot (issue #124).
+   The carrot is a mask so its colour can change: pale when off, orange when on. */
+.priority-row .chip-toggle {
+  isolation: isolate;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+}
+
+.priority-row .chip-toggle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: #ffd9bf;
+  -webkit-mask: url('/icon/carrot.svg') center / contain no-repeat;
+  mask: url('/icon/carrot.svg') center / contain no-repeat;
+}
+
+.priority-row .chip-toggle-on::before {
+  background-color: #ff8a3d;
+}
+
 .plan-summary {
   margin: 0;
   padding: 0.5rem 0.75rem;
