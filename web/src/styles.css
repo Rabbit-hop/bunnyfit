@@ -433,30 +433,20 @@ body {
   background: var(--nav-bg);
   border-radius: 18px 18px 0 0;
   pointer-events: none;
+  /* The bar minus one smooth notch (issue #124): a single SVG path, a half circle of radius 30 with curved
+     shoulders that flow into the top edge, so there are no seams between separate pieces. Its size follows
+     --notch-r (0 = no notch), so the notch grows in and slides with --notch-x. */
   mask-image:
     linear-gradient(#000, #000),
-    radial-gradient(circle at var(--notch-x) 10px, #000 var(--notch-r), transparent calc(var(--notch-r) + 0.5px)),
-    radial-gradient(circle at 0 100%, transparent 14px, #000 14.5px),
-    radial-gradient(circle at 100% 100%, transparent 14px, #000 14.5px);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 44' preserveAspectRatio='none'%3E%3Cpath d='M0 0C13 0 17 5 20 12A30 30 0 0 0 80 12C83 5 87 0 100 0Z'/%3E%3C/svg%3E");
   mask-size:
     100% 100%,
-    100% 100%,
-    14px 14px,
-    14px 14px;
+    calc(var(--notch-r) * 10 / 3) calc(var(--notch-r) * 44 / 30);
   mask-position:
     0 0,
-    0 0,
-    calc(var(--notch-x) - 44px) 0,
-    calc(var(--notch-x) + 30px) 0;
+    calc(var(--notch-x) - var(--notch-r) * 5 / 3) 0;
   mask-repeat: no-repeat;
-  /* the bar, minus (hole + both corners) */
-  mask-composite: subtract, add, add;
-}
-
-/* No corner pieces while there is no notch */
-.bottom-nav:not(.is-notched)::before {
-  mask-image: linear-gradient(#000, #000);
-  mask-composite: add;
+  mask-composite: subtract;
 }
 
 .bottom-nav-item {
