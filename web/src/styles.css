@@ -2347,15 +2347,6 @@ button.bottom-nav-item {
   transform: translateX(-50%);
 }
 
-.profile-hero-name {
-  min-height: 2.2rem;
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
 .profile-avatar {
   display: flex;
   align-items: center;
@@ -2506,6 +2497,42 @@ button.bottom-nav-item {
 .profile-card {
   background: var(--color-surface);
   border-width: 2px;
+}
+
+.profile-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.profile-card-head .profile-card-title {
+  margin: 0;
+}
+
+/* Pen at the top right of the My stat card: opens and closes the body-weight form */
+.profile-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-text);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.profile-edit-btn[aria-expanded='true'] {
+  background: var(--color-cloud);
+}
+
+.profile-edit-btn:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
 }
 
 .profile-card-title {

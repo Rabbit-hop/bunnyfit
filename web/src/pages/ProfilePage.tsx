@@ -47,6 +47,12 @@ const ICONS = {
     </>
   ),
   chevron: <path d="M9 6l6 6-6 6" />,
+  pen: (
+    <>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" />
+      <path d="M13.5 6.5l4 4" />
+    </>
+  ),
 } as const
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
@@ -96,6 +102,8 @@ export function ProfilePage() {
   const [toast, setToast] = useState('')
   const [pending, setPending] = useState(false)
   const [activeAction, setActiveAction] = useState(0)
+  // The weight form opens from the pen button on the My stat card (issue #124); it stays open after a rejected save
+  const [editingWeight, setEditingWeight] = useState(false)
   const noticeRef = useRef<HTMLDivElement>(null)
 
   const load = useCallback(async () => {
@@ -131,6 +139,7 @@ export function ProfilePage() {
       setState({ status: 'ready', profile })
       setWeight('')
       setToast('Weight saved')
+      setEditingWeight(false)
     } catch (error) {
       const { fields, message } = describeProfileError(error)
       const own = fields.find((f) => f.field === 'weightKg')
@@ -151,11 +160,8 @@ export function ProfilePage() {
       <header className="page-holder">
         <h2>Profile</h2>
       </header>
-      {/* Hero (issue #124): the user's name over a light-blue arc, then the round avatar */}
+      {/* Hero (issue #124): the round avatar over a light-blue arc; the name is in the session bar */}
       <div className="profile-hero">
-        <p className="profile-hero-name" data-testid="profile-display-name">
-          {state.status === 'ready' ? state.profile.displayName : ' '}
-        </p>
         <div className="profile-avatar-wrap">
           <div className="profile-avatar">
             <img src="/character/emoji.png" alt="" />
@@ -203,7 +209,19 @@ export function ProfilePage() {
               </p>
             )}
             {notice && <ErrorNotice ref={noticeRef}>{notice}</ErrorNotice>}
-            <h3 className="profile-card-title">My stat</h3>
+            <div className="profile-card-head">
+              <h3 className="profile-card-title">My stat</h3>
+              <button
+                type="button"
+                className="profile-edit-btn"
+                aria-label="Edit body weight"
+                aria-expanded={editingWeight}
+                onClick={() => setEditingWeight((open) => !open)}
+                data-testid="profile-edit-weight"
+              >
+                <Icon name="pen" />
+              </button>
+            </div>
             <div className="stat-grid">
               <div className="stat-tile">
                 <span className="stat-label">Current weight</span>
@@ -228,20 +246,22 @@ export function ProfilePage() {
               <dt>Email</dt>
               <dd data-testid="profile-email">{state.profile.email}</dd>
             </dl>
-            <form onSubmit={onSubmit} noValidate data-testid="profile-form">
-              <div className="field">
-                <label htmlFor="profile-weight">Body weight (kg)</label>
-                <input id="profile-weight" data-testid="profile-weight-input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-                {fieldError && (
-                  <p className="field-error" data-testid="field-error-weightKg">
-                    {fieldError}
-                  </p>
-                )}
-              </div>
-              <button type="submit" className="btn btn-primary" data-testid="profile-save" disabled={pending}>
-                {pending ? 'Saving…' : 'Save'}
-              </button>
-            </form>
+            {editingWeight && (
+              <form id="profile-weight-form" onSubmit={onSubmit} noValidate data-testid="profile-form">
+                <div className="field">
+                  <label htmlFor="profile-weight">Body weight (kg)</label>
+                  <input id="profile-weight" data-testid="profile-weight-input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+                  {fieldError && (
+                    <p className="field-error" data-testid="field-error-weightKg">
+                      {fieldError}
+                    </p>
+                  )}
+                </div>
+                <button type="submit" className="btn btn-primary" data-testid="profile-save" disabled={pending}>
+                  {pending ? 'Saving…' : 'Save'}
+                </button>
+              </form>
+            )}
           </>
         )}
       </div>
