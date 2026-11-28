@@ -2340,7 +2340,7 @@ button.bottom-nav-item {
   z-index: -1;
   left: 50%;
   top: -9rem;
-  bottom: calc(266px - 105px); /* the arc ends at the middle of the avatar (266 px button area, avatar centre at 105 px) */
+  bottom: calc(300px - 105px); /* the arc ends at the middle of the avatar (300 px button area, avatar centre at 105 px) */
   width: 170%;
   background: #dfe9fd;
   border-radius: 50%;
@@ -2369,7 +2369,7 @@ button.bottom-nav-item {
 .profile-avatar-wrap {
   position: relative;
   width: 100%;
-  height: 266px; /* avatar 210 px plus the buttons under it */
+  height: 300px; /* avatar 210 px plus the buttons and the dropped-down label under it */
 }
 
 .profile-avatar-wrap > .profile-avatar {
@@ -2388,13 +2388,14 @@ button.bottom-nav-item {
 .profile-menu-row {
   font: inherit;
   color: var(--color-text);
-  cursor: default;
+  cursor: pointer;
 }
 
-/* Round buttons on the arc: a 44 px circle; the chosen one moves to the bottom centre and grows into a
-   dark pill with its label. The position is an angle on a circle around the avatar (--arc-angle, set inline);
-   the angle is a registered property, so it animates and the buttons travel along the curve, not in a
-   straight line. Radius 139 px = avatar radius 105 + 12 gap + half a circle; avatar centre 105 px from the top. */
+/* Round buttons on the arc: a 44 px circle. The chosen one (slot 0, bottom centre) turns dark and its label
+   drops down under it as a dark pill, joined to the circle like a tab, as in the design reference.
+   The position is an angle on a circle around the avatar (--arc-angle, set inline); the angle is a registered
+   property, so it animates and the buttons travel along the curve, not in a straight line.
+   Radius 139 px = avatar radius 105 + 12 gap + half a circle; avatar centre 105 px from the top. */
 @property --arc-angle {
   syntax: '<angle>';
   inherits: false;
@@ -2408,11 +2409,9 @@ button.bottom-nav-item {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
   width: 44px;
   height: 44px;
-  padding: 0 10px;
-  overflow: hidden;
+  padding: 0;
   font: inherit;
   font-weight: 600;
   white-space: nowrap;
@@ -2427,31 +2426,44 @@ button.bottom-nav-item {
   );
   transition:
     --arc-angle 0.7s cubic-bezier(0.45, 0, 0.25, 1),
-    width 0.35s ease,
+    width 0.3s ease,
+    height 0.3s ease,
     background-color 0.3s ease,
-    color 0.3s ease,
-    gap 0.3s ease;
+    color 0.3s ease;
 }
 
 .profile-arc-btn.is-active {
   z-index: 1;
-  width: 200px;
-  gap: 0.5rem;
+  width: 52px;
+  height: 52px;
   color: #fff;
   background: var(--color-text);
 }
 
+/* The label hangs under the circle; hidden (folded up) until the button is chosen */
 .profile-arc-label {
-  max-width: 0;
-  overflow: hidden;
+  position: absolute;
+  top: calc(100% - 8px);
+  left: 50%;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.95rem;
+  color: #fff;
+  background: var(--color-text);
+  border-radius: 999px;
   opacity: 0;
-  transition: max-width 0.35s ease, opacity 0.2s ease;
+  pointer-events: none;
+  transform: translateX(-50%) scaleY(0);
+  transform-origin: top center;
+  transition:
+    transform 0.3s ease,
+    opacity 0.2s ease;
 }
 
 .profile-arc-btn.is-active .profile-arc-label {
-  max-width: 150px;
   opacity: 1;
-  transition-delay: 0.1s;
+  pointer-events: auto;
+  transform: translateX(-50%) scaleY(1);
+  transition-delay: 0.45s; /* drops down once the circle has arrived */
 }
 
 .profile-arc-btn:focus-visible {
@@ -2533,7 +2545,9 @@ button.bottom-nav-item {
   margin: 0;
   padding: 0.65rem 1.25rem;
   font-weight: 600;
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(calc(100vw - 2rem), 440px);
+  text-align: center;
   color: #fff;
   background: var(--color-text);
   border-radius: 999px;

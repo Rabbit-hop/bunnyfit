@@ -6,8 +6,8 @@ import { describeProfileError, parseWeight, profileApi, type Profile } from '../
  * The four round buttons on the arc under the avatar (issue #124) choose what the panel under them shows, one
  * section at a time: Profile information (weight, email, the edit form, and placeholders for data the app does not
  * have yet), Copy name (copies the user's own display name to the clipboard), Achievements (a "coming in a future
- * update" note) and Settings (the Settings / Help & FAQ / About menu, whose rows are still mock-ups with
- * aria-disabled="true" and no handler).
+ * update" note) and Settings (the Settings / Help & FAQ / About menu). Controls with no feature behind them yet
+ * (Achievements and the menu rows) show a short pop-up saying the feature comes in a future update.
  */
 const ICONS = {
   info: (
@@ -115,22 +115,24 @@ export function ProfilePage() {
   const [activeAction, setActiveAction] = useState(0)
   const [arcAngles, setArcAngles] = useState(() => ROUND_ACTIONS.map((_, index) => ARC_ANGLES[slotOf(index, 0)]))
 
-  // Pop-up after "Copy name"; it hides itself after a few seconds
-  const [copyPopup, setCopyPopup] = useState('')
+  // Short pop-up (copy result, or "coming in a future update" for mock-up controls); it hides itself.
+  // The key restarts the timer and the entry animation when the same text is shown again.
+  const [popup, setPopup] = useState({ text: '', key: 0 })
+  const showPopup = (text: string) => setPopup((current) => ({ text, key: current.key + 1 }))
 
   useEffect(() => {
-    if (!copyPopup) return
-    const timer = window.setTimeout(() => setCopyPopup(''), 2500)
+    if (!popup.text) return
+    const timer = window.setTimeout(() => setPopup((current) => ({ ...current, text: '' })), 2500)
     return () => window.clearTimeout(timer)
-  }, [copyPopup])
+  }, [popup])
 
   async function copyDisplayName() {
     if (state.status !== 'ready') return
     try {
       await navigator.clipboard.writeText(state.profile.displayName)
-      setCopyPopup('Name copied')
+      showPopup('Name copied')
     } catch {
-      setCopyPopup('Could not copy the name')
+      showPopup('Could not copy the name')
     }
   }
 
@@ -143,6 +145,7 @@ export function ProfilePage() {
     }
     setActiveAction(index)
     setArcAngles((current) => nextAngles(current, index))
+    if (ROUND_ACTIONS[index].id === 'achievements') showPopup('Achievements are coming in a future update')
   }
   // The weight form opens from the pen button on the My stat card (issue #124); it stays open after a rejected save
   const [editingWeight, setEditingWeight] = useState(false)
@@ -208,8 +211,8 @@ export function ProfilePage() {
   return (
     <section className="profile-page" data-testid="profile-page">
       {/* Always in the page so screen readers announce the text when it appears */}
-      <p className={copyPopup ? 'profile-popup' : 'sr-only'} role="status" data-testid="profile-copy-popup">
-        {copyPopup}
+      <p key={popup.key} className={popup.text ? 'profile-popup' : 'sr-only'} role="status" data-testid="profile-popup">
+        {popup.text}
       </p>
       <header className="page-holder">
         <h2>Profile</h2>
@@ -359,7 +362,12 @@ export function ProfilePage() {
           <ul className="profile-menu" aria-label="More" data-testid="profile-panel-settings">
             {MENU_ROWS.map((row) => (
               <li key={row.id}>
-                <button type="button" className="profile-menu-row" aria-disabled="true" title={`${row.label} (coming soon)`} data-testid={`profile-mock-${row.id}`}>
+                <button
+                  type="button"
+                  className="profile-menu-row"
+                  onClick={() => showPopup(`${row.label} is coming in a future update`)}
+                  data-testid={`profile-mock-${row.id}`}
+                >
                   <span className="profile-menu-icon">
                     <Icon name={row.icon} />
                   </span>
