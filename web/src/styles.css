@@ -2476,7 +2476,9 @@ button.bottom-nav-item {
   position: absolute;
   top: -12px;
   width: 12px;
-  height: 12px;
+  /* 2 px taller than the curve so the corner runs into the label instead of only touching its top edge;
+     two shapes that only touch can leave a thin light seam on some screens (scaled or zoomed) */
+  height: 14px;
 }
 
 .profile-arc-label::before {
