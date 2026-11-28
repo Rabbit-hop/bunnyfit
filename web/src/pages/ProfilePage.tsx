@@ -3,10 +3,11 @@ import { ErrorNotice } from '../components/ErrorNotice'
 import { describeProfileError, parseWeight, profileApi, type Profile } from '../lib/profile'
 
 /*
- * Mock-up controls (issue #124): the round icon buttons on the arc under the avatar and the menu rows follow
- * the design reference but have no feature behind them yet. On the arc, pressing a circle only moves it to the
- * bottom centre, where it grows into a dark pill with its label (the others slide along the arc); nothing else
- * happens. The menu rows are buttons with aria-disabled="true" and no handler.
+ * The four round buttons on the arc under the avatar (issue #124) choose what the panel under them shows, one
+ * section at a time: Profile information (weight, email, the edit form, and placeholders for data the app does not
+ * have yet), Copy name (copies the user's own display name to the clipboard), Achievements (a "coming in a future
+ * update" note) and Settings (the Settings / Help & FAQ / About menu, whose rows are still mock-ups with
+ * aria-disabled="true" and no handler).
  */
 const ICONS = {
   info: (
@@ -114,9 +115,23 @@ export function ProfilePage() {
   const [activeAction, setActiveAction] = useState(0)
   const [arcAngles, setArcAngles] = useState(() => ROUND_ACTIONS.map((_, index) => ARC_ANGLES[slotOf(index, 0)]))
 
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+
+  async function copyDisplayName() {
+    if (state.status !== 'ready') return
+    try {
+      await navigator.clipboard.writeText(state.profile.displayName)
+      setCopyStatus('copied')
+    } catch {
+      setCopyStatus('failed')
+    }
+  }
+
   function chooseAction(index: number) {
     setActiveAction(index)
     setArcAngles((current) => nextAngles(current, index))
+    // Pressing "Copy name" copies the user's own display name, as a copy button does
+    if (ROUND_ACTIONS[index].id === 'copy-name') void copyDisplayName()
   }
   // The weight form opens from the pen button on the My stat card (issue #124); it stays open after a rejected save
   const [editingWeight, setEditingWeight] = useState(false)
@@ -192,7 +207,8 @@ export function ProfilePage() {
                 style={{ '--arc-angle': `${arcAngles[index]}deg` } as CSSProperties}
                 aria-label={a.label}
                 aria-pressed={active}
-                title={`${a.label} (coming soon)`}
+                aria-controls="profile-panel"
+                title={a.label}
                 onClick={() => chooseAction(index)}
                 data-testid={`profile-mock-${a.id}`}
               >
@@ -205,93 +221,142 @@ export function ProfilePage() {
           })}
         </div>
       </div>
-      <div className="page profile-card">
-        {state.status === 'loading' && <p data-testid="profile-loading">Loading…</p>}
-        {state.status === 'error' && (
-          <>
-            <ErrorNotice>{state.message}</ErrorNotice>
-            <button type="button" className="btn btn-secondary" data-testid="profile-retry" onClick={() => void load()}>
-              Retry
-            </button>
-          </>
-        )}
-        {state.status === 'ready' && (
-          <>
-            {toast && (
-              <p className="toast" role="status" data-testid="profile-toast">
-                {toast}
-              </p>
-            )}
-            {notice && <ErrorNotice ref={noticeRef}>{notice}</ErrorNotice>}
-            <div className="profile-card-head">
-              <h3 className="profile-card-title">My stat</h3>
-              <button
-                type="button"
-                className="profile-edit-btn"
-                aria-label="Edit body weight"
-                aria-expanded={editingWeight}
-                onClick={() => setEditingWeight((open) => !open)}
-                data-testid="profile-edit-weight"
-              >
-                <Icon name="pen" />
-              </button>
-            </div>
-            <div className="stat-grid">
-              <div className="stat-tile">
-                <span className="stat-label">Current weight</span>
-                <span className="stat-value" data-testid="profile-current-weight">
-                  {state.profile.currentWeightKg === null ? (
-                    <span data-testid="profile-no-weight">No weight set. Needed to estimate calories.</span>
-                  ) : (
-                    <>{state.profile.currentWeightKg} kg</>
-                  )}
-                </span>
-              </div>
-              {state.profile.currentWeightKg !== null && (
-                <div className="stat-tile">
-                  <span className="stat-label">Since</span>
-                  <span className="stat-value" data-testid="profile-weight-date">
-                    {state.profile.weightEffectiveDate}
-                  </span>
-                </div>
-              )}
-            </div>
-            <dl className="profile-details">
-              <dt>Email</dt>
-              <dd data-testid="profile-email">{state.profile.email}</dd>
-            </dl>
-            {editingWeight && (
-              <form id="profile-weight-form" onSubmit={onSubmit} noValidate data-testid="profile-form">
-                <div className="field">
-                  <label htmlFor="profile-weight">Body weight (kg)</label>
-                  <input id="profile-weight" data-testid="profile-weight-input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
-                  {fieldError && (
-                    <p className="field-error" data-testid="field-error-weightKg">
-                      {fieldError}
-                    </p>
-                  )}
-                </div>
-                <button type="submit" className="btn btn-primary" data-testid="profile-save" disabled={pending}>
-                  {pending ? 'Saving…' : 'Save'}
+      <div id="profile-panel">
+        {ROUND_ACTIONS[activeAction].id === 'info' && (
+          <div className="page profile-card" data-testid="profile-panel-info">
+            {state.status === 'loading' && <p data-testid="profile-loading">Loading…</p>}
+            {state.status === 'error' && (
+              <>
+                <ErrorNotice>{state.message}</ErrorNotice>
+                <button type="button" className="btn btn-secondary" data-testid="profile-retry" onClick={() => void load()}>
+                  Retry
                 </button>
-              </form>
+              </>
             )}
-          </>
+            {state.status === 'ready' && (
+              <>
+                {toast && (
+                  <p className="toast" role="status" data-testid="profile-toast">
+                    {toast}
+                  </p>
+                )}
+                {notice && <ErrorNotice ref={noticeRef}>{notice}</ErrorNotice>}
+                <div className="profile-card-head">
+                  <h3 className="profile-card-title">My stat</h3>
+                  <button
+                    type="button"
+                    className="profile-edit-btn"
+                    aria-label="Edit my information"
+                    aria-expanded={editingWeight}
+                    onClick={() => setEditingWeight((open) => !open)}
+                    data-testid="profile-edit-weight"
+                  >
+                    <Icon name="pen" />
+                  </button>
+                </div>
+                <div className="stat-grid">
+                  <div className="stat-tile">
+                    <span className="stat-label">Current weight</span>
+                    <span className="stat-value" data-testid="profile-current-weight">
+                      {state.profile.currentWeightKg === null ? (
+                        <span data-testid="profile-no-weight">No weight set. Needed to estimate calories.</span>
+                      ) : (
+                        <>{state.profile.currentWeightKg} kg</>
+                      )}
+                    </span>
+                  </div>
+                  {state.profile.currentWeightKg !== null && (
+                    <div className="stat-tile">
+                      <span className="stat-label">Since</span>
+                      <span className="stat-value" data-testid="profile-weight-date">
+                        {state.profile.weightEffectiveDate}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                {/* Height, join date and the goal graph have no data in the app yet: shown as placeholders */}
+                <dl className="profile-details">
+                  <dt>Email</dt>
+                  <dd data-testid="profile-email">{state.profile.email}</dd>
+                  <dt>Height</dt>
+                  <dd className="muted" data-testid="profile-height">— (coming soon)</dd>
+                  <dt>Joined</dt>
+                  <dd className="muted" data-testid="profile-joined">— (coming soon)</dd>
+                </dl>
+                <div className="profile-goal-graph" data-testid="profile-goal-graph">
+                  <span className="stat-label">Goal graph</span>
+                  <span className="muted">Coming soon</span>
+                </div>
+                {editingWeight && (
+                  <div className="profile-edit-area" data-testid="profile-edit-area">
+                    <form id="profile-weight-form" onSubmit={onSubmit} noValidate data-testid="profile-form">
+                      <div className="field">
+                        <label htmlFor="profile-weight">Body weight (kg)</label>
+                        <input id="profile-weight" data-testid="profile-weight-input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+                        {fieldError && (
+                          <p className="field-error" data-testid="field-error-weightKg">
+                            {fieldError}
+                          </p>
+                        )}
+                      </div>
+                      <button type="submit" className="btn btn-primary" data-testid="profile-save" disabled={pending}>
+                        {pending ? 'Saving…' : 'Save'}
+                      </button>
+                    </form>
+                    {/* Not supported by the API yet: shown disabled so the layout is complete */}
+                    <div className="field">
+                      <label htmlFor="profile-height-input">Height (cm)</label>
+                      <input id="profile-height-input" disabled placeholder="Coming soon" data-testid="profile-height-input" />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="profile-password-input">New password</label>
+                      <input id="profile-password-input" type="password" disabled placeholder="Coming soon" data-testid="profile-password-input" />
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+
+        {ROUND_ACTIONS[activeAction].id === 'copy-name' && (
+          <div className="page profile-card" data-testid="profile-panel-copy-name">
+            <h3 className="profile-card-title">Copy name</h3>
+            <p className="profile-copy-name" data-testid="profile-copy-value">
+              {state.status === 'ready' ? state.profile.displayName : '…'}
+            </p>
+            <p role="status" className="muted" data-testid="profile-copy-status">
+              {copyStatus === 'copied' && 'Copied to the clipboard.'}
+              {copyStatus === 'failed' && 'Could not copy. Select the name and copy it yourself.'}
+            </p>
+            <button type="button" className="btn btn-secondary" onClick={() => void copyDisplayName()} disabled={state.status !== 'ready'} data-testid="profile-copy-again">
+              Copy again
+            </button>
+          </div>
+        )}
+
+        {ROUND_ACTIONS[activeAction].id === 'achievements' && (
+          <div className="page profile-card" data-testid="profile-panel-achievements">
+            <h3 className="profile-card-title">Achievements</h3>
+            <p className="muted">Achievements are coming in a future update.</p>
+          </div>
+        )}
+        {ROUND_ACTIONS[activeAction].id === 'settings' && (
+          <ul className="profile-menu" aria-label="More" data-testid="profile-panel-settings">
+            {MENU_ROWS.map((row) => (
+              <li key={row.id}>
+                <button type="button" className="profile-menu-row" aria-disabled="true" title={`${row.label} (coming soon)`} data-testid={`profile-mock-${row.id}`}>
+                  <span className="profile-menu-icon">
+                    <Icon name={row.icon} />
+                  </span>
+                  <span className="profile-menu-label">{row.label}</span>
+                  <Icon name="chevron" />
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
-      <ul className="profile-menu" aria-label="More">
-        {MENU_ROWS.map((row) => (
-          <li key={row.id}>
-            <button type="button" className="profile-menu-row" aria-disabled="true" title={`${row.label} (coming soon)`} data-testid={`profile-mock-${row.id}`}>
-              <span className="profile-menu-icon">
-                <Icon name={row.icon} />
-              </span>
-              <span className="profile-menu-label">{row.label}</span>
-              <Icon name="chevron" />
-            </button>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
