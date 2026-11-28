@@ -9,7 +9,6 @@
   --color-pink: #ffe5f3;
   --color-pink-bar: #ffe5f3;
   /* The pink of the Welcome background floor (Background_Mobile.png); only the bottom bar uses it */
-  --color-pink-welcome: #fed6f2;
   --color-surface: #ffffff;
   --color-text: #3f3f57;
   --color-text-muted: #545879;
@@ -308,7 +307,7 @@ body {
   width: min(480px, 100%);
   height: 68px;
   padding: 0 0.5rem env(safe-area-inset-bottom);
-  background: var(--color-pink-welcome);
+  background: var(--color-pink); /* the same pink as the My Plan day summary card (issue #124) */
   border-top: 1px solid var(--color-border);
 }
 
@@ -330,10 +329,16 @@ body {
 }
 
 .bottom-nav-item.is-center {
+  /* No circle behind it: the add icon itself (a dark rounded square with the plus cut out) is the button */
   width: 52px;
   height: 52px;
-  color: #fff;
-  background: var(--color-text);
+  color: var(--color-text);
+  background: transparent;
+}
+
+.bottom-nav-item.is-center .bottom-nav-icon {
+  width: 46px;
+  height: 46px;
 }
 
 .bottom-nav-icon {
@@ -367,12 +372,11 @@ body {
 .bottom-nav-item.active {
   transform: translateY(-14px);
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
   box-shadow: 0 6px 12px rgba(120, 140, 220, 0.4);
 }
 
 .bottom-nav-item.is-center.active {
-  background: var(--color-text);
+  background: transparent;
 }
 
 .bottom-nav-item.active .bottom-nav-label {
