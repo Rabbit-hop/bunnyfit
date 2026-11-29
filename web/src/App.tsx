@@ -7,8 +7,11 @@ import { SessionHeader } from './components/SessionHeader'
 import { ErrorPage } from './pages/ErrorPage'
 import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import { HistoryPage } from './pages/HistoryPage'
+import { MonthlyProgressPage } from './pages/MonthlyProgressPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { PlanPage } from './pages/PlanPage'
+import { SchedulePage } from './pages/SchedulePage'
 import { TodayPage } from './pages/TodayPage'
 import { WelcomePage } from './pages/WelcomePage'
 
@@ -106,10 +109,26 @@ export default function App() {
             }
           />
           <Route
+            path="/schedule"
+            element={
+              <Guard role="PARTICIPANT">
+                <SchedulePage />
+              </Guard>
+            }
+          />
+          <Route
             path="/progress"
             element={
               <Guard role="PARTICIPANT">
-                <PlaceholderPage title="Progress" description="Monthly progress is planned for Sprint 2." />
+                <MonthlyProgressPage />
+              </Guard>
+            }
+          />
+          <Route
+            path="/history"
+            element={
+              <Guard role="PARTICIPANT">
+                <HistoryPage />
               </Guard>
             }
           />
@@ -117,7 +136,7 @@ export default function App() {
             path="/profile"
             element={
               <Guard role="PARTICIPANT">
-                <PlaceholderPage title="Profile" description="Profile and body-weight management is implemented in issue #10." />
+                <ProfilePage />
               </Guard>
             }
           />

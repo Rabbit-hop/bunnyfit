@@ -57,7 +57,15 @@ export type Cumulative = {
   distanceKm: number
 }
 
-export type DailyItem = {
+/** F-11 §4.1: `calories` is null exactly when `calorieError` is set (no body weight on the date). */
+export type CalorieError = 'BODY_WEIGHT_REQUIRED'
+export type CalorieFields = {
+  estimatedMinutes: number
+  calories: number | null
+  calorieError: CalorieError | null
+}
+
+export type DailyItem = CalorieFields & {
   planItemId: string
   userExerciseId: string
   name: string
@@ -70,6 +78,15 @@ export type DailyItem = {
   itemScore: number
 }
 
+/** F-11 R12: an exercise logged on the date that is not in `items` (unscored). */
+export type OtherActivity = CalorieFields & {
+  userExerciseId: string
+  name: string
+  trackingMode: TrackingMode
+  unit: Unit
+  actual: number
+}
+
 export type DailyProgress = {
   date: string
   isRestDay: boolean
@@ -77,6 +94,9 @@ export type DailyProgress = {
   totalScore: number
   totalWeight: number
   overallPercent: number | null
+  otherActivity: OtherActivity[]
+  totalCalories: number | null
+  calorieError: CalorieError | null
 }
 
 export type DayEntries = { date: string; entries: LedgerEntry[]; cumulative: Cumulative[] }
@@ -92,12 +112,19 @@ export type EntryInput = {
 
 export type EntryResult = { entry: LedgerEntry | null; cumulative: Cumulative }
 
+/** F-05 R4: the measured fields of the entry's mode only (a PUT replaces them). */
+export type EntryValuesInput = { sets?: number; totalReps?: number; durationSec?: number; distanceKm?: number }
+
 export type TodayApi = {
   getDaily(): Promise<DailyProgress>
   getEntries(date: string): Promise<DayEntries>
   listUserExercises(): Promise<UserExercise[]>
   createEntry(input: EntryInput): Promise<EntryResult>
   quickComplete(userExerciseId: string, logDate: string): Promise<EntryResult>
+  /** F-05 `PUT /api/entries/:id`: replace the values of an entry created today. */
+  updateEntry(id: string, values: EntryValuesInput): Promise<EntryResult>
+  /** F-05 `DELETE /api/entries/:id` (204): remove an entry created today. */
+  deleteEntry(id: string): Promise<void>
 }
 
 // ---------------------------------------------------------------- formatting
@@ -135,6 +162,12 @@ export const KIND_LABEL: Record<EntryKind, string> = { MANUAL: 'Manual', QUICK_C
 
 export const PRIORITY_LABEL: Record<number, string> = { 1: 'Low', 2: 'Medium', 3: 'High' }
 export const priorityLabel = (weight: number) => PRIORITY_LABEL[weight] ?? `Weight ${weight}`
+
+/** F-11 §6: kcal as returned (already rounded to 1 decimal by the server), shown with 1 decimal. */
+export const formatKcal = (value: number) => `≈ ${value.toFixed(1)} kcal`
+/** F-11 §6: estimated minutes to 1 decimal (the server returns them unrounded). */
+export const formatMinutes = (value: number) => `${Number(value.toFixed(1))} min`
+export const SET_BODY_WEIGHT = 'Set your body weight'
 
 /** Percentages and scores show one decimal (UI spec §3.4); ratios are returned unrounded. */
 export const formatPercent = (value: number) => `${value.toFixed(1)}%`
@@ -194,6 +227,11 @@ const realApi: TodayApi = {
       method: 'POST',
       body: JSON.stringify({ userExerciseId, logDate }),
     }))!,
+  updateEntry: async (id, values) =>
+    (await apiFetch<EntryResult>(`/api/entries/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(values) }))!,
+  deleteEntry: async (id) => {
+    await apiFetch<null>(`/api/entries/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  },
 }
 
 // ---------------------------------------------------------------- mock API (phase 1)
@@ -285,15 +323,26 @@ function validationError(field: string, limit: string): ApiError {
   return new ApiError(400, 'VALIDATION_ERROR', 'Validation failed', [{ field, limit }])
 }
 
+// Mock only: a fixed 70 kg, 3.5 METs and float arithmetic; real values come from the server (F-11 R5).
+const MOCK_WEIGHT_KG = 70
+
+function mockCalories(c: Cumulative, unit: Unit): CalorieFields {
+  const minutes = unit === 'reps' ? c.sets * 1.5 : unit === 'seconds' ? c.durationSec / 60 : c.distanceKm * 6
+  return { estimatedMinutes: minutes, calories: Math.round(3.5 * MOCK_WEIGHT_KG * (minutes / 60) * 10) / 10, calorieError: null }
+}
+
 function mockDaily(): DailyProgress {
   const plan = mockPlanToday()
+  const calories = { otherActivity: [] as OtherActivity[], calorieError: null }
   if (plan.length === 0) {
-    return { date: MOCK_DATE, isRestDay: true, items: [], totalScore: 0, totalWeight: 0, overallPercent: null }
+    return { date: MOCK_DATE, isRestDay: true, items: [], totalScore: 0, totalWeight: 0, overallPercent: null, ...calories, totalCalories: 0 }
   }
   const items: DailyItem[] = plan.map((p) => {
-    const actual = cumulativeValue(mockCumulative(p.exercise.id), p.exercise.unit)
+    const cum = mockCumulative(p.exercise.id)
+    const actual = cumulativeValue(cum, p.exercise.unit)
     const ratio = Math.min(1, actual / p.target)
     return {
+      ...mockCalories(cum, p.exercise.unit),
       planItemId: `pi-${p.exercise.id}`,
       userExerciseId: p.exercise.id,
       name: p.exercise.name,
@@ -308,7 +357,8 @@ function mockDaily(): DailyProgress {
   })
   const totalScore = items.reduce((s, i) => s + i.itemScore, 0)
   const totalWeight = items.reduce((s, i) => s + i.priorityWeight, 0)
-  return { date: MOCK_DATE, isRestDay: false, items, totalScore, totalWeight, overallPercent: (totalScore / totalWeight) * 100 }
+  const totalCalories = Math.round(items.reduce((sum, i) => sum + (i.calories ?? 0), 0) * 10) / 10
+  return { date: MOCK_DATE, isRestDay: false, items, totalScore, totalWeight, overallPercent: (totalScore / totalWeight) * 100, ...calories, totalCalories }
 }
 
 function mockAddEntry(input: EntryInput, kind: EntryKind): EntryResult {
@@ -363,6 +413,32 @@ const mockApi: TodayApi = {
     await delay(null)
     if (input.logDate && input.logDate !== MOCK_DATE) throw new ApiError(400, 'LOG_DATE_MISMATCH', 'Date mismatch')
     return mockAddEntry(input, 'MANUAL')
+  },
+  updateEntry: async (id, values) => {
+    await delay(null)
+    const store = mockStore()
+    const index = store.entries.findIndex((e) => e.id === id)
+    if (index < 0) throw new ApiError(404, 'NOT_FOUND', 'Not found')
+    const old = store.entries[index]
+    if (old.logDate !== MOCK_DATE) throw new ApiError(409, 'ENTRY_NOT_EDITABLE', 'Not editable')
+    store.entries.splice(index, 1)
+    try {
+      const result = mockAddEntry({ userExerciseId: old.userExerciseId, ...values }, old.kind)
+      const saved = { ...result.entry!, id: old.id, createdAt: old.createdAt }
+      store.entries[store.entries.length - 1] = saved
+      return { entry: saved, cumulative: mockCumulative(old.userExerciseId) }
+    } catch (error) {
+      store.entries.splice(index, 0, old)
+      throw error
+    }
+  },
+  deleteEntry: async (id) => {
+    await delay(null)
+    const store = mockStore()
+    const index = store.entries.findIndex((e) => e.id === id)
+    if (index < 0) throw new ApiError(404, 'NOT_FOUND', 'Not found')
+    if (store.entries[index].logDate !== MOCK_DATE) throw new ApiError(409, 'ENTRY_NOT_EDITABLE', 'Not editable')
+    store.entries.splice(index, 1)
   },
   quickComplete: async (userExerciseId, logDate) => {
     await delay(null)

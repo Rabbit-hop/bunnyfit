@@ -365,6 +365,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
     let aliceExerciseId: string;
     let bobExerciseId: string;
     let bobEntryId: string;
+    let bobReminderId: string;
     let bobItemId: string;
     let aliceItemId: string;
     let templateId: string;
@@ -380,6 +381,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
       items: await prisma.planItem.findMany({ orderBy: { id: 'asc' } }),
       categories: await prisma.category.findMany({ orderBy: { id: 'asc' } }),
       templates: await prisma.exerciseTemplate.findMany({ orderBy: { id: 'asc' } }),
+      reminders: await prisma.reminderSetting.findMany({ orderBy: { id: 'asc' } }),
     });
     const FORBIDDEN = { code: 'FORBIDDEN', message: expect.any(String), fields: [] };
 
@@ -394,6 +396,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         data: { userId: bobId, userExerciseId: bobExerciseId, logDate: day(today()), sets: 1, totalReps: 10, kind: 'MANUAL' },
       });
       bobEntryId = entry.id;
+      bobReminderId = (await prisma.reminderSetting.create({ data: { userId: bobId, timeOfDay: '06:00', label: 'Bob run' } })).id;
       templateId = (await prisma.exerciseTemplate.findFirstOrThrow()).id;
       categoryId = (await prisma.category.findFirstOrThrow()).id;
     });
@@ -402,19 +405,25 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
       await prisma.ledgerEntry.deleteMany({ where: { userExerciseId: { in: [aliceExerciseId, bobExerciseId] } } });
       await prisma.planItem.deleteMany({ where: { id: { in: [aliceItemId, bobItemId] } } });
       await prisma.userExercise.deleteMany({ where: { id: { in: [aliceExerciseId, bobExerciseId] } } });
+      await prisma.reminderSetting.deleteMany({ where: { userId: { in: [aliceId, bobId] } } });
     });
 
-    it('TEST-22c (aggregate): the real routes belong to SYS-01 / F-01 / F-02 / F-03 / F-04 / F-06 only (a new feature must get a stage 2 case)', () => {
+    it('TEST-22c (aggregate): the real routes belong to SYS-01 / F-01 / F-02 / F-03 / F-04 / F-05 / F-06 / F-07 / F-08 / F-09 only (a new feature must get a stage 2 case)', () => {
       const features = new Set(realPolicies().map((p) => p.featureId));
-      expect([...features].sort()).toEqual(['F-01', 'F-02', 'F-03', 'F-04', 'F-06', 'SYS-01']);
+      expect([...features].sort()).toEqual(['F-01', 'F-02', 'F-03', 'F-04', 'F-05', 'F-06', 'F-07', 'F-08', 'F-09', 'SYS-01']);
     });
 
     it('TEST-12a-2: Manager → 403 on every PARTICIPANT-only route of the registry, even with an invalid body or query; envelope only, nothing stored', async () => {
       const routes = realPolicies().filter((p) => p.roles.length === 1 && p.roles[0] === 'PARTICIPANT');
       expect(routes.map((p) => p.featureId).sort()).toEqual([
-        ...Array(4).fill('F-04'),
+        ...Array(6).fill('F-04'),
         ...Array(5).fill('F-03'),
-        'F-06',
+        ...Array(2).fill('F-05'),
+        'F-06', // GET /api/progress/daily
+        'F-06', // GET /api/progress/monthly (Sprint 2, issue #75)
+        'F-07',
+        ...Array(2).fill('F-08'),
+        ...Array(5).fill('F-09'),
       ].sort());
       const token = await manager();
       const before = await snapshot();
@@ -430,7 +439,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
 
     it('TEST-12b-4: Alice with a foreign ?userId=<Bob> → 403 on every self-scoped route (any method); own ?userId is not rejected; nothing stored, no Bob data in the body', async () => {
       const routes = realPolicies().filter((p) => p.ownership === 'self-scoped' && p.roles.includes('PARTICIPANT'));
-      expect(routes.map((p) => p.featureId).sort()).toEqual(['F-03', 'F-03', 'F-03', 'F-03', 'F-04', 'F-04', 'F-04', 'F-06']);
+      expect(routes.map((p) => p.featureId).sort()).toEqual(['F-03', 'F-03', 'F-03', 'F-03', 'F-04', 'F-04', 'F-04', 'F-04', 'F-04', 'F-06', 'F-06', 'F-08', 'F-08', 'F-09', 'F-09', 'F-09']);
       const aliceToken = await bearerOf('alice@exercise.test');
       const before = await snapshot();
       for (const p of routes) {
@@ -447,9 +456,23 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
     });
 
     it('TEST-12c (aggregate): every real resource-owner route has a case; Alice on Bob\'s record → 403, Bob → 200, unknown id → 404', async () => {
-      const ids: Record<string, string> = { '/api/plan-items/:id': bobItemId, '/api/entries/:id': bobEntryId };
+      const ids: Record<string, string> = {
+        '/api/plan-items/:id': bobItemId,
+        '/api/entries/:id': bobEntryId,
+        '/api/reminders/:id': bobReminderId,
+      };
       const routes = realPolicies().filter((p) => p.ownership === 'resource-owner');
-      expect(routes.map((p) => p.path).sort()).toEqual(Object.keys(ids).sort());
+      // GET and PUT /api/plan-items/:id (F-07 adds the PUT), GET / PUT / DELETE /api/entries/:id (F-05 adds the last
+      // two), and PUT / DELETE /api/reminders/:id (F-09).
+      expect(routes.map((p) => `${p.method} ${p.path}`).sort()).toEqual([
+        'DELETE /api/entries/:id',
+        'DELETE /api/reminders/:id',
+        'GET /api/entries/:id',
+        'GET /api/plan-items/:id',
+        'PUT /api/entries/:id',
+        'PUT /api/plan-items/:id',
+        'PUT /api/reminders/:id',
+      ]);
       const aliceToken = await bearerOf('alice@exercise.test');
       const bobToken = await bearerOf('bob@exercise.test');
       const before = await snapshot();
@@ -461,7 +484,20 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         expect(foreign.status, `${p.method} ${p.path} as Alice`).toBe(403);
         expect(foreign.body).toEqual(FORBIDDEN);
         expect(JSON.stringify(foreign.body)).not.toContain(id!);
-        expect((await call(p.method, url(id!), bobToken)).status, `${p.method} ${p.path} as Bob`).toBe(200);
+        if (p.method === 'GET') {
+          expect((await call(p.method, url(id!), bobToken)).status, `${p.method} ${p.path} as Bob`).toBe(200);
+        } else if (p.method === 'PUT') {
+          // The owner is authorized: an empty body reaches validation (400), never 401 / 403.
+          expect((await call(p.method, url(id!), bobToken).send({})).status, `${p.method} ${p.path} as Bob`).toBe(400);
+        } else {
+          // Bob deletes a throwaway record of his own (created after the snapshot, removed again).
+          const own = p.path === '/api/reminders/:id'
+            ? await prisma.reminderSetting.create({ data: { userId: bobId, timeOfDay: '06:30', label: 'Throwaway' } })
+            : await prisma.ledgerEntry.create({
+                data: { userId: bobId, userExerciseId: bobExerciseId, logDate: day(today()), sets: 1, totalReps: 5, kind: 'MANUAL' },
+              });
+          expect((await call(p.method, url(own.id), bobToken)).status, `${p.method} ${p.path} as Bob`).toBe(204);
+        }
         const missing = await call(p.method, url(randomUUID()), aliceToken);
         expect(missing.status, `${p.method} ${p.path} unknown id`).toBe(404);
         expect(missing.body.code).toBe('NOT_FOUND');
@@ -519,9 +555,11 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         ['POST', '/api/entries/quick-complete'],
         ['GET', '/api/entries'],
         ['GET', '/api/entries/:id'],
+        ['GET', '/api/profile'],
+        ['PUT', '/api/profile'],
       ];
 
-      it('TEST-22c (F-04 routes): the registry holds the 4 Sprint 1 routes as F-04 / PARTICIPANT, resource-owner only on :id', () => {
+      it('TEST-22c (F-04 routes): the registry holds the 4 Sprint 1 routes and the 2 profile routes (Sprint 2) as F-04 / PARTICIPANT, resource-owner only on :id', () => {
         const policies = activePolicies('test');
         for (const [method, path] of F04) {
           const p = policies.find((x) => x.method === method && x.path === path);
@@ -531,7 +569,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
           expect(p?.roles).toEqual(['PARTICIPANT']);
           expect(p?.ownership).toBe(path === '/api/entries/:id' ? 'resource-owner' : 'self-scoped');
         }
-        expect(policies.filter((x) => x.featureId === 'F-04')).toHaveLength(4);
+        expect(policies.filter((x) => x.featureId === 'F-04')).toHaveLength(6);
       });
 
       it('TEST-22c / 12a (F-04 routes): no token → 401; Manager → 403 envelope only on every route, even with an invalid body; nothing stored', async () => {
@@ -585,10 +623,29 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
     });
 
     describe('F-06 routes', () => {
-      it('TEST-22c (F-06 routes): the registry holds GET /api/progress/daily as F-06 / PARTICIPANT / self-scoped, and only that one in Sprint 1', () => {
+      it('TEST-22c (F-06 routes): the registry holds GET /api/progress/daily and (Sprint 2, issue #75) GET /api/progress/monthly as F-06 / PARTICIPANT / self-scoped, and nothing else', () => {
         const f06 = activePolicies('test').filter((x) => x.featureId === 'F-06');
-        expect(f06).toHaveLength(1);
-        expect(f06[0]).toMatchObject({ method: 'GET', path: '/api/progress/daily', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' });
+        expect(f06).toHaveLength(2);
+        for (const path of ['/api/progress/daily', '/api/progress/monthly']) {
+          expect(f06.find((x) => x.path === path)).toMatchObject({ method: 'GET', path, auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' });
+        }
+      });
+
+      it('TEST-22c / 12a / 12b (F-06 monthly, Sprint 2): no token → 401; Manager → 403 envelope only (valid and invalid month); Alice with ?userId=<Bob> → 403 with no data; Bob own request → 200', async () => {
+        expect((await call('GET', '/api/progress/monthly')).status).toBe(401);
+        const token = bearer(await manager());
+        for (const query of ['', '?month=2026-11', '?month=garbage', '?month=2999-01']) {
+          const res = await call('GET', `/api/progress/monthly${query}`, token);
+          expect(res.status, query).toBe(403);
+          expect(res.body, query).toEqual(FORBIDDEN);
+        }
+        const aliceToken = await bearerOf('alice@exercise.test');
+        const foreign = await call('GET', `/api/progress/monthly?userId=${bobId}`, aliceToken);
+        expect(foreign.status).toBe(403);
+        expect(foreign.body).toEqual(FORBIDDEN);
+        expect(JSON.stringify(foreign.body)).not.toContain(bobExerciseId);
+        const bobOwn = await call('GET', '/api/progress/monthly', await bearerOf('bob@exercise.test'));
+        expect(bobOwn.status).toBe(200);
       });
 
       it('TEST-22c / 12a (F-06 routes): no token → 401; Manager → 403 envelope only, with a valid and with an invalid date', async () => {
@@ -614,6 +671,137 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         expect(aliceOwn.status).toBe(200);
         expect(JSON.stringify(aliceOwn.body)).not.toContain(bobExerciseId);
         expect(JSON.stringify(aliceOwn.body)).toContain(aliceExerciseId);
+      });
+    });
+
+    // Issue #78 (Sprint 2 SYS-01): every route added in Sprint 2 has a matrix row here. Each
+    // rejected request carries a body that the owner could save (Bob's own PUT below returns 200),
+    // so a 401 / 403 / 404 is the access rule and not a validation failure; the snapshot includes
+    // the WeightLog and User tables because PUT /api/profile appends a WeightLog row.
+    describe('Sprint 2 routes (issue #78): F-04 profile, F-05, F-06 monthly, F-07, F-08', () => {
+      const SPRINT2_MATRIX: Array<{ method: string; path: string; featureId: string; ownership: 'self-scoped' | 'resource-owner' }> = [
+        { method: 'PUT', path: '/api/plan-items/:id', featureId: 'F-07', ownership: 'resource-owner' },
+        { method: 'PUT', path: '/api/entries/:id', featureId: 'F-05', ownership: 'resource-owner' },
+        { method: 'DELETE', path: '/api/entries/:id', featureId: 'F-05', ownership: 'resource-owner' },
+        { method: 'GET', path: '/api/profile', featureId: 'F-04', ownership: 'self-scoped' },
+        { method: 'PUT', path: '/api/profile', featureId: 'F-04', ownership: 'self-scoped' },
+        { method: 'GET', path: '/api/progress/monthly', featureId: 'F-06', ownership: 'self-scoped' },
+        { method: 'GET', path: '/api/history', featureId: 'F-08', ownership: 'self-scoped' },
+        { method: 'GET', path: '/api/streak', featureId: 'F-08', ownership: 'self-scoped' },
+      ];
+      const BODIES: Record<string, Record<string, unknown>> = {
+        'PUT /api/plan-items/:id': { targetSets: 4 },
+        'PUT /api/entries/:id': { sets: 2, totalReps: 20 },
+        'PUT /api/profile': { weightKg: 70.5 },
+      };
+      const fullSnapshot = async () => ({
+        ...(await snapshot()),
+        weightLogs: await prisma.weightLog.findMany({ orderBy: { id: 'asc' } }),
+        users: await prisma.user.findMany({ orderBy: { id: 'asc' } }),
+      });
+      const recordIds = () => ({ '/api/plan-items/:id': bobItemId, '/api/entries/:id': bobEntryId }) as Record<string, string>;
+      const send = (method: string, url: string, token?: string) => {
+        const body = BODIES[`${method} ${url.startsWith('/api/plan-items/') ? '/api/plan-items/:id' : url.startsWith('/api/entries/') ? '/api/entries/:id' : url.split('?')[0]}`];
+        const r = call(method, url, token);
+        return body ? r.send(body) : r;
+      };
+      const urlOf = (row: { path: string }, id?: string) => row.path.replace(':id', id ?? recordIds()[row.path] ?? '');
+
+      it('TEST-22c (Sprint 2 routes): each route is in the registry as PARTICIPANT-only with its ownership; F-05, F-07 and F-08 have no route outside this matrix', () => {
+        const policies = activePolicies('test');
+        for (const row of SPRINT2_MATRIX) {
+          const p = policies.find((x) => x.method === row.method && x.path === row.path);
+          expect(p, `${row.method} ${row.path} in the registry`).toEqual({
+            method: row.method,
+            path: row.path,
+            featureId: row.featureId,
+            auth: 'required',
+            roles: ['PARTICIPANT'],
+            ownership: row.ownership,
+          });
+        }
+        for (const featureId of ['F-05', 'F-07', 'F-08']) {
+          const registered = policies.filter((x) => x.featureId === featureId).map((x) => `${x.method} ${x.path}`).sort();
+          const inMatrix = SPRINT2_MATRIX.filter((x) => x.featureId === featureId).map((x) => `${x.method} ${x.path}`).sort();
+          expect(registered, featureId).toEqual(inMatrix);
+        }
+      });
+
+      it('TEST-22c (Sprint 2 routes): no token → 401 UNAUTHENTICATED envelope on each route, with a valid body on the writes; nothing changed', async () => {
+        const before = await fullSnapshot();
+        for (const row of SPRINT2_MATRIX) {
+          const res = await send(row.method, urlOf(row));
+          expect(res.status, `${row.method} ${row.path}`).toBe(401);
+          expect(res.body, `${row.method} ${row.path}`).toEqual({ code: 'UNAUTHENTICATED', message: expect.any(String), fields: [] });
+        }
+        expect(await fullSnapshot()).toEqual(before);
+      });
+
+      it('TEST-12a / 22c (Sprint 2 routes): Manager → 403 FORBIDDEN envelope on each route, with a valid body on the writes; no Participant data in the body; nothing changed', async () => {
+        const token = bearer(await manager());
+        const before = await fullSnapshot();
+        for (const row of SPRINT2_MATRIX) {
+          const res = await send(row.method, urlOf(row), token);
+          expect(res.status, `${row.method} ${row.path}`).toBe(403);
+          expect(res.body, `${row.method} ${row.path}`).toEqual(FORBIDDEN);
+        }
+        expect(await fullSnapshot()).toEqual(before);
+      });
+
+      it("TEST-12b / 12c (Sprint 2 routes): Alice on Bob's plan item or entry → 403 on PUT / DELETE with a valid body; Bob's rows unchanged", async () => {
+        const aliceToken = await bearerOf('alice@exercise.test');
+        const before = await fullSnapshot();
+        for (const row of SPRINT2_MATRIX.filter((x) => x.ownership === 'resource-owner')) {
+          const id = recordIds()[row.path]!;
+          const res = await send(row.method, urlOf(row), aliceToken);
+          expect(res.status, `${row.method} ${row.path} as Alice`).toBe(403);
+          expect(res.body).toEqual(FORBIDDEN);
+          expect(JSON.stringify(res.body)).not.toContain(id);
+        }
+        expect(await fullSnapshot()).toEqual(before);
+      });
+
+      it("TEST-12b / 12c (Sprint 2 routes): Alice with ?userId=<Bob> → 403 on each self-scoped route (PUT /api/profile with a valid weight); no Bob data in the body; no WeightLog row added", async () => {
+        const aliceToken = await bearerOf('alice@exercise.test');
+        const before = await fullSnapshot();
+        for (const row of SPRINT2_MATRIX.filter((x) => x.ownership === 'self-scoped')) {
+          const res = await send(row.method, `${row.path}?userId=${bobId}`, aliceToken);
+          expect(res.status, `${row.method} ${row.path} ?userId=<Bob>`).toBe(403);
+          expect(res.body).toEqual(FORBIDDEN);
+          expect(JSON.stringify(res.body)).not.toContain(bobExerciseId);
+        }
+        expect(await fullSnapshot()).toEqual(before);
+      });
+
+      it('TEST-12b (Sprint 2 routes): an unknown well-formed id → 404 NOT_FOUND on PUT /api/plan-items/:id, PUT and DELETE /api/entries/:id, with a valid body; nothing changed', async () => {
+        const aliceToken = await bearerOf('alice@exercise.test');
+        const before = await fullSnapshot();
+        for (const row of SPRINT2_MATRIX.filter((x) => x.ownership === 'resource-owner')) {
+          const res = await send(row.method, urlOf(row, randomUUID()), aliceToken);
+          expect(res.status, `${row.method} ${row.path} unknown id`).toBe(404);
+          expect(res.body.code).toBe('NOT_FOUND');
+        }
+        expect(await fullSnapshot()).toEqual(before);
+      });
+
+      it("TEST-12b (Sprint 2 routes, control): Bob's own request with the same body → 200 on PUT /api/entries/:id, PUT /api/plan-items/:id and PUT /api/profile, so the rejections above are not caused by the body", async () => {
+        const bobToken = await bearerOf('bob@exercise.test');
+        const entry = await send('PUT', `/api/entries/${bobEntryId}`, bobToken);
+        expect(entry.status, 'PUT /api/entries/:id as Bob').toBe(200);
+        expect(entry.body.entry).toMatchObject({ id: bobEntryId, sets: 2, totalReps: 20 });
+
+        // The PUT inserts a new version of Bob's plan item and appends a WeightLog row for Bob;
+        // both are removed again so the afterAll cleanup and other suites see the earlier state.
+        const weightsBefore = (await prisma.weightLog.findMany({ where: { userId: bobId }, select: { id: true } })).map((w) => w.id);
+        try {
+          const plan = await send('PUT', `/api/plan-items/${bobItemId}`, bobToken);
+          expect(plan.status, 'PUT /api/plan-items/:id as Bob').toBe(200);
+          const profile = await send('PUT', '/api/profile', bobToken);
+          expect(profile.status, 'PUT /api/profile as Bob').toBe(200);
+        } finally {
+          await prisma.planItem.deleteMany({ where: { userExerciseId: bobExerciseId, id: { not: bobItemId } } });
+          await prisma.weightLog.deleteMany({ where: { userId: bobId, id: { notIn: weightsBefore } } });
+        }
       });
     });
   });

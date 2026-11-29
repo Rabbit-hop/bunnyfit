@@ -16,6 +16,8 @@ async function login(page: import('@playwright/test').Page, email: string, passw
   await page.getByTestId('login-email').fill(email)
   await page.getByTestId('login-password').fill(password)
   await page.getByTestId('login-submit').click()
+  // Callers wait up to 20 s for the landing page (as main_journey, library_ui and progress_ui do): with parallel
+  // workers a bcrypt login can take longer than the default 5 s; a failure at 5 s showed "Signing in…" still pending.
 }
 
 test('AC-01f (UI): invalid email format shows the field error next to the input', async ({ page }) => {
@@ -30,7 +32,7 @@ test('AC-01f (UI): invalid email format shows the field error next to the input'
 
 test('AC-22a (UI): a 401 on the next call clears the session and returns to Login', async ({ page }) => {
   await login(page, PARTICIPANT.email, PARTICIPANT.password)
-  await expect(page).toHaveURL(/\/today$/)
+  await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 })
 
   // Corrupt the stored JWT in place, then reload — AuthProvider's mount effect
   // calls GET /api/auth/me with it, the real backend rejects it with 401, and
@@ -46,7 +48,7 @@ test('AC-22a (UI): a 401 on the next call clears the session and returns to Logi
 
 test('AC-22b (UI): a participant visiting a manager-only route lands on Access Denied, no manager data', async ({ page }) => {
   await login(page, PARTICIPANT.email, PARTICIPANT.password)
-  await expect(page).toHaveURL(/\/today$/)
+  await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 })
 
   await page.goto('/manager/library')
 
@@ -58,7 +60,7 @@ test('AC-22b (UI): a participant visiting a manager-only route lands on Access D
 
 test('AC-22b (UI) manager side: a manager visiting a participant-only route also lands on Access Denied', async ({ page }) => {
   await login(page, MANAGER.email, MANAGER.password)
-  await expect(page).toHaveURL(/\/manager\/library$/)
+  await expect(page).toHaveURL(/\/manager\/library$/, { timeout: 20_000 })
 
   await page.goto('/today')
 
@@ -66,9 +68,35 @@ test('AC-22b (UI) manager side: a manager visiting a participant-only route also
   await expect(page.getByRole('heading', { name: "You don't have access to this page" })).toBeVisible()
 })
 
+// Review of PR #130 (issue #124): the page title is drawn in the session bar row only when a session header is
+// rendered. A signed-out visitor has no session header, and the title must still be on screen.
+test('regression (#124): a signed-out visitor on an unknown URL sees the "Page not found" title inside the viewport', async ({ page }) => {
+  await page.goto('/this-route-does-not-exist')
+
+  const title = page.getByRole('heading', { name: 'Page not found' })
+  await expect(title).toBeVisible()
+  await expect(title).toBeInViewport({ ratio: 1 })
+  await expect(page.getByTestId('error-home')).toBeVisible()
+})
+
+// Issue #124: on a phone the session bar shows the display name and the role (the role may move under the name
+// but must not be hidden), and neither overlaps Log out.
+test('session bar (#124): at 360 px the display name and the role are both readable and clear of Log out', async ({ page }) => {
+  await login(page, PARTICIPANT.email, PARTICIPANT.password)
+  await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 })
+
+  const name = await page.getByTestId('session-display-name').boundingBox()
+  const role = await page.getByTestId('session-role').boundingBox()
+  const logout = await page.getByTestId('logout-button').boundingBox()
+  expect(name && name.width).toBeGreaterThan(20)
+  expect(role && role.width).toBeGreaterThan(40)
+  expect(role && logout && role.x + role.width).toBeLessThanOrEqual(logout!.x + 0.5)
+  expect(name && logout && name.x + name.width).toBeLessThanOrEqual(logout!.x + 0.5)
+})
+
 test('regression: a transient /api/auth/me failure does not sign the user out', async ({ page }) => {
   await login(page, PARTICIPANT.email, PARTICIPANT.password)
-  await expect(page).toHaveURL(/\/today$/)
+  await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 })
   const tokenBefore = await page.evaluate(() => sessionStorage.getItem('bunnyfit.token'))
   expect(tokenBefore).not.toBeNull()
 

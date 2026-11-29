@@ -60,6 +60,8 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { method: 'POST', path: '/api/plan-items', featureId: 'F-03', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   { method: 'GET', path: '/api/plan-items', featureId: 'F-03', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   { method: 'GET', path: '/api/plan-items/:id', featureId: 'F-03', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
+  // F-07 goal reconfiguration (Sprint 2): inserts a new version of an existing plan item; owner = PlanItem.userId.
+  { method: 'PUT', path: '/api/plan-items/:id', featureId: 'F-07', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
   { method: 'GET', path: '/api/user-exercises', featureId: 'F-03', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   { method: 'GET', path: '/api/plan', featureId: 'F-03', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   // F-04 daily logging - Participant only.
@@ -67,8 +69,24 @@ export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   { method: 'POST', path: '/api/entries/quick-complete', featureId: 'F-04', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   { method: 'GET', path: '/api/entries', featureId: 'F-04', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   { method: 'GET', path: '/api/entries/:id', featureId: 'F-04', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
+  // F-05 same-day entry modification (Sprint 2, CHANGE-01) - Participant, owner only.
+  { method: 'PUT', path: '/api/entries/:id', featureId: 'F-05', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
+  { method: 'DELETE', path: '/api/entries/:id', featureId: 'F-05', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
+  // F-04 profile and body weight (Sprint 2, CHANGE-04) - Participant only, own profile from the token.
+  { method: 'GET', path: '/api/profile', featureId: 'F-04', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  { method: 'PUT', path: '/api/profile', featureId: 'F-04', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
   // F-06 progress display - Participant only (`/monthly` is Sprint 2, CHANGE-06).
   { method: 'GET', path: '/api/progress/daily', featureId: 'F-06', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  { method: 'GET', path: '/api/progress/monthly', featureId: 'F-06', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  // F-08 history and streak (Sprint 2) - Participant only, own data from the token, read-only.
+  { method: 'GET', path: '/api/history', featureId: 'F-08', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  { method: 'GET', path: '/api/streak', featureId: 'F-08', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  // F-09 schedule view and reminder settings (Sprint 3) - Participant only, display only; PUT/DELETE owner only.
+  { method: 'GET', path: '/api/schedule', featureId: 'F-09', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  { method: 'GET', path: '/api/reminders', featureId: 'F-09', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  { method: 'POST', path: '/api/reminders', featureId: 'F-09', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' },
+  { method: 'PUT', path: '/api/reminders/:id', featureId: 'F-09', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
+  { method: 'DELETE', path: '/api/reminders/:id', featureId: 'F-09', auth: 'required', roles: ['PARTICIPANT'], ownership: 'resource-owner' },
 ];
 
 /**
