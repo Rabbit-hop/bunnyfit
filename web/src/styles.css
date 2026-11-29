@@ -1543,28 +1543,6 @@ body {
   border-radius: 999px;
 }
 
-button.bottom-nav-item {
-  padding: 0;
-  font: inherit;
-  border: 0;
-  cursor: pointer;
-}
-
-.bottom-nav-notice {
-  position: absolute;
-  bottom: calc(100% + 0.5rem);
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: #fff;
-  background: var(--color-text);
-  border-radius: 999px;
-}
-
 /* ===== F-03 My Plan / Add Exercise styles (from feature/F-03-plan-ui) ===== */
 .table-scroll {
   overflow-x: auto;

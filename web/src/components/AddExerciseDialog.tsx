@@ -493,13 +493,16 @@ export function AddExerciseDialog({ onClose, onSaved }: Props) {
                   ))}
                 </div>
 
-                <div className="sr-only">
-                  {/* Kept for tests and screen readers, as on the Manager library; the circles and pills above are the visible filters */}
+                <div className="sr-only" aria-hidden="true">
+                  {/* Kept for the E2E tests only (picker-category / picker-mode). The circles and pills above are the
+                      filters for everyone, keyboard and screen readers included, so these copies are taken out of the
+                      tab order and the accessibility tree: one filter, one control. */}
                   <label>
                     Category
                     <select
                       value={categoryFilter}
                       onChange={(e) => setCategoryFilter(e.target.value)}
+                      tabIndex={-1}
                       data-testid="picker-category"
                     >
                       <option value="">All categories</option>
@@ -512,7 +515,7 @@ export function AddExerciseDialog({ onClose, onSaved }: Props) {
                   </label>
                   <label>
                     Mode
-                    <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} data-testid="picker-mode">
+                    <select value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} tabIndex={-1} data-testid="picker-mode">
                       <option value="">All modes</option>
                       {TRACKING_MODES.map((m) => (
                         <option key={m} value={m}>

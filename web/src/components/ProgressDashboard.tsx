@@ -3,7 +3,7 @@ import { dashboardView, formatChange, type DashboardPeriod, type DashboardPoint 
 import { formatLongDate } from '../lib/today'
 import { progressApi, shiftMonth, type MonthlyProgress } from '../lib/progress'
 
-type Data = { status: 'loading' } | { status: 'error' } | { status: 'ready'; today: string; current: MonthlyProgress; previous: MonthlyProgress | null }
+type Previous = { month: string; progress: MonthlyProgress | null }
 
 const pct = (n: number) => `${n.toFixed(1)}%`
 
@@ -11,32 +11,32 @@ const pct = (n: number) => `${n.toFixed(1)}%`
  * S-06 Progress dashboard (issue #124, design reference "Dashboard (Stat)"): a This Week / This Month switch,
  * the period's progress with the change against the period before and a bar per day, an Exercise Breakdown
  * placeholder (no per-exercise data in the API yet) and an Activity Trend line of the daily percentages.
- * It reads only `GET /api/progress/monthly` (this month and the month before); the month calendar below it is
- * unchanged. A load failure hides the cards and leaves the calendar to show its own error and Retry.
+ * The page passes in its own `GET /api/progress/monthly` answer for the current month (`current`, null while it
+ * loads), so the dashboard does not ask for that month again; it requests only the month before. The month
+ * calendar below it is unchanged. The page leaves the dashboard out when its first load fails.
  */
-export function ProgressDashboard() {
+export function ProgressDashboard({ current }: { current: MonthlyProgress | null }) {
   const [period, setPeriod] = useState<DashboardPeriod>('week')
-  const [data, setData] = useState<Data>({ status: 'loading' })
+  const [previous, setPrevious] = useState<Previous | null>(null)
+  const wantedPrevious = current === null ? null : shiftMonth(current.month, -1)
 
   useEffect(() => {
+    if (wantedPrevious === null) return
     let live = true
-    void (async () => {
-      try {
-        const current = await progressApi.getMonthly()
-        // The month before is only needed for the change and a week that starts in it; without it the cards still show.
-        const previous = await progressApi.getMonthly(shiftMonth(current.month, -1)).catch(() => null)
-        if (live) setData({ status: 'ready', today: current.to, current, previous })
-      } catch {
-        if (live) setData({ status: 'error' })
-      }
-    })()
+    // The month before is only needed for the change and a week that starts in it; without it the cards still show.
+    progressApi
+      .getMonthly(wantedPrevious)
+      .catch(() => null)
+      .then((progress) => {
+        if (live) setPrevious({ month: wantedPrevious, progress })
+      })
     return () => {
       live = false
     }
-  }, [])
+  }, [wantedPrevious])
 
-  if (data.status === 'error') return null
-  const view = data.status === 'ready' ? dashboardView(period, data.today, data.current, data.previous) : null
+  const ready = current !== null && previous !== null && previous.month === wantedPrevious
+  const view = ready ? dashboardView(period, current.to, current, previous.progress) : null
   const periodName = period === 'week' ? 'Weekly' : 'Monthly'
   const before = period === 'week' ? 'last week' : 'last month'
 

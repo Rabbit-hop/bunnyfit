@@ -32,8 +32,9 @@ const PARTICIPANT_ITEMS: Item[] = [
  * The bar has a round notch cut out under the chosen tab, so the lifted tab floats apart from the bar with a gap
  * around it, and the notch slides along the bar when another tab is chosen (issue #124, design reference: an
  * animated bottom navigation with a floating circle). It is drawn by the bar's background only; the tabs stay
- * plain links. Add never becomes the chosen tab, so the notch stays where it was; there is no notch on screens
- * that are not a tab (e.g. History).
+ * plain links. Add itself is never the chosen tab (a plain Link, not a NavLink), but it opens `/plan?add=1`,
+ * which is the My Plan page, so the My Plan tab becomes the chosen one and the notch moves under it (wanted: the
+ * dialog opens over My Plan). There is no notch on screens that are not a tab (e.g. History).
  */
 function useFollow(navRef: React.RefObject<HTMLElement | null>) {
   const location = useLocation()
