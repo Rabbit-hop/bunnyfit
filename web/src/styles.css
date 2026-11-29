@@ -356,7 +356,7 @@ body {
 
 .bottom-nav-label {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 12px);
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
