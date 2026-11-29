@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ErrorNotice } from '../components/ErrorNotice'
+import { ProgressDashboard } from '../components/ProgressDashboard'
 import { StreakBadge } from '../components/StreakBadge'
 import { dayOfMonth, formatMonthYear } from '../lib/dates'
 import { monthCells, monthSummary, progressApi, shiftMonth, type DayCell, type MonthlyProgress } from '../lib/progress'
@@ -41,6 +42,8 @@ function Arrow({ dir, label, testId, disabled, onClick }: { dir: 'prev' | 'next'
 export function MonthlyProgressPage() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
   const [current, setCurrent] = useState<{ month: string; today: string } | null>(null)
+  // The answer for the current month, shared with the dashboard so it does not request that month again.
+  const [currentProgress, setCurrentProgress] = useState<MonthlyProgress | null>(null)
   const [month, setMonth] = useState<string | null>(null)
   const [drawer, setDrawer] = useState<DrawerState>({ status: 'closed' })
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -55,7 +58,10 @@ export function MonthlyProgressPage() {
     try {
       const progress = await progressApi.getMonthly(wanted ?? undefined)
       if (id !== requestId.current) return
-      if (wanted === null) setCurrent({ month: progress.month, today: progress.to })
+      if (wanted === null) {
+        setCurrent({ month: progress.month, today: progress.to })
+        setCurrentProgress(progress)
+      }
       setMonth(progress.month)
       setState({ status: 'ready', progress })
     } catch (error) {
@@ -82,6 +88,7 @@ export function MonthlyProgressPage() {
         .then((progress) => {
           if (progress.to === before.today) return
           setCurrent({ month: progress.month, today: progress.to })
+          setCurrentProgress(progress)
           if (shownRef.current === before.month) {
             requestId.current += 1
             setMonth(progress.month)
@@ -129,9 +136,11 @@ export function MonthlyProgressPage() {
       <header className="page-holder">
         <h2>Progress</h2>
       </header>
-      <div className="page">
+      <div className="page progress-body">
         {/* F-08 §6: the Streak badge is on Today and Progress, and Progress links to History. */}
         <StreakBadge />
+        {/* Left out while the first load has failed; the calendar card shows the error and Retry. */}
+        {!(current === null && state.status === 'error') && <ProgressDashboard current={currentProgress} />}
         <div className="calendar-card">
           <div className="cal-head">
             <Arrow
@@ -180,7 +189,7 @@ export function MonthlyProgressPage() {
           {state.status === 'ready' && current && <MonthBody progress={state.progress} today={current.today} onOpen={(d) => void openDay(d)} />}
         </div>
         <p className="progress-history">
-          <Link to="/history" data-testid="progress-history-link">
+          <Link to="/history" className="btn btn-secondary pill" data-testid="progress-history-link">
             View your history
           </Link>
         </p>

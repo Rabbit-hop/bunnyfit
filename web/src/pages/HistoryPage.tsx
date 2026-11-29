@@ -87,7 +87,7 @@ export function HistoryPage() {
           </button>
         </div>
         <form
-          className="field-row"
+          className="field-row history-form"
           onSubmit={(e) => {
             e.preventDefault()
             setRange({ ...(fromInput ? { from: fromInput } : {}), ...(toInput ? { to: toInput } : {}) })
@@ -103,8 +103,12 @@ export function HistoryPage() {
             <input id="history-to" type="date" max={today || undefined} value={toInput} onChange={(e) => setToInput(e.target.value)} data-testid="history-to" />
             {fieldErrors.to && <p className="field-error" data-testid="field-error-to">{fieldErrors.to}</p>}
           </div>
-          <button type="submit" className="btn btn-primary" data-testid="history-apply">
-            Show
+          {/* Icon-only on the same row as the dates; the accessible name stays "Show" (issue #124) */}
+          <button type="submit" className="btn btn-primary history-apply" aria-label="Show" title="Show" data-testid="history-apply">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="M16 16l4.5 4.5" />
+            </svg>
           </button>
         </form>
       </div>
@@ -134,9 +138,12 @@ export function HistoryPage() {
             return (
               <li key={d.date} className="history-day" data-testid={`history-day-${d.date}`}>
                 <button type="button" className="history-day-head" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : d.date)}>
-                  <span>{formatLongDate(d.date)}</span>
+                  <span className="history-day-date">{formatLongDate(d.date)}</span>
                   <span data-testid="history-day-percent">{d.overallPercent === null ? 'Rest day' : formatPercent(d.overallPercent)}</span>
                   {status && <span className="plan-meta" data-testid="history-day-status">{status}</span>}
+                  <svg className="history-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
                 </button>
                 {expanded && (
                   <ul className="entry-list" data-testid="history-entries">

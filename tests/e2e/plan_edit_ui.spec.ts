@@ -44,6 +44,7 @@ test('F-07 Edit: the confirmation states the effect, Save changes inserts versio
   await page.goto('/plan')
   const card = page.locator('.plan-card', { hasText: name })
   await expect(card.getByTestId(/^plan-target-/)).toHaveText('2 × 5 reps')
+  await card.getByTestId('plan-item-toggle').click() // details (and Edit / End) drop down from the card
   await card.getByTestId('plan-item-edit').click()
   await expect(page.getByTestId('edit-plan-dialog')).toBeVisible()
   await page.getByTestId('target-sets').fill('3')
@@ -62,6 +63,7 @@ test('F-07 Edit: a server rejection (sets 21) shows the field error and keeps th
   const item = await createItem(page, headers, name)
   await page.goto('/plan')
   const card = page.locator('.plan-card', { hasText: name })
+  await card.getByTestId('plan-item-toggle').click() // details (and Edit / End) drop down from the card
   await card.getByTestId('plan-item-edit').click()
   await page.getByTestId('target-sets').fill('21')
   await page.getByTestId('plan-save').click()
@@ -77,6 +79,7 @@ test('F-07 End: the confirmation says the item stays through today; End exercise
   const item = await createItem(page, headers, name)
   await page.goto('/plan')
   const card = page.locator('.plan-card', { hasText: name })
+  await card.getByTestId('plan-item-toggle').click() // details (and Edit / End) drop down from the card
   await card.getByTestId('plan-item-end').click()
   await expect(page.getByTestId('plan-end-confirm-text')).toContainText('stays in your plan through today')
   await page.getByTestId('plan-end-confirm').click()
