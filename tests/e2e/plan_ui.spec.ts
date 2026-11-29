@@ -118,7 +118,7 @@ test('S-04 (UI): nothing is saved without choosing a template', async ({ page })
   await expect(page.getByTestId('error-notice')).toContainText('Choose an exercise')
 })
 
-test('bottom bar: Today, My Plan and Progress (S-06, issue #75) link to their pages; Profile says it comes in Sprint 2', async ({ page }) => {
+test('bottom bar: Today, My Plan, Progress (S-06, issue #75) and Profile (S-07, issue #71) link to their pages', async ({ page }) => {
   await loginAsParticipant(page)
   await page.goto('/today')
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
@@ -132,8 +132,9 @@ test('bottom bar: Today, My Plan and Progress (S-06, issue #75) link to their pa
   await expect(page.getByTestId('progress-page')).toBeVisible()
 
   await page.getByTestId('nav-profile').click()
-  await expect(page.getByTestId('nav-coming-soon')).toContainText('Profile')
-  await expect(page).toHaveURL(/\/progress$/)
+  await expect(page).toHaveURL(/\/profile$/)
+  await expect(page.getByTestId('profile-page')).toBeVisible()
+  await expect(page.getByTestId('nav-coming-soon')).toHaveCount(0)
 })
 
 test('calendar (UI): stepping months from the 31st returns to the 31st instead of drifting to the 28th', async ({ page }) => {
