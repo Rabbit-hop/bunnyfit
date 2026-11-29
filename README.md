@@ -1,6 +1,6 @@
 # bunnyfit
 
-Habit & Activity Tracking system — CPE 334 course project (Sprint 1). The
+Habit & Activity Tracking system — CPE 334 course project (Sprint 2 released; Sprint 3 in progress). The
 application is a TypeScript modular monolith: an Express API serves a React
 single-page app, with PostgreSQL accessed through Prisma.
 
@@ -81,6 +81,7 @@ pnpm run dev:web   # Vite SPA on http://127.0.0.1:5173, proxies /api to the API
 | `pnpm run typecheck` | Type-check server, web, tests and tooling configs (no emit) |
 | `pnpm test` | Run all Vitest suites once |
 | `pnpm run test:watch` | Run Vitest in watch mode |
+| `pnpm run test:perf` | Run the latency benchmark (`tests/performance/`, AC-21a) with `vitest.perf.config.ts` |
 | `pnpm run test:e2e` | Run the Playwright E2E suite (starts the API and Vite automatically) |
 | `pnpm run build` | Type-check, then build the API to `dist/` and the SPA to `dist/web/` |
 | `pnpm start` | Run the compiled API (`node dist/index.js`) |
@@ -99,6 +100,8 @@ docker compose --profile app run --rm migrate pnpm run db:seed
 
 Needs `JWT_SECRET` (at least 32 bytes) and the two `SEED_*` passwords in `.env`;
 `docker compose up -d` without `--profile app` still starts only the database.
+The runtime image sets `UV_THREADPOOL_SIZE=8` (`Dockerfile`): native `bcrypt` hashes on the
+libuv thread pool, and the default of 4 threads queued concurrent logins (issue #108, NFR-01).
 Variables, CI and release steps: `docs/labs/lab-05/deployment.md`.
 
 ## Deploy to Google Cloud (Lab 5)
@@ -107,9 +110,10 @@ The team deploys to Cloud Run (project `cpe-se-course-2026`, region `asia-southe
 service `s27d6b925`, public URL `https://s27d6b925-4d7hbszvwq-as.a.run.app`). Resource
 names, variables and the evidence are in `docs/labs/lab-05/deployment.md`; the steps are:
 
-1. Work on a branch from `staging/sprint-1`; the pull request needs the checks `test`
+1. Work on a branch from the current staging branch (`staging/sprint-N`, now
+   `staging/sprint-2`); the pull request needs the checks `test`
    and `docker-build` and one review from the teammate (ruleset `protect-staging`).
-2. Release: a reviewed pull request `staging/sprint-1` -> `main` (also needs `e2e`,
+2. Release: a reviewed pull request `staging/sprint-N` -> `main` (also needs `e2e`,
    ruleset `protect-main`). Merging it triggers `.github/workflows/deploy.yml`, which
    builds the runtime image (`:<commit SHA>`) and the migrate image (`:migrate-<SHA>`),
    runs `pnpm run db:migrate` as a Cloud Run job, deploys the service and runs a smoke
@@ -200,8 +204,8 @@ Foundation conventions worth knowing before touching the code:
   `{ method, path, featureId, auth, roles, ownership }`
   (`server/routes/registry.ts`); the Access Matrix tests (SDS §6.3,
   `tests/integration/security_access.test.ts`) fail on a route without a policy (the only exemption is the SPA shell fallback; F-01 contract §4.5).
-  The registry holds the real Sprint 1 routes (SYS-01, F-01, F-02, F-03, F-04, F-06);
-  routes of later sprints are added to it, and to the matrix tests, as they land.
+  The registry holds every implemented route (SYS-01, F-01 to F-09);
+  routes of later features (F-10) are added to it, and to the matrix tests, as they land.
   Async route handlers must be wrapped in `asyncHandler`
   (`server/middleware/asyncHandler.ts`) because Express 4 does not forward rejections.
 - **Prisma schema** follows `docs/system-sds.md` v1.1.0, including
