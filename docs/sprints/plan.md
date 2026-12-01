@@ -2,9 +2,9 @@
 
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
-**Document Version:**  1.3.2 (Draft, review-pending, corrects one sentence of Section 5.5; 1.3.0 is as merged by PR #104; 1.3.1 is as merged by PR #114; 1.2.0 remains the last approved version)
+**Document Version:**  1.4.0 (Draft, review-pending, Sprint 3 schedule and ownership; 1.3.0 is as merged by PR #104; 1.3.1 is as merged by PR #114; 1.3.2 corrects one sentence of Section 5.5; 1.2.0 remains the last approved version)
 **SRS Baseline Version:**  1.1.0
-**Date:**  9 November 2026 (1.2.0); 23 November 2026 (1.3.0 draft); 24 November 2026 (1.3.1 draft); 26 November 2026 (1.3.2 draft)
+**Date:**  9 November 2026 (1.2.0); 23 November 2026 (1.3.0 draft); 24 November 2026 (1.3.1 draft); 26 November 2026 (1.3.2 draft); 1 December 2026 (1.4.0 draft)
 **Status:**  Version 1.2.0 is the Approved Baseline (content approved by the reviewer in PR #25, approval at `1190d6b` on 9 Nov 2026; the status-record commit and any later commit have not been re-reviewed). Version 1.3.0 is a Draft under review in PR #104 and is not in force until that PR is approved and merged
 **Team:**  Nakagamon (67070501064) & Onsinee (67070501078)
 
@@ -20,6 +20,7 @@
 | **1.3.0** | 23 Nov 2026 | Sprint 2 re-baseline (issue #65). **Schedule only; no AC, feature or sprint allocation changes, so no CHANGE entry is raised by this row** (a cut executed under Section 5.5 raises a CHANGE entry, with the next free number in RTM Section 4, if it moves an AC). (1) New Section 5.5: day-by-day Sprint 2 schedule, reconciled with the target dates written in issues #65–#96 on 23 Nov (review of PR #104 compared them one by one; the one item without a date in an issue, the Lab 6 fix chain, is marked as a proposal), replacing the schedule of Section 5.3 for the dates from 23 Nov; Section 5.3 is kept as written and marked superseded. (2) The Sprint 2 release `sprint2-v1.0.0` moves from Wed 25 Nov to **Sat 28 Nov** (issue #80); the cost is stated in 5.5: one day between the release and the Deliverable 2 deadline (Sun 29 Nov) and no buffer for a failed deploy. (3) Lab 6 is due **Sun 29 Nov 23:59** per issue #56 (the handout PDF still says 22 Nov; the 29 Nov date is the course-portal date quoted in issue #56; the reviewer of PR #104 checked it against the portal screenshot of 22 Nov, not against LEB2). Sections changed by this row: header Status and Date; Section 2 (Lab 6 row, 22 Nov Lab 5 note); Section 3 row 2; new Section 5.5; Section 8 (F-05 and F-11 rows and the sentence below the table); Section 9 (Lab 5 and Lab 6 rows); Section 11 R3. (4) Ordered Sprint 2 **cut line** proposed in 5.5 (the 16 Nov decision of 5.3 was never written down), with a checkpoint that can fail on a healthy schedule. (5) Lab 6 and Lab 7 overlap: where Lab 6 fixes and the Lab 7 change land (5.5). (6) Section 8: contract authorship for F-05 and F-11 is Nakagamon (issue #66), implementation Onsinee (#71, #73); confirmed in writing by Onsinee on PR #104 (review of 23 Nov). **Not yet agreed:** the second member has not reviewed this row; until she approves it, the dates and cut line below are the author's proposal, not a decision of the team | Nakagamon (67070501064) | Draft (review-pending) |
 | **1.3.1** | 24 Nov 2026 | Lab 7 change (issue #89, PR #114): the Sprint 2 atomic AC count in Section 5.1 goes from 34 to 35 because the new criterion AC-02e (category name 1–30 characters, F-02 0.4.0, RTM 1.1.16) belongs to Sprint 2. No schedule, feature or sprint allocation changed; no CHANGE entry is raised (AC-02e is a new criterion for a changed rule, not a moved AC). Per-sprint counts elsewhere in this plan were not checked | Nakagamon (67070501064) | Draft (review-pending) |
 | **1.3.2** | 26 Nov 2026 | Correction of one sentence in Section 5.5 (ordered cut line). 1.3.0 said "CHANGE-09 is already used by the AC-23 move in Section 4.7". That is wrong: Section 4.7 (1.2.0) only reserved CHANGE-09 for a cut of AC-23 to Sprint 2, the same section records that no cut was executed, RTM Section 4 has no CHANGE-09 row, and AC-23 was not moved (its Sprint 1 cases passed in Sprint 1, RTM 1.1.9; the whole AC passed at `9e9f310`, RTM 1.1.13). New text: the next free CHANGE number in RTM Section 4, which on 26 Nov 2026 is CHANGE-09. **No CHANGE row is added to RTM Section 4** (only executed scope changes are registered) and no AC, feature, schedule or sprint allocation changes. Confirmed by Nakagamon (author of 1.2.0 and 1.3.0) on 26 Nov 2026. Version 1.3.2 because 1.3.1 is used by PR #114 (Lab 7), merged before this change | Onsinee (67070501078) | Draft (review-pending) |
+| **1.4.0** | 1 Dec 2026 | Sprint 3 re-baseline (issue #140). **Schedule and ownership only; no AC, feature or sprint allocation changes, so no CHANGE entry is raised.** (1) Section 6.3 rewritten as a dated schedule from the state on 30 Nov 2026 (F-09 merged in Sprint 2, PR #131; F-10 and SYS-01 contracts in draft, PR #103; no Sprint 3 implementation yet), with the issue that carries each item (#140 – #155); the 1.0.0 table is kept below it, marked superseded. (2) Code freeze **Sun 6 Dec 23:59**; the final release moves from Fri 11 Dec to **Mon 7 Dec** (`final-v1.0.0`) so that the independent UAT re-test (Tue 8 – Wed 9 Dec) runs on the deployed release; fixes found there go out as `final-v1.0.1` by Fri 11 Dec, and the submitted tag is the last one released. (3) Section 8: SYS-01 split — AC-21b (latency of every protected route) Nakagamon, because it needs the F-10 route; the AC-12c / AC-22c / AC-23 extensions and AC-24b Onsinee; each reviewed by the other member. (4) Sections 2, 3 (Sprint 3 row), 10 (tags) and 11 (R5, new R9) updated to match. (5) `staging/sprint-3` was created on 1 Dec 2026 at `463405d` (`main` merged into `staging/sprint-2`, PR #156, not yet merged when this row was written). The issue split was agreed by Nakagamon on 30 Nov 2026; **not yet agreed by Onsinee**: until she approves this row, the dates and owners are the author's proposal | Nakagamon (67070501064) | Draft (review-pending) |
 
 --------------------------------------------------------------------------------
 
@@ -46,7 +47,11 @@ This plan allocates every baseline requirement to one of three sprints and state
 | Tue 24, Thu 26 Nov | Final exam review; Deliverable 2 discussion | ~~Sprint 2 release candidate frozen by Wed 25 Nov~~ — release is Sat 28 Nov (v1.3.0, Section 5.5) |
 | **Sun 29 Nov** | **Deliverable 2 due (70 points); Lab 7 due** | Sprint 2 complete; Sprint 3 contracts and one working Sprint 3 workflow |
 | 1 – 11 Dec | Final examination period | Reduced capacity: bounded completion tasks only |
-| **Sun 13 Dec** | **Final Delivery due (100 points)** | Release tagged by Fri 11 Dec; video and PDF on 12 Dec |
+| **Sun 6 Dec** | **Sprint 3 code freeze, 23:59** (v1.4.0) | All Sprint 3 feature and SYS-01 PRs merged into `staging/sprint-3`; after it only release, UAT fixes and documents |
+| Mon 7 Dec | Release PR `staging/sprint-3` → `main`, tag `final-v1.0.0`, deployment and post-deployment check (v1.4.0; was Fri 11 Dec) | Deployed release available for the independent UAT re-test |
+| Tue 8 – Wed 9 Dec | Independent UAT re-test by the partner team on `final-v1.0.0` | Findings become `fix/…` issues |
+| Fri 11 Dec | `final-v1.0.1` only if UAT fixes were merged; final build and test run on the submitted commit | Submitted tag = last tag released |
+| **Sun 13 Dec** | **Final Delivery due (100 points)** | Video and PDF on 12 Dec; submit before 20:00 |
 
 --------------------------------------------------------------------------------
 
@@ -55,7 +60,7 @@ This plan allocates every baseline requirement to one of three sprints and state
 | :---: | ------ | ------ | ------ | :---: | ------ |
 | **1** | 4 – 12 Nov (freeze); submit 15 Nov | Small working domain slice with authentication, permissions and persistence | F-01, F-02, F-03, F-04, F-06 | 38 | Deliverable 1, 15 Nov |
 | **2** | 13 – 29 Nov (contracts written 13 – 23 Nov and reviewed by 24 Nov; build from Wed 25 Nov, Section 5.5) | Completed core expansion under engineering contracts | F-07, F-11, F-05, F-08 | 34 | Deliverable 2, 29 Nov |
-| **3** | contracts by 29 Nov; build to 11 Dec | Remaining features, integration and product hardening | F-09, F-10, SYS-01 | 8 (+ extensions of AC-12c, AC-22c, AC-23, AC-21b for F-06 re-verification) | Progress 29 Nov; complete 13 Dec |
+| **3** | contracts by 29 Nov; build 1 – 6 Dec, release 7 Dec (v1.4.0, Section 6.3) | Remaining features, integration and product hardening | F-09, F-10, SYS-01 | 8 (+ extensions of AC-12c, AC-22c, AC-23, AC-21b for F-06 re-verification) | Progress 29 Nov; complete 13 Dec |
 
 All 24 requirements are covered by the three sprints (Section 7), and every feature appears in exactly one sprint.
 
@@ -188,7 +193,34 @@ Complete the remaining features, integrate everything and harden the product: pe
 | 2 | **F-10** Monthly progress summary | FR-05, FR-06, BR-07 | AC-26a–c | F-06, F-08, F-11 |
 | 3 | **SYS-01** System hardening & final NFR verification | NFR-01 to NFR-04, BR-04 | AC-21b, AC-24b; extensions of AC-12c, AC-22c, AC-23 | F-01 – F-11 |
 
-##### 6.3 Schedule
+##### 6.3 Schedule (v1.4.0, draft; the 1.0.0 table below it is superseded)
+State on 30 Nov 2026: F-09 is implemented and merged (PR #131, AC-09a–c PASS); the F-10 and SYS-01 contracts exist as drafts (PR #103) with open items; no Sprint 3 implementation is merged. Owners: N = Nakagamon (67070501064), O = Onsinee (67070501078).
+
+| Dates | Work | Issue | Owner |
+| ------ | ------ | ------ | ------ |
+| Mon 30 Nov – Tue 1 Dec | Open `staging/sprint-3`; this plan revision | #140 | N |
+| Tue 1 – Wed 2 Dec | F-10 contract 0.2.0: close open items 1, 4, 5; reviewed before implementation | #141 | N |
+| Wed 2 – Fri 4 Dec | F-10 `GET /api/summary` and system tests AC-26a–c | #142 | N |
+| Fri 4 – Sat 5 Dec | F-10 summary card on the Progress tab | #143 | N |
+| Sat 5 – Sun 6 Dec | SYS-01 AC-21b: latency of every protected route, login separately (needs #142) | #144 | N |
+| Tue 1 – Fri 4 Dec | SYS-01 Access Matrix over every Sprint 2/3 route (AC-12c, AC-22c) | #147 | O |
+| Tue 1 – Thu 3 Dec | SYS-01 restart persistence over the final route set (TEST-24b-1) | #148 | O |
+| Thu 3 – Sat 5 Dec | SYS-01 AC-23 Sprint 2/3 validation cases | #149 | O |
+| Tue 1 – Fri 4 Dec | SYS-01 AC-24b post-redeploy marker procedure and script | #150 | O |
+| Tue 1 – Sat 5 Dec | Final UAT cases and handoff for the partner team | #151 | O |
+| **Sun 6 Dec 23:59** | **Code freeze** | — | Both |
+| **Mon 7 Dec** | **Release PR, tag `final-v1.0.0`, deployment, AC-24b post-deployment check, final build and test run** | #145 | N |
+| Tue 8 – Wed 9 Dec | Independent UAT re-test on the deployed release; findings as `fix/…` issues | #152 | O |
+| Tue 8 – Fri 11 Dec | Final SRS, Feature Inventory, SDS and RTM | #153 | O |
+| Tue 8 – Fri 11 Dec | Defect/debt register, DoD review, PDF Parts B and D | #146 | N |
+| Fri 11 Dec | `final-v1.0.1` only if UAT fixes were merged (same steps as #145) | #145 | N |
+| Sat 12 Dec | Demonstration video (≤ 4 minutes, both members) | #155 | Both |
+| Sat 12 – **Sun 13 Dec** | PDF Parts A, C, E, assembly; **submit before 20:00** | #154 | O |
+
+The only point where one member waits for the other is the freeze: the release (#145) needs every build issue merged. #152 waits for the release because the UAT must run on it. Each issue is one PR into `staging/sprint-3`, except #145 (the release PR to `main`), #154 (PDF) and #155 (video).
+
+Superseded schedule (1.0.0, kept as written):
+
 | Dates | Work |
 | ------ | ------ |
 | By Sun 29 Nov | Contracts, AC and STS for F-09, F-10, SYS-01; **F-09 implemented and tested** (chosen as the Deliverable 2 workflow because it needs only F-03 and F-07, so it does not wait for F-08 or F-11); explicit remaining-work list with owners |
@@ -250,7 +282,7 @@ Generated from the Feature Inventory audit matrix (single source of truth).
 | F-11 | 2 | F-02, F-03, F-04, F-06 | Contract: Nakagamon (67070501064, issue #66); implementation: Onsinee (67070501078, #71) | Contract: Onsinee; implementation: Nakagamon |
 | F-09 | 3 | F-03, F-07 | Onsinee (67070501078) | Nakagamon (67070501064) |
 | F-10 | 3 | F-06, F-08, F-11 | Nakagamon (67070501064) | Onsinee (67070501078) |
-| SYS-01 | 3 | F-01 – F-11 | Both | Both |
+| SYS-01 | 3 | F-01 – F-11 | Both (v1.4.0: AC-21b Nakagamon, #144; AC-12c / AC-22c / AC-23 extensions and AC-24b Onsinee, #147 – #150) | The other member for each part |
 
 Each author writes the contract for their own features, except F-05 and F-11 where (v1.3.0, confirmed by Onsinee on PR #104) Nakagamon writes the contract and Onsinee implements it; the other member reviews the contract before implementation starts, and the contract author reviews the implementation PR. Authors never approve their own PRs.
 
@@ -268,7 +300,7 @@ Lab work may be part of a sprint, but its evidence is kept separate from feature
 --------------------------------------------------------------------------------
 
 #### 10. Workflow, Branches and Releases
-Issue (linked to requirement, feature and contract) → `feature/F-xx-…` or `fix/…` branch from `staging/sprint-N` → PR into staging with teammate review (a specific check, question, finding or reason for approval) → sprint integration and system checks → reviewed release PR to `main` → tag (`sprint1-v1.0.0`, `sprint2-v1.0.0`, `final-v1.0.0`). Failed integration returns to an Issue. Contract and plan changes are versioned, not rewritten. A short AI-use declaration is maintained for the final PDF.
+Issue (linked to requirement, feature and contract) → `feature/F-xx-…` or `fix/…` branch from `staging/sprint-N` → PR into staging with teammate review (a specific check, question, finding or reason for approval) → sprint integration and system checks → reviewed release PR to `main` → tag (`sprint1-v1.0.0`, `sprint2-v1.0.0`, `final-v1.0.0`; a fix release after a submitted or deployed tag gets the next patch number, e.g. `sprint1-v1.0.2`, `sprint2-v1.0.1`, `final-v1.0.1` (v1.4.0); a released tag is never moved). Failed integration returns to an Issue. Contract and plan changes are versioned, not rewritten. A short AI-use declaration is maintained for the final PDF.
 
 --------------------------------------------------------------------------------
 
@@ -279,7 +311,8 @@ Issue (linked to requirement, feature and contract) → `feature/F-xx-…` or `f
 | R2 | Lab 6 sessions (10 and 12 Nov) fall before the Sprint 1 build exists and before Lab 5 (15 Nov) | Late UAT | The 10 Nov deployment is no longer possible; Only the Deliverable 1 date moved; the Lab 6 sessions (10 and 12 Nov) and due date (22 Nov) are unchanged. The 10 Nov session therefore gets no deployed build, and findings compress against the 22 Nov due date; provide a documented runnable build and the temporary access arranged with the instructor (Nakagamon arranges this before Tue 10 Nov) |
 | R3 | Labs 5–7 overlap Sprint 2 and the Sprint 1 move cuts Sprint 2 build time from three weeks to about two | Sprint 2 slips past 29 Nov | Sprint 2 contracts by 16 Nov; Sprint 2 cut line decided 16 Nov; release candidate frozen 25 Nov (superseded in v1.3.0: contracts reviewed by 24 Nov, release Sat 28 Nov, cut line and checkpoint in Section 5.5); Lab 7 change kept small |
 | R4 | Date-dependent rules (BR-09, BR-10, BR-11) are hard to test under no-backdating | Weak evidence | Injectable Clock and dated seed rows from day one (SDS Section 2.6) |
-| R5 | Final exams 1 – 11 Dec | Reduced capacity | Everything substantial done by 29 Nov; December work is bounded (F-10, SYS-01, defects) |
+| R5 | Final exams 1 – 11 Dec | Reduced capacity | Everything substantial done by 29 Nov; December work is bounded (F-10, SYS-01, defects); v1.4.0: freeze 6 Dec, release 7 Dec, so the exam days after 7 Dec carry only UAT, fixes and documents |
+| R9 | Release on 7 Dec leaves the UAT re-test and fixes only 4 days before the deadline (v1.4.0) | A fix release `final-v1.0.1` may be late | Fixes limited to defects found by the UAT; anything not fixed by Fri 11 Dec is disclosed in the defect register (#146) and the submitted tag stays `final-v1.0.0` |
 | R6 | Sprint 3 looks light (F-09 near-placeholder) | Low credit for Sprint 3 progress | F-09 persists reminders and derives the schedule; F-10 has real rules; SYS-01 adds verification work |
 | R7 | NFR-01 may fail for login (bcrypt) or heavy endpoints | NFR failure | Login measured separately (p95 < 1,000 ms); indexes; tune cost; document honestly if a target is missed |
 | R8 | Two-person bottleneck, review delays | Blocked PRs | Same-day review rule; small PRs; contracts reviewed before coding |
