@@ -7,9 +7,9 @@ import type { PrismaClient, TrackingMode } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { env } from '../../server/config/env.js';
 import { isoDaysToMask } from '../../server/domain/planValidation.js';
-import { ROUTE_POLICIES, type RoutePolicy } from '../../server/routes/registry.js';
+import { ROUTE_POLICIES, type HttpMethod, type RoutePolicy } from '../../server/routes/registry.js';
 import { buildIntegrationApp, databaseUrl, MutableClock, newPrisma } from '../helpers/integrationApp.js';
-import { BENCHMARK_ROUTES, missingBenchmarkRoutes } from './benchmarkTable.js';
+import { BENCHMARK_ROUTES, CATALOG_PREFIX, missingBenchmarkRoutes, routeKey, type BenchmarkContext } from './benchmarkTable.js';
 
 // AC-21a / NFR-01 (F-06 STS §8, TEST-21a-1..4, Sprint 2, CHANGE-03): 500 requests per endpoint at
 // concurrency 50 against a real PostgreSQL test database seeded with the documented dataset
@@ -19,6 +19,8 @@ import { BENCHMARK_ROUTES, missingBenchmarkRoutes } from './benchmarkTable.js';
 //
 // This is an on-demand benchmark (SDS §9: "On demand / release PR"), not part of `pnpm test`:
 //   pnpm run test:perf
+// AC-21b (Sprint 3, SYS-01) runs after AC-21a on the same dataset and covers every protected
+// route through the table in ./benchmarkTable.ts.
 // A missed target is reported with its figure and becomes a defect (plan R7); the thresholds
 // are never loosened here.
 if (!databaseUrl && process.env.CI === 'true') {
@@ -40,7 +42,7 @@ const WRITER_EXERCISES = 50;
 
 const PERF_EMAILS = [1, 2, 3].map((n) => `perf-participant-${n}@exercise.test`);
 const WRITER_EMAIL = 'perf-writer@exercise.test';
-const ALL_PERF_EMAILS = [...PERF_EMAILS, WRITER_EMAIL];
+const PERF_EMAIL_PREFIX = 'perf-'; // every user this file creates
 
 interface Result {
   test: string;
@@ -71,14 +73,20 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
   let seededEntries = 0;
   let seededPlanItems = 0;
   const results: Result[] = [];
+  let ac21bFixtures: Record<string, number> | undefined;
 
   const cleanup = async () => {
-    const users = await prisma.user.findMany({ where: { email: { in: ALL_PERF_EMAILS } }, select: { id: true } });
+    const users = await prisma.user.findMany({ where: { email: { startsWith: PERF_EMAIL_PREFIX } }, select: { id: true } });
     const userId = { in: users.map((u) => u.id) };
+    await prisma.reminderSetting.deleteMany({ where: { userId } });
+    await prisma.weightLog.deleteMany({ where: { userId } });
     await prisma.ledgerEntry.deleteMany({ where: { userId } });
     await prisma.planItem.deleteMany({ where: { userId } });
     await prisma.userExercise.deleteMany({ where: { userId } });
     await prisma.user.deleteMany({ where: { id: userId } });
+    // Catalog rows of the AC-21b Manager routes.
+    await prisma.exerciseTemplate.deleteMany({ where: { category: { name: { startsWith: CATALOG_PREFIX } } } });
+    await prisma.category.deleteMany({ where: { name: { startsWith: CATALOG_PREFIX } } });
   };
 
   const day = (value: string): Date => new Date(`${value}T00:00:00.000Z`);
@@ -192,7 +200,7 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
   };
 
   interface Spec {
-    method: 'GET' | 'POST';
+    method: HttpMethod;
     path: string;
     token?: string;
     body?: unknown;
@@ -255,7 +263,7 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
       requestsPerSecond: round((requests / wallMs) * 1000),
     };
     results.push(result);
-    console.log(`[AC-21a] ${test} ${endpoint}: p50 ${result.p50Ms} ms, p95 ${result.p95Ms} ms, max ${result.maxMs} ms, ${result.failures} failed of ${requests}`);
+    console.log(`[perf] ${test} ${endpoint}: p50 ${result.p50Ms} ms, p95 ${result.p95Ms} ms, max ${result.maxMs} ms, ${result.failures} failed of ${requests}`);
     return result;
   };
 
@@ -318,6 +326,7 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
         note: 'client, server and PostgreSQL (docker, localhost) share one machine',
       },
       targetsMs: { progressAndLedgerP95: P95_TARGET_MS, loginP95: LOGIN_P95_TARGET_MS },
+      ac21b: ac21bFixtures,
       results,
     };
     mkdirSync('test-results', { recursive: true });
@@ -374,6 +383,55 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
     );
     expectWithin(result, LOGIN_P95_TARGET_MS);
   }, 300_000);
+
+  describe('AC-21b every protected route (SYS-01 §3.1)', () => {
+    const READER_REMINDERS = 3;
+    let context: BenchmarkContext;
+
+    beforeAll(async () => {
+      const reader = await prisma.user.findUniqueOrThrow({ where: { email: PERF_EMAILS[0] ?? '' } });
+      const manager = await prisma.user.findUniqueOrThrow({ where: { email: 'manager@exercise.test' } });
+      // Added only now, so that the AC-21a figures are measured on the unchanged F-06 §5 dataset.
+      await prisma.weightLog.create({ data: { userId: reader.id, weightKg: 70, effectiveDate: day(FIRST_DAY) } });
+      await prisma.reminderSetting.createMany({
+        data: Array.from({ length: READER_REMINDERS }, (_, i) => ({ userId: reader.id, timeOfDay: `0${7 + i}:00`, label: `perf ${i}` })),
+      });
+      ac21bFixtures = { readerReminders: READER_REMINDERS, readerWeightRows: 1, preparedPerConsumingRoute: REQUESTS + WARMUP };
+      context = {
+        prisma,
+        clock: new MutableClock(NOW),
+        today: TODAY,
+        firstDay: FIRST_DAY,
+        passwordHash: reader.passwordHash,
+        readerId: reader.id,
+        managerId: manager.id,
+      };
+    }, 300_000);
+
+    const protectedRoutes = ROUTE_POLICIES.map(routeKey).filter((key) => Object.hasOwn(BENCHMARK_ROUTES, key));
+    // Table order, not registry order: reads, then writes, deletes and logout.
+    const ordered = Object.keys(BENCHMARK_ROUTES).filter((key) => protectedRoutes.includes(key));
+
+    it.each(ordered)('TEST-21b-1: %s p95 < 500 ms', async (key) => {
+      const route = BENCHMARK_ROUTES[key];
+      if (!route) throw new Error(`no benchmark entry for ${key}`);
+      const request = await route.prepare(context, REQUESTS + WARMUP);
+      const method = key.split(' ')[0] as HttpMethod;
+      // Warm-up calls have negative indexes; they use the prepared rows after the timed ones.
+      const result = await runLoad('TEST-21b-1', key, (i) => ({ method, ...request(i < 0 ? REQUESTS - 1 - i : i) }), [route.status]);
+      expectWithin(result, P95_TARGET_MS);
+    }, 300_000);
+
+    it('TEST-21b-2: POST /api/auth/login, measured separately, p95 < 1,000 ms', async () => {
+      const result = await runLoad(
+        'TEST-21b-2',
+        'POST /api/auth/login',
+        () => ({ method: 'POST', path: '/api/auth/login', body: { email: PERF_EMAILS[0], password: env.seedParticipantPassword } }),
+        [200],
+      );
+      expectWithin(result, LOGIN_P95_TARGET_MS);
+    }, 300_000);
+  });
 });
 
 // AC-21b (SYS-01 §8): no protected route may be left out of the latency run. Needs no database.
