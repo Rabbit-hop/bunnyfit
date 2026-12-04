@@ -7,7 +7,9 @@ import type { PrismaClient, TrackingMode } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { env } from '../../server/config/env.js';
 import { isoDaysToMask } from '../../server/domain/planValidation.js';
+import { ROUTE_POLICIES, type RoutePolicy } from '../../server/routes/registry.js';
 import { buildIntegrationApp, databaseUrl, MutableClock, newPrisma } from '../helpers/integrationApp.js';
+import { BENCHMARK_ROUTES, missingBenchmarkRoutes } from './benchmarkTable.js';
 
 // AC-21a / NFR-01 (F-06 STS §8, TEST-21a-1..4, Sprint 2, CHANGE-03): 500 requests per endpoint at
 // concurrency 50 against a real PostgreSQL test database seeded with the documented dataset
@@ -372,4 +374,14 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
     );
     expectWithin(result, LOGIN_P95_TARGET_MS);
   }, 300_000);
+});
+
+// AC-21b (SYS-01 §8): no protected route may be left out of the latency run. Needs no database.
+describe('AC-21b benchmark table covers the route registry', () => {
+  it('TEST-21b-3: every registry route has a table entry, and an added route without one is reported', () => {
+    expect(missingBenchmarkRoutes(ROUTE_POLICIES, BENCHMARK_ROUTES)).toEqual([]);
+
+    const probe: RoutePolicy = { method: 'GET', path: '/api/__benchmark-probe', featureId: 'SYS-01', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' };
+    expect(missingBenchmarkRoutes([...ROUTE_POLICIES, probe], BENCHMARK_ROUTES)).toEqual(['GET /api/__benchmark-probe']);
+  });
 });
