@@ -223,10 +223,35 @@ Needs two tags in the registry (the first manual deployment tag `6425e684d937bcb
 
 Limits: the screenshots do not show a revision; the revisions come from the command output. The first lines of the roll-forward command were cut off in the pasted output, but the result shows the tag and revision above. The rollback was done by hand with `gcloud`, not through the workflow. Environment variables and secrets were not read after each deploy: health and a page with data are the only evidence that the service kept its configuration. Screenshots are held locally, not in the repository.
 
+### 7.4 Marker check across a redeploy (AC-24b, issue #150)
+
+Method: SYS-01 contract §3.2.1. `scripts/post-deploy-marker.mjs` writes one disabled reminder as a synthetic Participant before a deployment and checks after it that the same reminder is returned unchanged. It needs Node 22.12 or later and no `pnpm install`.
+
+Settings (environment variables; never put the password in a file or in the repository): `MARKER_BASE_URL` (public URL, §5), `MARKER_EMAIL` (a synthetic Participant, preferably not `SMOKE_EMAIL`), `MARKER_PASSWORD`, optional `MARKER_FILE` (default `post-deploy-marker.json`, git-ignored). In a bash shell:
+
+```bash
+export MARKER_BASE_URL=https://s27d6b925-4d7hbszvwq-as.a.run.app MARKER_EMAIL=<participant e-mail>
+read -rs MARKER_PASSWORD && export MARKER_PASSWORD
+```
+
+1. Note the active revision and image tag (command in §6).
+2. **Before the deployment:** `node scripts/post-deploy-marker.mjs write`. Keep the record file: `read` needs it.
+3. Deploy (release pull request merged to `main`, §6; or, for a dry run of the current release, deploy the running image again with the §7.3 command, which creates a new revision).
+4. **After the deployment:** note the revision and image tag again, then `node scripts/post-deploy-marker.mjs read`. It prints `PASS` and exits 0, or prints `FAIL` and exits 1.
+5. Save the output of steps 1, 2 and 4 as evidence (run date, tag, commit). Then `node scripts/post-deploy-marker.mjs remove`.
+
+Do not reset or reseed the deployed database between `write` and `read`. The script does not check that a deployment happened: the revision and tag of steps 1 and 4 show it.
+
+| Dry run | Result |
+| --- | --- |
+| Local, server process restarted between `write` and `read` (4 Dec 2026, test database in Docker) | `write`, `PASS` on `read`, `remove`. This is a restart of a local process, not a redeploy |
+| Deployed service | Not run yet |
+
 ## Revision history
 
 | Date | Change |
 | --- | --- |
+| 4 Dec 2026 | New §7.4: the AC-24b marker check across a redeploy with `scripts/post-deploy-marker.mjs` (issue #150); one local dry run recorded, the deployed run is not done. |
 | 22 Nov 2026 | Corrected statements that were no longer true after PR #62: §1 row "Deploy pipeline" (written, not run), §4.1 (environment `demo` now has `SMOKE_EMAIL` and `SMOKE_PASSWORD`; `deploy.yml` is in the repository). Requested in the review of PR #63. |
 | 22 Nov 2026 | §6 status and "not verified" text rewritten to match the first `deploy.yml` run (run 45003687814); new §7 (restart, redeploy, rollback and roll forward, issue #50) with its results and limits; §1 row "Deploy pipeline" and §4.1 sign-in sentence updated because the workflow has now run (PR #98, review of fahsai-02). |
 | 22 Nov 2026 | Header status of this file changed from "Draft" to the final wording for the Lab 5 submission (issue #51). |
