@@ -29,3 +29,6 @@ docs/local/
 
 # Claude Code: per-user local settings (shared .claude/ config may be committed)
 .claude/settings.local.json
+
+# AC-24b marker record of scripts/post-deploy-marker.mjs (local run state)
+post-deploy-marker.json
