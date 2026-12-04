@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-10
 **Sprint:**  3 (implementation after F-08 and F-11 are merged; plan §6.3)
-**Contract Version:**  0.2.0
+**Contract Version:**  0.2.1
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-3` at `463405d`)
-**Date:**  3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
-**Status:**  0.2.0 review-pending (0.1.3 was approved by the reviewer on PR #103). Becomes Approved when the reviewer approves the 0.2.0 PR (issue #141). No implementation is claimed
+**Date:**  4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
+**Status:**  0.2.1 review-pending (0.1.3 was approved by the reviewer on PR #103). Becomes Approved when the reviewer approves PR #158 (issue #141). No implementation is claimed
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/F-10-monthly-summary.md`
 
@@ -20,6 +20,7 @@
 | **0.1.2** | 23 Nov 2026 | Decision (lead, delegated by the user): days without a `WeightLog` on or before the day are not counted in monthly kcal; new field `kcalDaysSkipped`; `totalKcal` is `null` only when every day with activity lacks a weight (new R11–R13, §3.2 rows, §4.1, STS TEST-26a-7..9). F-11 re-read at v0.1.1: F-11 no longer touches the monthly route and rounds its daily total once; open item 9 closed, open item 8 restated as a precise pending item for the F-11 reviewer | Nakagamon | Draft |
 | **0.1.3** | 23 Nov 2026 | Changes after the review of PR #103 (Onsinee, 23 Nov, `afbf04a`), each checked against the repository before editing: (1) §4.2 states that the service builds the Streak window `[earliest effectiveFrom, today]` through the F-08 service function shared with `GET /api/streak` and what this costs (review item 2); (2) the seed month gives `currentStreak` **2** and `todayPending` true by F-08 R6 (item 3, hand walk below in §5); (3) R7/R8 now say that entries count when dated inside `[from, to]` and §13 item 4 states the decision needed from both members for entries before the first `effectiveFrom` and for a user without a plan (item 4; behaviour **not** changed here); (4) R8 no longer promises a 0.1 difference between rows and total (item 7); (5) §2, §4.2, §11 and §13 items 2 and 8 updated to the F-11 0.1.2 and F-08 0.1.0 interfaces (`calcStreak`, `pickBodyWeight`, `estimateMinutes`, `calcCalories`, `roundKcal`; not `withCalories`); unit is exercise-day (item 8); (6) `buildSummary` signature extended (item 9); (7) §5 fixtures insert explicit `WeightLog` rows, Friday made exact with Squat ratio 1.0 and Plank ratio 0.25 (item 10, nit); (8) §6 text for incomplete kcal (item 11); (9) §12 lists the baseline impact (item 6); (10) test-id order and Clock of TEST-26c-3 (nits). Not taken: concrete kcal numbers in TEST-26a-2 (needs a worked calculation per day; stays open item 5) | Nakagamon | Draft |
 | **0.2.0** | 3 Dec 2026 | Closes the open items before the red-test commit (issue #141). (1) §13 item 4, **behaviour change**, decided by both members (reviewer's decision in the review of PR #103; agreed by Nakagamon on 3 Dec): the activity fields `totalKcal`, `kcalDaysSkipped` and `exercises[]` use the **activity window** `[first day of month, to]`; `[from, to]` stays for `targetedDays`, `restDaysExcluded`, `daysAtOrAbove70` and `averagePercent`; `from` is `null` for a Participant without a plan item (R2, R7, R8, R11, §3.2, §4.1, §4.2, §6; `TEST-26a-4` restated; new `TEST-26a-11`, `26a-12`). (2) §13 item 1 closed: `currentStreak` is the Streak at today (R6, confirmed by the reviewer on PR #103); §3.2 says what it is for a month before the plan (reviewer's nit 4). (3) §13 item 2 closed against the merged code at `463405d`; the exact-fraction addition in `calorieCalc.ts` is not exported yet (§4.2). (4) §13 item 5 closed: the seed-month entries are now fully listed and the expected kcal and per-exercise totals are computed (§5, `TEST-26a-2`); the fixture must replace Alice's four seeded `WeightLog` rows. AC text unchanged | Nakagamon | Review-pending |
+| **0.2.1** | 4 Dec 2026 | Changes after the review of PR #158 (4 Dec, `4fd0fed`), checked against the repository first: (1) the unit of the Plank rows is `seconds`, as stored for `BODYWEIGHT_TIME` (`TEST-26a-2`, §5); (2) §5 states how the rows the current historical helpers cannot insert are created; (3) the seed month belongs to **Carol**, a Participant created by the suite, instead of Alice, so no seeded `WeightLog` row is removed (`persistence.test.ts` expects them) (§5, §8); (4) non-blocking points: `TEST-26a-4` also asserts `from` for October, §4.2 states the reads, `buildSummary` takes `to: string`. Rules, AC text and expected numbers unchanged | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -121,7 +122,7 @@ Success `200 OK` (illustrative shape; field names are fixed, exact decimals foll
 ##### 4.2 Internal interface
 ```ts
 buildSummary(input: {
-  month: string; from: string | null; to: string | null;
+  month: string; from: string | null; to: string;
   monthly: { targetedDays: number; restDaysExcluded: number; averagePercent: number | null };  // result of F-06 calcMonthly
   days: DailyResult[]; exerciseDays: ExerciseDayKcal[];   // per exercise and day: totals and unrounded kcal | no-weight marker
   streak: number;
@@ -129,7 +130,7 @@ buildSummary(input: {
 ```
 `exerciseDays` has one element per exercise and day with activity in the activity window (R2; unit = exercise-day, §2), built by the service with `pickBodyWeight`, `estimateMinutes` and `calcCalories`; a day without a weight is marked, which is how `kcalDaysSkipped` is derived (R11). The **service** calls F-06 `calcMonthly` (R5) and passes its three values in; `buildSummary` does not recompute them.
 
-**Streak window.** The service builds the Streak with the F-08 service function over `[earliest plan effectiveFrom, today]`, the same function and data as `GET /api/streak`, not over the month's entries (a past month would otherwise load the wrong range and `currentStreak` would differ from `GET /api/streak`, which TEST-26a-2 asserts). One request therefore reads the plan (all versions) and the entries of the Streak window once and the weight rows once, and calls `calcMonthly` on the month; the Streak window grows with the age of the plan, so the route does more reads than F-06 and is one of the routes whose p95 the AC-21b run must show (SYS-01).
+**Streak window.** The service builds the Streak with the F-08 service function over `[earliest plan effectiveFrom, today]`, the same function and data as `GET /api/streak`, not over the month's entries (a past month would otherwise load the wrong range and `currentStreak` would differ from `GET /api/streak`, which TEST-26a-2 asserts). The F-08 service function reads the plan (all versions) and the entries of the Streak window itself. In addition the summary needs the plan for the monthly calculation, the entries of the activity window (which can start before the Streak window, for days before the first `effectiveFrom`) and the weight rows, and calls `calcMonthly` on the month. The Streak window grows with the age of the plan, so the route does more reads than F-06 and is one of the routes whose p95 the AC-21b run must show (SYS-01).
 
 **Merged code this relies on (read at `463405d`).** `calcMonthly` (`server/domain/progressCalc.ts`); `calcStreak(days, today)` (`server/domain/streakCalc.ts`) behind the shared service `streak(deps, userId, today)` (`server/domain/historyService.ts`), which returns `{ date, streak, todayPending, todayPercent }`; `pickBodyWeight`, `estimateMinutes`, `calcCalories`, `roundKcal` (`server/domain/calorieCalc.ts`). The addition of two `Exact` values is a module-private `add` in `calorieCalc.ts`: the F-10 implementation (#142) exports it (or a sum function) from that module with no change of behaviour, instead of re-implementing decimal arithmetic. The service reads the entries of the activity window `[first day of month, to]` for the activity fields; the percentage window is a subset of it.
 
@@ -138,7 +139,7 @@ buildSummary(input: {
 #### 5. Data Specification
 **No schema change and no migration.** Reads `UserExercise`, `PlanItem`, `LedgerEntry`, `WeightLog` only.
 
-**Seed month (used by TEST-26a/b).** Clock fixed at Mon 2026-11-09. Alice's plan: Mon–Fri, `effectiveFrom` 2026-11-02, items Squat (WEIGHT, 4 × 10, weight 3) and Plank (BODYWEIGHT_TIME, 120 s, weight 2). Inserted with the historical helpers (`createHistoricalPlanItem`, `createHistoricalEntry`). Expected result by hand:
+**Seed month (used by TEST-26a/b).** Clock fixed at Mon 2026-11-09. It belongs to **Carol**, a Participant the suite creates for it and removes with all her rows in cleanup. Carol's plan: Mon–Fri, `effectiveFrom` 2026-11-02, items Squat (WEIGHT, 4 × 10, weight 3) and Plank (BODYWEIGHT_TIME, 120 s, weight 2). Past rows are inserted straight through Prisma, because the API rejects past dates. The current helpers cover only rep-based rows: `createHistoricalEntry` has no `durationSec` and always writes `sets` and `totalReps`, and `createHistoricalPlanItem` fills `targetSets`, `targetRepsPerSet` and `loadKg` even when `targetDurationSec` is given, which `PlanItem_measurement_group_check` rejects. #142 therefore extends both helpers so that a duration row carries only its duration (existing calls unchanged); a `UserExercise` without a plan item (`TEST-26a-12`) is created directly with Prisma. Expected result by hand:
 
 | Date | Day | Daily % (unrounded) | Counts as |
 | ------ | ------ | ------ | ------ |
@@ -162,12 +163,12 @@ Expected: `from` 2026-11-02, `to` 2026-11-09, `targetedDays` 6, `restDaysExclude
 | 2026-11-06 | 4 / 40 | 30 |
 | 2026-11-07 | - | 600 (free-form, Rest Day) |
 
-**kcal of the seed month.** The fixture removes Alice's four seeded `WeightLog` rows (`prisma/seed.ts`: 71.2, 71.0, 70.8, 70.5 kg on 2026-11-01..04) and inserts one row of 70 kg effective 2026-11-01, so every day with activity is counted and `kcalDaysSkipped` is 0 (the no-weight cases are TEST-26a-7 to 26a-9). METs of the seed templates: Barbell Squat 3.5, Plank 3.8. By F-11 R1–R5:
+**kcal of the seed month.** Carol has exactly one `WeightLog` row, 70 kg effective 2026-11-01, so every day with activity is counted and `kcalDaysSkipped` is 0 (the no-weight cases are TEST-26a-7 to 26a-9). METs of the seed templates: Barbell Squat 3.5, Plank 3.8. By F-11 R1–R5:
 
 | Exercise | `total` | Estimated minutes | Unrounded kcal | `kcal` |
 | ------ | ------ | ------ | ------ | ------ |
 | Barbell Squat | 140 reps | 14 sets × 1.5 = 21 | 3.5 × 70 × 21 / 60 = 85.75 | 85.8 |
-| Plank | 870 sec (includes the Saturday 600) | 870 / 60 = 14.5 | 3.8 × 70 × 14.5 / 60 = 64.2833… | 64.3 |
+| Plank | 870 seconds (includes the Saturday 600) | 870 / 60 = 14.5 | 3.8 × 70 × 14.5 / 60 = 64.2833… | 64.3 |
 
 `totalKcal` = round(85.75 + 64.2833…) = round(150.0333…) = **150.0** (the rounded rows add to 150.1; R8). `exercises[]` order: Barbell Squat, Plank. Entries dated before the first `effectiveFrom` are covered by `TEST-26a-11` (2026-11-01 is a Sunday before the plan).
 
@@ -198,28 +199,28 @@ Text is copied from RTM §3 (`docs/traceability.md`, AC-26a–c).
 --------------------------------------------------------------------------------
 
 #### 8. Software Test Specification (STS)
-File: `tests/system/monthly_summary.test.ts` (RTM §2 and §3.1, Level: System, Vitest + Supertest against the real test database). Fixtures: seeded Manager, Alice, Bob; seed month of §5; replaceable Clock.
+File: `tests/system/monthly_summary.test.ts` (RTM §2 and §3.1, Level: System, Vitest + Supertest against the real test database). Fixtures: seeded Manager and Bob; Carol (created by the suite) with the seed month of §5; Dana and other Participants named below are created by the suite; replaceable Clock. Rows added to a seeded user are removed in cleanup; no seeded row is changed or deleted.
 
 | Test ID | AC | Level | Precondition / Input | Action | Expected result |
 | ------ | ------ | ------ | ------ | ------ | ------ |
-| `TEST-26a-1` | AC-26a | System | Seed month of §5, Alice token | `GET /api/summary?month=2026-11` | 200; `from` 2026-11-02, `to` 2026-11-09, `targetedDays` 6, `restDaysExcluded` 2, `daysAtOrAbove70` 3, `averagePercent` 50 |
-| `TEST-26a-2` | AC-26a | System | Same | Same | `currentStreak` **2**, equal to `streak` of `GET /api/streak`; `totalKcal` 150.0; `kcalDaysSkipped` 0; `exercises[]` = Barbell Squat `total` 140 (`reps`), `kcal` 85.8, then Plank `total` 870 (`sec`), `kcal` 64.3 (§5) |
+| `TEST-26a-1` | AC-26a | System | Seed month of §5, Carol token | `GET /api/summary?month=2026-11` | 200; `from` 2026-11-02, `to` 2026-11-09, `targetedDays` 6, `restDaysExcluded` 2, `daysAtOrAbove70` 3, `averagePercent` 50 |
+| `TEST-26a-2` | AC-26a | System | Same | Same | `currentStreak` **2**, equal to `streak` of `GET /api/streak`; `totalKcal` 150.0; `kcalDaysSkipped` 0; `exercises[]` = Barbell Squat `total` 140 (`reps`), `kcal` 85.8, then Plank `total` 870 (`seconds`), `kcal` 64.3 (§5) |
 | `TEST-26a-5` | AC-26a | System | Seed month plus an entry of an exercise that is not planned on a targeted day | Same | The entry is counted in `totalKcal` and `exercises[]` and does not change `averagePercent` |
 | `TEST-26a-7` | AC-26a | System | Dana: no `WeightLog` before 2026-11-05, a row effective 2026-11-05; entries on Nov 3, Nov 5 and Nov 6 (Nov 3 is a Rest Day free-form entry) | Same month, Clock 2026-11-09 | `kcalDaysSkipped` 1 (Nov 3); `totalKcal` = Nov 5 + Nov 6 unrounded sum rounded once; `averagePercent`, `currentStreak` and counts identical to a run with a weight from Nov 1 |
 | `TEST-26a-8` | AC-26a | System | Bob: no `WeightLog` row at all; entries on 3 different days | Same | `totalKcal` null; `kcalDaysSkipped` 3; every `exercises[].kcal` null while `exercises[].total` is the summed value; 200, no error envelope |
 | `TEST-26a-9` | AC-26a | System | Dana: weight effective exactly on 2026-11-05 and a later row on 2026-11-07 with a different weight; entries on Nov 4, 5, 7 | Same | Nov 4 skipped; Nov 5 uses the first weight (lookup `effectiveDate` ≤ day), Nov 7 the second; `kcalDaysSkipped` 1 |
 | `TEST-26a-6` | AC-26a | System | Two entries whose item kcal are 18.375 and 5.25 on different days (decimal-exact) | Same | `totalKcal` = round(23.625) = 23.6, not 18.4 + 5.3 = 23.7 (round once) |
 | `TEST-26a-3` | AC-26a | System | Fri 2026-11-06 stored as exactly 70% (Squat ratio 1.0, Plank ratio 0.25) | Same | Fri counted in `daysAtOrAbove70` (no rounding drift); a variant with 69.99… is not counted |
-| `TEST-26a-4` | AC-26a | System | New Participant with no plan **and no entries**; and Alice (seed month) for `month=2026-10` (before her first `effectiveFrom`, no October entries) | Same | 200; counts 0, `averagePercent` null, `exercises` empty, `totalKcal` 0, `kcalDaysSkipped` 0; the Participant without a plan has `from` null and `currentStreak` 0; Alice's `currentStreak` equals `GET /api/streak` |
+| `TEST-26a-4` | AC-26a | System | New Participant with no plan **and no entries**; and Carol (seed month) for `month=2026-10` (before the first `effectiveFrom`, no October entries) | Same | 200; counts 0, `averagePercent` null, `exercises` empty, `totalKcal` 0, `kcalDaysSkipped` 0; the Participant without a plan has `from` null and `currentStreak` 0; Carol: `from` 2026-11-02, later than `to` 2026-10-31 (R2), and `currentStreak` equals `GET /api/streak` |
 | `TEST-26a-11` | AC-26a | System | Seed month plus a free-form Plank entry of 300 s on 2026-11-01 (before the first `effectiveFrom`) | Same | `from` 2026-11-02 and all percentage fields and `currentStreak` unchanged; Plank `total` 1170, `kcal` 86.5; `totalKcal` 172.2 |
 | `TEST-26a-12` | AC-26a | System | A Participant with a `UserExercise` and one entry on 2026-11-03 but no plan item (inserted with the test helpers), with a `WeightLog` row on or before that day | Same | `from` null; counts 0; `averagePercent` null; `exercises` has that one row with its `total` and `kcal`; `totalKcal` = that entry's kcal rounded once |
 | `TEST-26a-10` | AC-26a | System | Seed month; Clock 2026-11-09 | `GET /api/summary?month=2026-10` and `GET /api/streak` | `currentStreak` of the past month equals `GET /api/streak` (R6, §4.2) |
 | `TEST-26b-1` | AC-26b | System | Seed month | `GET /api/summary?month=2026-11` and `GET /api/progress/monthly?month=2026-11` | `averagePercent` values are equal |
 | `TEST-26b-2` | AC-26b | System | Past month fixture (October) | Both routes with `month=2026-10` | Equal |
 | `TEST-26b-3` | AC-26b | System | Add a Rest Day free-form entry | Both routes | Both unchanged and still equal |
-| `TEST-26c-1` | AC-26c | System | Alice and Bob have data | Alice `GET /api/summary?userId=<Bob>&month=2026-11` | 403 `FORBIDDEN`, envelope, no Bob data; Bob's own request → 200 |
+| `TEST-26c-1` | AC-26c | System | Carol and Bob have data | Carol `GET /api/summary?userId=<Bob>&month=2026-11` | 403 `FORBIDDEN`, envelope, no Bob data; Bob's own request → 200 |
 | `TEST-26c-2` | AC-26c | System | Manager token; no token | Same route | 403 with no Participant data; 401 |
-| `TEST-26c-3` | AC-26c | System | Alice; Clock fixed at 2026-11-09 (so `2026-12` is in the future) | `month=2026-13`, `2026-11-05`, `abc`, `2026-12` (future) | 400 `VALIDATION_ERROR` each, `fields` names `month`; never 5xx; no rows written |
+| `TEST-26c-3` | AC-26c | System | Carol; Clock fixed at 2026-11-09 (so `2026-12` is in the future) | `month=2026-13`, `2026-11-05`, `abc`, `2026-12` (future) | 400 `VALIDATION_ERROR` each, `fields` names `month`; never 5xx; no rows written |
 | `TEST-22c (F-10 route)` | AC-22c | Security | Registry contains `GET /api/summary` | No token; Manager token | 401; 403 (run in the SYS-01 matrix test) |
 
 **Coverage check.** Each AC has at least one test (AC-26a: 12, AC-26b: 3, AC-26c: 3). The ids in this table are not in numeric order. The test IDs `TEST-26a-n` are children of RTM `TEST-26a` (same suffix, same file).
