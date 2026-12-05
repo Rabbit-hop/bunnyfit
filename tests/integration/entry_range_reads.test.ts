@@ -95,4 +95,14 @@ describeWithDatabase('entry range reads (#159, real PostgreSQL)', () => {
     ]);
     expect(actual[4]!.createdAt).toBe('2026-11-04T05:00:00.123Z');
   });
+
+  it('TEST-159-2: listCumulativeEntriesBetween returns one summed row per exercise and date', async () => {
+    const rows = await entries.listCumulativeEntriesBetween(userId, '2026-11-02', '2026-11-04');
+    const sorted = [...rows].sort((a, b) => a.logDate.localeCompare(b.logDate) || (a.userExerciseId === squat ? -1 : b.userExerciseId === squat ? 1 : 0));
+    expect(sorted).toStrictEqual([
+      { userExerciseId: squat, logDate: '2026-11-02', sets: 3, totalReps: 30, durationSec: null, distanceKm: null },
+      { userExerciseId: run, logDate: '2026-11-02', sets: null, totalReps: null, durationSec: null, distanceKm: 0.3 },
+      { userExerciseId: squat, logDate: '2026-11-04', sets: 1, totalReps: 12, durationSec: null, distanceKm: null },
+    ]);
+  });
 });
