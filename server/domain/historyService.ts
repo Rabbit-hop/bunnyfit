@@ -1,6 +1,6 @@
 import type { EntryRecord, EntryRepository } from '../repositories/entryRepository.js';
 import type { PlanRepository } from '../repositories/planRepository.js';
-import { cumulativeFor } from './entryCalc.js';
+import { cumulativeFor, type CumulativeEntry } from './entryCalc.js';
 import { resolveItems, type ResolvedItem } from './planResolution.js';
 import { calcDaily, type DailyResult } from './progressCalc.js';
 import { calcStreak, type StreakResult } from './streakCalc.js';
@@ -45,16 +45,16 @@ export interface HistoryDay {
   entries: HistoryEntry[];
 }
 
-interface Evaluated {
+interface Evaluated<E extends CumulativeEntry> {
   date: string;
   daily: DailyResult;
   plannedExerciseIds: Set<string>;
-  entries: EntryRecord[];
+  entries: E[];
 }
 
 /** One evaluation per date of `[from, to]`: resolve the plan of that date, score it with that date's entries. */
-function evaluate(items: readonly ResolvedItem[], entries: readonly EntryRecord[], from: string, to: string): Evaluated[] {
-  const byDate = new Map<string, EntryRecord[]>();
+function evaluate<E extends CumulativeEntry>(items: readonly ResolvedItem[], entries: readonly E[], from: string, to: string): Evaluated<E>[] {
+  const byDate = new Map<string, E[]>();
   for (const e of entries) {
     const list = byDate.get(e.logDate);
     if (list) list.push(e);
@@ -106,7 +106,7 @@ export async function streak(
   const items = await deps.plans.listPlanItems(userId);
   const earliest = items.reduce<string | null>((min, i) => (min === null || i.planItem.effectiveFrom < min ? i.planItem.effectiveFrom : min), null);
   const start = earliest !== null && earliest < today ? earliest : today;
-  const entries = await deps.entries.listEntriesBetween(userId, start, today);
+  const entries = await deps.entries.listCumulativeEntriesBetween(userId, start, today);
   const days = evaluate(items, entries, start, today).map((d) => ({ date: d.date, overallPercent: d.daily.overallPercent }));
   return { date: today, ...calcStreak(days, today) };
 }
