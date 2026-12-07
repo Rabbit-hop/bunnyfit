@@ -234,13 +234,18 @@ export MARKER_BASE_URL=https://s27d6b925-4d7hbszvwq-as.a.run.app MARKER_EMAIL=<p
 read -rs MARKER_PASSWORD && export MARKER_PASSWORD
 ```
 
-1. Note the active revision and image tag (command in §6).
+1. Note the latest ready revision and the image tag:
+
+   ```bash
+   gcloud run services describe s27d6b925 --region asia-southeast1 --format='value(status.latestReadyRevisionName,spec.template.spec.containers[0].image)'
+   ```
+
 2. **Before the deployment:** `node scripts/post-deploy-marker.mjs write`. Keep the record file: `read` needs it.
 3. Deploy (release pull request merged to `main`, §6; or, for a dry run of the current release, deploy the running image again with the §7.3 command, which creates a new revision).
-4. **After the deployment:** note the revision and image tag again, then `node scripts/post-deploy-marker.mjs read`. It prints `PASS` and exits 0, or prints `FAIL` and exits 1.
+4. **After the deployment:** run the command of step 1 again (the revision name must differ, also when the tag is the same), then `node scripts/post-deploy-marker.mjs read`. It prints `PASS` and exits 0, or prints `FAIL` and exits 1.
 5. Save the output of steps 1, 2 and 4 as evidence (run date, tag, commit). Then `node scripts/post-deploy-marker.mjs remove`.
 
-Do not reset or reseed the deployed database between `write` and `read`. The script does not check that a deployment happened: the revision and tag of steps 1 and 4 show it.
+Do not reset or reseed the deployed database between `write` and `read`. The script does not check that a deployment happened: the revision of steps 1 and 4 shows it. The command of step 1 has not been run yet; check its output on first use. `remove` also succeeds when the marker is already gone, and says so.
 
 | Dry run | Result |
 | --- | --- |
@@ -251,6 +256,7 @@ Do not reset or reseed the deployed database between `write` and `read`. The scr
 
 | Date | Change |
 | --- | --- |
+| 8 Dec 2026 | §7.4: a command that prints the revision as well as the image (the §6 command prints only the image); note on `remove` when the marker is already gone (review of PR #161). The new command has not been run. |
 | 4 Dec 2026 | New §7.4: the AC-24b marker check across a redeploy with `scripts/post-deploy-marker.mjs` (issue #150); one local dry run recorded, the deployed run is not done. |
 | 22 Nov 2026 | Corrected statements that were no longer true after PR #62: §1 row "Deploy pipeline" (written, not run), §4.1 (environment `demo` now has `SMOKE_EMAIL` and `SMOKE_PASSWORD`; `deploy.yml` is in the repository). Requested in the review of PR #63. |
 | 22 Nov 2026 | §6 status and "not verified" text rewritten to match the first `deploy.yml` run (run 45003687814); new §7 (restart, redeploy, rollback and roll forward, issue #50) with its results and limits; §1 row "Deploy pipeline" and §4.1 sign-in sentence updated because the workflow has now run (PR #98, review of fahsai-02). |
