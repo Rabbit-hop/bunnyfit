@@ -55,8 +55,9 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     return send(res, 201, created);
   }
   if (req.method === 'DELETE' && req.url?.startsWith('/api/reminders/')) {
+    const before = reminders.length;
     reminders = reminders.filter((r) => `/api/reminders/${r.id}` !== req.url);
-    return send(res, 204);
+    return reminders.length < before ? send(res, 204) : send(res, 404, { code: 'NOT_FOUND' });
   }
   return send(res, 404, { code: 'NOT_FOUND' });
 }
@@ -164,5 +165,21 @@ describe('post-deploy marker script (SYS-01 §3.2.1)', () => {
     expect(result.status).toBe(1);
     expect(result.out).toContain('MARKER_PASSWORD');
     expect(reminders).toHaveLength(0);
+  });
+
+  it('SUP-24b-8: remove clears the record file when the marker is already gone', async () => {
+    await run('write');
+    reminders = [];
+    const removed = await run('remove');
+    expect(removed.status, removed.out).toBe(0);
+    expect(removed.out).toContain('already gone');
+    expect(existsSync(recordFile)).toBe(false);
+  });
+
+  it('SUP-24b-9: the marker id is printed when the record file cannot be saved', async () => {
+    const result = await run('write', { MARKER_FILE: join(dir, 'missing', 'record.json') });
+    expect(result.status).toBe(1);
+    expect(reminders).toHaveLength(1);
+    expect(result.out).toContain(reminders[0]!.id);
   });
 });
