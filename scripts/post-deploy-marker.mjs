@@ -43,8 +43,12 @@ async function request(baseUrl, method, path, expected, { token, body } = {}) {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   // Only the status is reported: a response body could echo input.
-  if (response.status !== expected) throw new Failure(`${method} ${path}: HTTP ${response.status}, expected ${expected}`);
-  return expected === 204 ? undefined : response.json();
+  const allowed = [expected].flat();
+  if (!allowed.includes(response.status)) {
+    throw new Failure(`${method} ${path}: HTTP ${response.status}, expected ${allowed.join(' or ')}`);
+  }
+  // A DELETE has no body to parse; the caller gets the status.
+  return method === 'DELETE' ? response.status : response.json();
 }
 
 async function session() {
@@ -73,6 +77,8 @@ async function write() {
     },
   });
   const saved = Object.fromEntries(['id', ...COMPARED].map((key) => [key, marker[key]]));
+  // Printed first: if saving fails, the id is still known and the reminder can be deleted by hand.
+  log(`created marker id ${saved.id}, label "${saved.label}"`);
   writeFileSync(file, `${JSON.stringify({ baseUrl, writtenAt: new Date().toISOString(), marker: saved }, null, 2)}\n`);
   log(`WRITTEN marker id ${saved.id}, label "${saved.label}"; record file ${file}`);
 }
@@ -91,9 +97,13 @@ async function read() {
 async function remove() {
   const record = loadRecord(setting('MARKER_BASE_URL').replace(/\/+$/, ''));
   const { baseUrl, token } = await session();
-  await request(baseUrl, 'DELETE', `/api/reminders/${record.marker.id}`, 204, { token });
+  const status = await request(baseUrl, 'DELETE', `/api/reminders/${record.marker.id}`, [204, 404], { token });
   rmSync(recordFile());
-  log(`REMOVED marker id ${record.marker.id} and the record file`);
+  log(
+    status === 404
+      ? `REMOVED the record file; marker id ${record.marker.id} was already gone (HTTP 404)`
+      : `REMOVED marker id ${record.marker.id} and the record file`,
+  );
 }
 
 const commands = { write, read, remove };
