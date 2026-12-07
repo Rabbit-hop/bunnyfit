@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.2
+**Contract Version:**  0.1.3
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 is review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  8 December 2026 (0.1.3); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 and 0.1.3 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -18,6 +18,7 @@
 | **0.1.0** | 23 Nov 2026 | Initial concise contract (issue #82): AC-21b, AC-24b and the extensions of AC-12c, AC-22c, AC-23; test files, measurement and check methods, what runs when, split with issues #75 and #78, STS, DoD, open questions | Nakagamon | Draft |
 | **0.1.1** | 23 Nov 2026 | Changes after the review of PR #103 (Onsinee, 23 Nov, `afbf04a`), checked against the repository first: (1) `TEST-23-4` and the old-entry case removed: AC-23's three cases are owned by F-04 (`TEST-23-1..4`), F-05 (`TEST-23-5..8`) and F-11; SYS-01 only checks in the final run that they are enabled and pass (§3.4, §7, §8, DoD 5); (2) §7 separates RTM text from sentences added by SYS-01; (3) §3.1, `TEST-21b-1`, `TEST-21b-3`: the route list is a hand-written table keyed by registry route with a request factory, a per-route token and an assertion of the expected success status of every timed request, plus the guard test; preparation of consumed resources stated (review item 5); (4) §13 items 1, 2, 4, 5 record the reviewer's proposals (dataset, warm-up and environment as the #75 runner; a reminder as AC-24b marker) as proposals, not decisions | Nakagamon | Draft |
 | **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
+| **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -83,10 +84,10 @@ Values below are from SRS NFR-01, RTM AC-21b and SDS §10 text; anything not in 
 | ------ | ------ |
 | Account | A synthetic seeded Participant, preferably not the smoke account (`SMOKE_EMAIL`). E-mail and password come from environment variables at run time and are never committed or printed |
 | Marker | One reminder setting (F-09, `POST /api/reminders`): label `AC-24b marker <UTC time> <random>`, `timeOfDay` `03:24`, `repeatDays` `[3]`, `enabled` `false`. Reminders are display only (F-09 R13), so the marker sends nothing and changes no score, calorie figure or `WeightLog` row |
-| `write` (before the deployment) | Creates the marker and saves its id and returned fields in a local record file; refuses to run while a record file exists |
+| `write` (before the deployment) | Creates the marker, prints its id, then saves the id and returned fields in a local record file; refuses to run while a record file exists |
 | `read` (after the deployment) | Logs in again, reads `GET /api/reminders` and fails (exit code not 0) unless the recorded id is returned with the same `label`, `timeOfDay`, `repeatDays`, `enabled` and `createdAt` |
-| `remove` (after the evidence is saved) | Deletes the marker (`DELETE /api/reminders/:id`) and the record file |
-| Evidence | Output of `write` and `read` (UTC time, base URL, marker id and label), with the Cloud Run revision and image tag read before and after (`docs/labs/lab-05/deployment.md` §6) |
+| `remove` (after the evidence is saved) | Deletes the marker (`DELETE /api/reminders/:id`) and the record file. A marker that is already gone (404) is reported and the record file is still deleted |
+| Evidence | Output of `write` and `read` (UTC time, base URL, marker id and label), with the Cloud Run revision and image tag read before and after (`docs/labs/lab-05/deployment.md` §7.4) |
 | Limits | The script cannot tell whether a deployment happened between the two runs; the revision and tag show that. A database reset between `write` and `read` removes the marker, so no reset may run in between |
 
 ##### 3.3 Access Matrix extension (AC-12c, AC-22c)
