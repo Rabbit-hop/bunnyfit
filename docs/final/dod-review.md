@@ -14,4 +14,4 @@ Issue #146, plan §12. **Draft**, state of 9 December 2026 on `staging/sprint-3`
 | 8 | Deployed on GCP through the pipeline; post-deployment check; data retrievable after redeployment | PARTIAL | `sprint2-v1.0.0` deployed by run 46229154413 with smoke check (comment in #52); marker script for AC-24b merged (PR #161) | Deploy the final tag; AC-24b write and read; read the serving revision from Cloud Run |
 | 9 | SRS, Feature Inventory, RTM, SDS and contracts describe the released behavior | PENDING | RTM §2, §2.1, §2.2 and totals are known to be behind §3.1 | #153 |
 | 10 | `.env.example`, README, Docker, migrations, seed current; no real secrets | PARTIAL | Pattern search of `origin/main` on 29 Nov (#94) found placeholders only; not repeated since | Repeat on the release commit; re-read README |
-| 11 | Defects, limitations and debt listed with impact and next action | PARTIAL | `docs/final/defect-debt-register.md` (draft) | UAT findings; agree the proposed severities |
+| 11 | Defects, limitations and debt listed with impact and next action | PARTIAL | `docs/final/defect-debt-register.md` (draft) | UAT findings; reviewer confirms the severities |
