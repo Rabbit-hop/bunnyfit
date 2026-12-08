@@ -131,6 +131,12 @@ names, variables and the evidence are in `docs/labs/lab-05/deployment.md`; the s
    gcloud run deploy s27d6b925 --region asia-southeast1 --image asia-southeast1-docker.pkg.dev/cpe-se-course-2026/s27d6b925/s27d6b925:<commit SHA>
    ```
 
+5. Check that saved data survives a release (AC-24b): run
+   `node scripts/post-deploy-marker.mjs write` before the merge to `main` and
+   `node scripts/post-deploy-marker.mjs read` after the deployment. Settings
+   (`MARKER_BASE_URL`, `MARKER_EMAIL`, `MARKER_PASSWORD`) and the full procedure:
+   `docs/labs/lab-05/deployment.md` section 7.4.
+
 What was run and what was not (restart, redeploy, rollback results and their limits):
 `docs/labs/lab-05/deployment.md` sections 6 and 7.
 

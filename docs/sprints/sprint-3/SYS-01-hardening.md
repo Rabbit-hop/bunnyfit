@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.1
+**Contract Version:**  0.1.3
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  23 November 2026
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document
+**Date:**  8 December 2026 (0.1.3); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 and 0.1.3 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -17,6 +17,8 @@
 | ------ | ------ | ------ | ------ | ------ |
 | **0.1.0** | 23 Nov 2026 | Initial concise contract (issue #82): AC-21b, AC-24b and the extensions of AC-12c, AC-22c, AC-23; test files, measurement and check methods, what runs when, split with issues #75 and #78, STS, DoD, open questions | Nakagamon | Draft |
 | **0.1.1** | 23 Nov 2026 | Changes after the review of PR #103 (Onsinee, 23 Nov, `afbf04a`), checked against the repository first: (1) `TEST-23-4` and the old-entry case removed: AC-23's three cases are owned by F-04 (`TEST-23-1..4`), F-05 (`TEST-23-5..8`) and F-11; SYS-01 only checks in the final run that they are enabled and pass (§3.4, §7, §8, DoD 5); (2) §7 separates RTM text from sentences added by SYS-01; (3) §3.1, `TEST-21b-1`, `TEST-21b-3`: the route list is a hand-written table keyed by registry route with a request factory, a per-route token and an assertion of the expected success status of every timed request, plus the guard test; preparation of consumed resources stated (review item 5); (4) §13 items 1, 2, 4, 5 record the reviewer's proposals (dataset, warm-up and environment as the #75 runner; a reminder as AC-24b marker) as proposals, not decisions | Nakagamon | Draft |
+| **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
+| **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -74,8 +76,19 @@ Values below are from SRS NFR-01, RTM AC-21b and SDS §10 text; anything not in 
 | Check | Method |
 | ------ | ------ |
 | Restart (final route set) | Extends the AC-24a approach in `tests/integration/persistence.test.ts` (a new app instance and database connection against the same database, as the existing restart tests do): create data through the Sprint 2 and 3 features (plan version from F-07, edited entry from F-05, profile weight, reminder from F-09), restart, read it back through the API |
-| Redeploy on GCP (AC-24b) | A post-deployment check after a release deployment (SDS §9.3, §9.4): before the deployment write a marker record through the API with a known Participant, deploy the release commit (migrations run as a pipeline step), then read the marker back through the deployed service. The existing smoke check (`GET /api/health`, login, one persisted read) is the minimum; AC-24b adds that **previously saved** data is still retrievable |
+| Redeploy on GCP (AC-24b) | A post-deployment check after a release deployment (SDS §9.3, §9.4): before the deployment write a marker record through the API with a known Participant, deploy the release commit (migrations run as a pipeline step), then read the marker back through the deployed service. The existing smoke check (`GET /api/health`, login, one persisted read) is the minimum; AC-24b adds that **previously saved** data is still retrievable. The marker is defined in §3.2.1 |
 | Where it runs | The restart test runs in Vitest against the test database; the redeploy check is a post-deployment procedure against GCP and is recorded as evidence (command output, run date, tag and commit), not as a CI unit test |
+
+##### 3.2.1 Marker method for the redeploy check (0.1.2)
+| Item | Rule |
+| ------ | ------ |
+| Account | A synthetic seeded Participant, preferably not the smoke account (`SMOKE_EMAIL`). E-mail and password come from environment variables at run time and are never committed or printed |
+| Marker | One reminder setting (F-09, `POST /api/reminders`): label `AC-24b marker <UTC time> <random>`, `timeOfDay` `03:24`, `repeatDays` `[3]`, `enabled` `false`. Reminders are display only (F-09 R13), so the marker sends nothing and changes no score, calorie figure or `WeightLog` row |
+| `write` (before the deployment) | Creates the marker, prints its id, then saves the id and returned fields in a local record file; refuses to run while a record file exists |
+| `read` (after the deployment) | Logs in again, reads `GET /api/reminders` and fails (exit code not 0) unless the recorded id is returned with the same `label`, `timeOfDay`, `repeatDays`, `enabled` and `createdAt` |
+| `remove` (after the evidence is saved) | Deletes the marker (`DELETE /api/reminders/:id`) and the record file. A marker that is already gone (404) is reported and the record file is still deleted |
+| Evidence | Output of `write` and `read` (UTC time, base URL, marker id and label), with the Cloud Run revision and image tag read before and after (`docs/labs/lab-05/deployment.md` §7.4) |
+| Limits | The script cannot tell whether a deployment happened between the two runs; the revision and tag show that. A database reset between `write` and `read` removes the marker, so no reset may run in between |
 
 ##### 3.3 Access Matrix extension (AC-12c, AC-22c)
 - The registry (`method`, `path`, roles, ownership, feature ID; SDS §6.3) is the single source. AC-22c asserts for every registered route: no token → 401, wrong role → 403; AC-12c asserts for every owner-scoped route: another user → 403. Both fail if a registered route has no policy or no matrix entry.
@@ -128,7 +141,7 @@ RTM text is copied from RTM §3 (`docs/traceability.md`); sentences marked *adde
 | `TEST-21b-2` | AC-21b | Performance | Same | 500 requests at concurrency 50 on `POST /api/auth/login` | p95 < 1,000 ms, recorded separately |
 | `TEST-21b-3` | AC-21b | Performance | A protected route is added to the registry but not to the benchmark table (temporary probe) | Run the guard test | The test fails (no route skipped); red run recorded once |
 | `TEST-24b-1` | AC-24b | Persistence | Final route set: data created through F-05, F-07, F-09 and profile features; new app instance and database connection | Read the data back through the API | All rows intact (extends AC-24a restart checks) |
-| `TEST-24b-2` | AC-24b | Persistence (post-deployment) | Marker data written through the API before deployment of the release commit | Deploy; read the marker through the deployed service | Marker retrievable; evidence recorded (not a CI unit test, §3.2) |
+| `TEST-24b-2` | AC-24b | Persistence (post-deployment) | Marker reminder of §3.2.1 written through the API before deployment of the release commit | Deploy; `read` the marker through the deployed service | Marker retrievable with unchanged fields; output, revision and image tag recorded (not a CI unit test, §3.2) |
 | `TEST-12c-3` | AC-12c | Security | Registry with all Sprint 2 and 3 owner-scoped routes (`PUT /api/plan-items/:id`, `PUT/DELETE /api/entries/:id`, `PUT/DELETE /api/reminders/:id`) | Request by another Participant | 403 each; database unchanged after a rejected write; unknown id → 404 |
 | `TEST-12c-4` | AC-12c | Security | Self-scoped routes (`profile`, `progress/monthly`, `history`, `streak`, `schedule`, `reminders`, `summary`) | `?userId=<other>` | 403 each; no foreign data |
 | `TEST-22c-3` | AC-22c | Security | Registry lists Sprint 2 and 3 routes | No token; then Manager token on each | 401; then 403 |
@@ -186,7 +199,7 @@ None identified. If the open questions below lead to a change in SRS NFR-01 / NF
 | 2 | Environment of the latency run (local machine, CI runner or Cloud Run) is not specified in SRS/RTM/SDS | Open; the run record must state it. Reviewer's proposal: in-process HTTP server and PostgreSQL in docker on the same machine, as #75. Risk she reports (one machine, unpublished, not verified by me): AC-21a registered FAIL on her branch for `POST /api/auth/login` (p95 about 4,000 ms against 1,000, `BCRYPT_COST` 10); AC-21b adds every other route and F-10, whose Streak read grows with plan age. If a target is missed a defect is opened and the threshold is not loosened |
 | 3 | SDS §9.3 lists the latency benchmark as "on demand / release PR", not on every PR | As in SDS; matrix and restart tests are the per-PR part (§3.5) |
 | 4 | Number of warm-up requests, if any, and whether write routes share the database with the read run | Not in the docs; reviewer's proposal: 20 unmeasured warm-up requests as in #75 (proposal only) |
-| 5 | AC-24b method: how the marker record is created and removed on the deployed GCP database | Open. The existing smoke check logs in with a read-only account and reads `/api/categories` (shared catalog), so it cannot show that Participant data survived, and a read-only account cannot write a marker. Reviewer's suggestion: a reminder created by a dedicated participant account and deleted after the check (old entries cannot be edited, `WeightLog` is append-only, plan items are versioned); `deployment.md` §7.2 left a plan item and an exercise as precedent. Not decided here; needs F-09 and both members |
+| 5 | ~~AC-24b method: how the marker record is created and removed on the deployed GCP database~~ | **Closed in 0.1.2** (when the reviewer approves it): reminder marker of §3.2.1 (F-09 merged, PR #131) |
 | 6 | Which Sprint 2/3 validation cases beyond "edit an old entry" count for AC-23 (profile weight limits, reminder fields) | Open until the F-11 and F-09 contracts are approved |
 | 7 | RTM §3.1 shows the AC-12c / AC-22c Sprint 1 matrix as PASS; the Sprint 2 rows are #78 and not yet run | Disclosed here; no claim made |
 | 8 | Dependence on parallel contracts (F-08, F-11, F-09) not yet read when this was written | Route names taken from SDS §5 only |
