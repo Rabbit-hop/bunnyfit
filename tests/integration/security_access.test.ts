@@ -842,6 +842,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         'GET /api/progress/monthly': { sprint: 2 },
         'GET /api/history': { sprint: 2 },
         'GET /api/streak': { sprint: 2 },
+        'GET /api/summary': { sprint: 3 },
         'GET /api/schedule': { sprint: 3 },
         'GET /api/reminders': { sprint: 3 },
         'POST /api/reminders': { sprint: 3, body: { timeOfDay: '07:00', label: 'Matrix' } },
@@ -924,7 +925,7 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         expect(routes.map(keyOf)).toEqual(
           expect.arrayContaining([
             'GET /api/profile', 'PUT /api/profile', 'GET /api/progress/monthly', 'GET /api/history', 'GET /api/streak',
-            'GET /api/schedule', 'GET /api/reminders', 'POST /api/reminders',
+            'GET /api/schedule', 'GET /api/reminders', 'POST /api/reminders', 'GET /api/summary',
           ]),
         );
         const before = await fullSnapshot();
