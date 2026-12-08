@@ -52,7 +52,7 @@ After the reset: 1 Manager, Alice, Bob, 4 categories, 8 templates; no plan items
 
 #### 1.1 Short form used for the handoff
 
-The UAT team receives a Thai checklist of these ten items. It needs one reset, one Asia/Bangkok date and no API tool. Run the items in order.
+The UAT team receives an English checklist of these ten items (not stored in the repository). It needs one reset, one Asia/Bangkok date and no API tool. Run the items in order.
 
 | Item | Sprint / purpose | Taken from |
 | --- | --- | --- |
