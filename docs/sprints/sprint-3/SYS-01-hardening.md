@@ -20,7 +20,7 @@
 | **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
 | **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
 | **0.1.4** | 8 Dec 2026 | Records the §8 numbering (issue #147): `TEST-12c-3/-4` and `TEST-22c-3/-4` are used as written, because the #78 cases carry no number. `TEST-22c-4` is implemented as a permanent guard (registry and a hand-written matrix must match; a probe policy is detected) with its red run at `171c355`. AC and STS text unchanged. `GET /api/summary` was added after PR #162 (TEST-22c-4 failed on it first, at `221647f`); the matrix ran over it at `b628f02` | Onsinee | Review-pending |
-| **0.1.5** | 8 Dec 2026 | Status line only (issue #147): it still said the access-matrix run had not happened, against 0.1.4; review-pending versions listed. No design, AC or STS change | Onsinee | Review-pending |
+| **0.1.5** | 8 Dec 2026 | Status line and §13 item 7 only (issue #147): the Status line still said the access-matrix run had not happened, against 0.1.4, and review-pending versions are now listed; item 7 is closed after the review of PR #163. No design, AC or STS change | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -203,5 +203,5 @@ None identified. If the open questions below lead to a change in SRS NFR-01 / NF
 | 4 | Number of warm-up requests, if any, and whether write routes share the database with the read run | Not in the docs; reviewer's proposal: 20 unmeasured warm-up requests as in #75 (proposal only) |
 | 5 | ~~AC-24b method: how the marker record is created and removed on the deployed GCP database~~ | **Closed in 0.1.2** (when the reviewer approves it): reminder marker of §3.2.1 (F-09 merged, PR #131) |
 | 6 | Which Sprint 2/3 validation cases beyond "edit an old entry" count for AC-23 (profile weight limits, reminder fields) | Open until the F-11 and F-09 contracts are approved |
-| 7 | RTM §3.1 shows the AC-12c / AC-22c Sprint 1 matrix as PASS; the Sprint 2 rows are #78 and not yet run | Disclosed here; no claim made |
+| 7 | ~~RTM §3.1 shows the AC-12c / AC-22c Sprint 1 matrix as PASS; the Sprint 2 rows are #78 and not yet run~~ | **Closed in 0.1.5:** the Sprint 2 stage is recorded in RTM 1.1.26 (#78) and the Sprint 3 stage in RTM 1.1.33 (#147) |
 | 8 | Dependence on parallel contracts (F-08, F-11, F-09) not yet read when this was written | Route names taken from SDS §5 only |
