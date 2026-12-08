@@ -9,12 +9,14 @@ export function SessionHeader() {
 
   return (
     <header className="session-header">
-      <span className="sr-only" data-testid="session-display-name">
-        {user.displayName}
-      </span>
-      <span className="session-role" data-testid="session-role">
-        {user.role}
-      </span>
+      <div className="session-user">
+        <span className="session-name" data-testid="session-display-name">
+          {user.displayName}
+        </span>
+        <span className="session-role" data-testid="session-role">
+          {user.role}
+        </span>
+      </div>
       <button
         type="button"
         className="btn btn-secondary session-logout"
