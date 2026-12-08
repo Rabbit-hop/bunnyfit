@@ -1,13 +1,14 @@
 ### Final User Acceptance Test (UAT) Cases
 
 **Project:** BunnyFit, Habit and Activity Tracking (Exercise Domain) | **Course:** CPE 334, Final Delivery (brief §3.4)
-**Document version:** 0.1.1 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
+**Document version:** 0.1.2 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
 **Issues:** #151 (cases), #152 (results) | **Release under test:** `final-v1.0.0` (not released when this was written)
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1.0 | 8 Dec 2026 | First draft: reuse of the Lab 6 cases, re-test of #122, new cases for F-05, F-07, F-08, F-09, F-10 and F-11. Expected texts of the new cases were taken from the code of `staging/sprint-3` at `98dad30` (F-10: from the contract 0.2.1, its screen is not built yet). No case has been run. |
 | 0.1.1 | 8 Dec 2026 | Author's scripted dry run on a local machine (build of the application code of `98dad30`, throwaway database, 360 px browser): the steps of `UAT-RT-122`, `UAT-F05`, `UAT-F11`, `UAT-F07`, `UAT-F08` and `UAT-F09` matched. `UAT-F10` and Block A (Sprint 1 cases) were not run. No case text changed. This is a check of the script, not an acceptance result. |
+| 0.1.2 | 9 Dec 2026 | Sprint 3 scope and a short form added (the handed-over checklist). `UAT-F10` compared with the merged screen (#143). Author's scripted dry run of the short form on a local build of `staging/sprint-3` at `5d2c81f`, new database with the seed, 360 px browser: 42 of 42 scripted steps matched (some pages opened by URL instead of the navigation buttons). The full cases were not re-run. This is not an acceptance result. |
 
 --------------------------------------------------------------------------------
 
@@ -42,10 +43,31 @@ After the reset: 1 Manager, Alice, Bob, 4 categories, 8 templates; no plan items
 - **[API tool]** steps need an HTTP client: `POST /api/auth/login` `{ "email", "password" }`, then `Authorization: Bearer <token>`.
 - Record PASS, FAIL or BLOCKED per case. BLOCKED needs a reason and is not a pass.
 
-**Order.** Two blocks, each starting from a reset, each run on one Asia/Bangkok calendar date:
+**Order of the full cases.** Two blocks, each starting from a reset, each run on one Asia/Bangkok calendar date:
 
 1. **Block A:** the Lab 6 cases (section 2), including the #122 re-test (section 3).
 2. **Block B:** the new cases (section 4), in the order given.
+
+--------------------------------------------------------------------------------
+
+#### 1.1 Short form used for the handoff
+
+The UAT team receives a Thai checklist of these ten items. It needs one reset, one Asia/Bangkok date and no API tool. Run the items in order.
+
+| Item | Sprint / purpose | Taken from |
+| --- | --- | --- |
+| 1 | Re-test of #122 | `UAT-RT-122`; `UAT-S1-02` wrong password and sign-in |
+| 2 | Sprint 1 journey | `UAT-S1-01` |
+| 3 | Sprint 3 system quality (access) | `UAT-S1-07` steps 1 and 2 |
+| 4 | Sprint 3 system quality (persistence) | `UAT-S1-08` steps 1, 2 and 4 |
+| 5 | Sprint 2 (F-05) | `UAT-F05` without the API steps |
+| 6 | Sprint 2 (F-11) | `UAT-F11` without the Profile text and reload steps |
+| 7 | Sprint 2 (F-07) | `UAT-F07` without the rejection step |
+| 8 | Sprint 2 (F-08), re-test of #159 | `UAT-F08` steps 1 to 4 |
+| 9 | **Sprint 3 (F-10)** | `UAT-F10` summary values, exercise list and previous month |
+| 10 | **Sprint 3 (F-09)** | `UAT-F09` without the API step |
+
+Not in the short form: every **[API tool]** step (including the token check after logout and access to another user's data) and `UAT-S1-03`, `04`, `05`, `06` and `09`. Claims about those need the full cases or the automated suite. Item 8 checks that the History page loads; it is not a latency measurement.
 
 --------------------------------------------------------------------------------
 
@@ -180,5 +202,5 @@ A streak over several days and a broken streak need entries on past dates, which
 
 1. Fill in the release tag, commit, revision and session (section 1) after #145.
 2. Run the reset and sign in once to check the seeded state before the session.
-3. Check `UAT-F10` against the built screen (#143) and correct the expected labels.
-4. ~~Dry-run the Block B cases once~~ Done locally for `UAT-F05` to `UAT-F09` and `UAT-F11` (see 0.1.1). `UAT-F10` still to be dry-run once the screen exists, and nothing has been tried on the deployed service.
+3. ~~Check `UAT-F10` against the built screen (#143)~~ Done (see 0.1.2).
+4. ~~Dry-run the cases once~~ Done locally: `UAT-F05` to `UAT-F09` and `UAT-F11` (0.1.1), the short form including the `UAT-F10` screen steps (0.1.2). The `UAT-F10` API steps and the full Block A have not been run, and nothing has been tried on the deployed service.
