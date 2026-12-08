@@ -371,5 +371,9 @@ test('F-10: a long exercise name without spaces wraps inside its row at 360 px',
   await page.goto('/progress')
   const row = page.getByTestId('summary-exercise-ue-plank')
   await expect(row).toBeVisible()
-  expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const fits = await row.evaluate((el) => {
+    const box = el as unknown as { scrollWidth: number; clientWidth: number }
+    return box.scrollWidth <= box.clientWidth
+  })
+  expect(fits).toBe(true)
 })
