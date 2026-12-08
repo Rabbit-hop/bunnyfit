@@ -808,7 +808,8 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
     // Issue #147 (SYS-01 §3.3, final matrix). MATRIX is the hand-written list of every real route and
     // the sprint that added it; TEST-22c-4 fails when the registry and this list differ.
     describe('Final access matrix (issue #147, SYS-01)', () => {
-      const MATRIX: Record<string, { sprint: 1 | 2 | 3 }> = {
+      // `body` is one the owner could save, so a 401 / 403 / 404 below is the access rule, not validation.
+      const MATRIX: Record<string, { sprint: 1 | 2 | 3; body?: Record<string, unknown> }> = {
         'GET /api/health': { sprint: 1 },
         'POST /api/auth/login': { sprint: 1 },
         'GET /api/auth/me': { sprint: 1 },
@@ -832,14 +833,19 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         'GET /api/entries': { sprint: 1 },
         'GET /api/entries/:id': { sprint: 1 },
         'GET /api/progress/daily': { sprint: 1 },
-        'PUT /api/plan-items/:id': { sprint: 2 },
-        'PUT /api/entries/:id': { sprint: 2 },
+        'PUT /api/plan-items/:id': { sprint: 2, body: { targetSets: 4 } },
+        'PUT /api/entries/:id': { sprint: 2, body: { sets: 2, totalReps: 20 } },
         'DELETE /api/entries/:id': { sprint: 2 },
         'GET /api/profile': { sprint: 2 },
-        'PUT /api/profile': { sprint: 2 },
+        'PUT /api/profile': { sprint: 2, body: { weightKg: 70.5 } },
         'GET /api/progress/monthly': { sprint: 2 },
         'GET /api/history': { sprint: 2 },
         'GET /api/streak': { sprint: 2 },
+        'GET /api/schedule': { sprint: 3 },
+        'GET /api/reminders': { sprint: 3 },
+        'POST /api/reminders': { sprint: 3, body: { timeOfDay: '07:00', label: 'Matrix' } },
+        'PUT /api/reminders/:id': { sprint: 3, body: { label: 'Changed by matrix' } },
+        'DELETE /api/reminders/:id': { sprint: 3 },
       };
       const keyOf = (p: { method: string; path: string }) => `${p.method} ${p.path}`;
       const withoutEntry = (policies: readonly RoutePolicy[]) => policies.map(keyOf).filter((k) => !(k in MATRIX));
@@ -850,6 +856,86 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         expect(Object.keys(MATRIX).filter((k) => !registered.has(k))).toEqual([]);
         const probe: RoutePolicy = { method: 'GET', path: '/api/probe-without-entry', featureId: 'SYS-01', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' };
         expect(withoutEntry([...realPolicies(), probe])).toEqual(['GET /api/probe-without-entry']);
+      });
+
+      // The three tests below loop over the registry (everything not marked Sprint 1), so a later route
+      // such as GET /api/summary is requested as soon as it is registered.
+      const laterRoutes = () => realPolicies().filter((p) => MATRIX[keyOf(p)]?.sprint !== 1);
+      const send = (p: RoutePolicy, url: string, token?: string) => {
+        const body = MATRIX[keyOf(p)]?.body;
+        const r = call(p.method, url, token);
+        return body ? r.send(body) : r;
+      };
+      const recordId = (p: RoutePolicy): string => {
+        const id = (
+          { '/api/plan-items/:id': bobItemId, '/api/entries/:id': bobEntryId, '/api/reminders/:id': bobReminderId } as Record<string, string>
+        )[p.path];
+        expect(id, `${keyOf(p)} has a record of Bob`).toBeDefined();
+        return id!;
+      };
+      const urlOf = (p: RoutePolicy) => (p.path.includes(':id') ? p.path.replace(':id', recordId(p)) : p.path);
+      // PUT /api/profile appends a WeightLog row, so WeightLog and User are part of "database unchanged".
+      const fullSnapshot = async () => ({
+        ...(await snapshot()),
+        weightLogs: await prisma.weightLog.findMany({ orderBy: { id: 'asc' } }),
+        users: await prisma.user.findMany({ orderBy: { id: 'asc' } }),
+      });
+
+      it('TEST-22c-3: every Sprint 2/3 route → 401 without a token, then 403 with a Manager token; envelope only, database unchanged', async () => {
+        const token = bearer(await manager());
+        const before = await fullSnapshot();
+        expect(laterRoutes().length).toBeGreaterThanOrEqual(13);
+        for (const p of laterRoutes()) {
+          const anonymous = await send(p, urlOf(p));
+          expect(anonymous.status, `${keyOf(p)} without a token`).toBe(401);
+          expect(anonymous.body, keyOf(p)).toEqual({ code: 'UNAUTHENTICATED', message: expect.any(String), fields: [] });
+          const res = await send(p, urlOf(p), token);
+          expect(res.status, `${keyOf(p)} as Manager`).toBe(403);
+          expect(res.body, keyOf(p)).toEqual(FORBIDDEN);
+        }
+        expect(await fullSnapshot()).toEqual(before);
+      });
+
+      it("TEST-12c-3: another Participant on every owner-scoped Sprint 2/3 route → 403, database unchanged; an unknown id → 404", async () => {
+        const aliceToken = await bearerOf('alice@exercise.test');
+        const routes = laterRoutes().filter((p) => p.ownership === 'resource-owner');
+        expect(routes.map(keyOf)).toEqual(
+          expect.arrayContaining(['PUT /api/plan-items/:id', 'PUT /api/entries/:id', 'DELETE /api/entries/:id', 'PUT /api/reminders/:id', 'DELETE /api/reminders/:id']),
+        );
+        const before = await fullSnapshot();
+        for (const p of routes) {
+          const res = await send(p, urlOf(p), aliceToken);
+          expect(res.status, `${keyOf(p)} as Alice`).toBe(403);
+          expect(res.body, keyOf(p)).toEqual(FORBIDDEN);
+          const missing = await send(p, p.path.replace(':id', randomUUID()), aliceToken);
+          expect(missing.status, `${keyOf(p)} unknown id`).toBe(404);
+          expect(missing.body.code).toBe('NOT_FOUND');
+        }
+        expect(await fullSnapshot()).toEqual(before);
+        // Control: the reminder body above is one the owner can save.
+        const own = await call('PUT', `/api/reminders/${bobReminderId}`, await bearerOf('bob@exercise.test')).send(MATRIX['PUT /api/reminders/:id']!.body!);
+        expect(own.status, 'PUT /api/reminders/:id as Bob').toBe(200);
+      });
+
+      it('TEST-12c-4: every self-scoped Sprint 2/3 route with ?userId=<Bob> → 403, envelope only (no foreign data), database unchanged', async () => {
+        const aliceToken = await bearerOf('alice@exercise.test');
+        const routes = laterRoutes().filter((p) => p.ownership === 'self-scoped');
+        expect(routes.map(keyOf)).toEqual(
+          expect.arrayContaining([
+            'GET /api/profile', 'PUT /api/profile', 'GET /api/progress/monthly', 'GET /api/history', 'GET /api/streak',
+            'GET /api/schedule', 'GET /api/reminders', 'POST /api/reminders',
+          ]),
+        );
+        const before = await fullSnapshot();
+        for (const p of routes) {
+          const res = await send(p, `${p.path}?userId=${bobId}`, aliceToken);
+          expect(res.status, `${keyOf(p)} ?userId=<Bob>`).toBe(403);
+          expect(res.body, keyOf(p)).toEqual(FORBIDDEN);
+        }
+        expect(await fullSnapshot()).toEqual(before);
+        // Control: the reminder body above is accepted for the caller's own list (removed with the suite's reminders).
+        const own = await call('POST', '/api/reminders', aliceToken).send(MATRIX['POST /api/reminders']!.body!);
+        expect(own.status, 'POST /api/reminders as Alice').toBe(201);
       });
     });
   });
