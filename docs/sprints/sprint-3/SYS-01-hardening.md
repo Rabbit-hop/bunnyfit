@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.4
+**Contract Version:**  0.1.5
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  8 December 2026 (0.1.3, 0.1.4); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 and 0.1.3 are review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  8 December 2026 (0.1.3, 0.1.4, 0.1.5); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the access-matrix run over the registered routes is recorded in RTM 1.1.33 (tested at `b628f02`); the latency, validation and persistence runs over all routes are Sprint 3 work and are not recorded as run here. 0.1.2 to 0.1.5 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -20,6 +20,7 @@
 | **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
 | **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
 | **0.1.4** | 8 Dec 2026 | Records the §8 numbering (issue #147): `TEST-12c-3/-4` and `TEST-22c-3/-4` are used as written, because the #78 cases carry no number. `TEST-22c-4` is implemented as a permanent guard (registry and a hand-written matrix must match; a probe policy is detected) with its red run at `171c355`. AC and STS text unchanged. `GET /api/summary` was added after PR #162 (TEST-22c-4 failed on it first, at `221647f`); the matrix ran over it at `b628f02` | Onsinee | Review-pending |
+| **0.1.5** | 8 Dec 2026 | Status line only (issue #147): it still said the access-matrix run had not happened, against 0.1.4; review-pending versions listed. No design, AC or STS change | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
