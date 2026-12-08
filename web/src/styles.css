@@ -3636,4 +3636,5 @@ body {
   padding: 0.6rem 0.75rem;
   background: var(--color-sky);
   border-radius: 12px;
+  overflow-wrap: anywhere;
 }
