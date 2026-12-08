@@ -81,7 +81,7 @@ pnpm run dev:web   # Vite SPA on http://127.0.0.1:5173, proxies /api to the API
 | `pnpm run typecheck` | Type-check server, web, tests and tooling configs (no emit) |
 | `pnpm test` | Run all Vitest suites once |
 | `pnpm run test:watch` | Run Vitest in watch mode |
-| `pnpm run test:perf` | Run the latency benchmark (`tests/performance/`, AC-21a) with `vitest.perf.config.ts` |
+| `pnpm run test:perf` | Run the latency benchmark (`tests/performance/`, AC-21a and AC-21b) with `vitest.perf.config.ts` |
 | `pnpm run test:e2e` | Run the Playwright E2E suite (starts the API and Vite automatically) |
 | `pnpm run build` | Type-check, then build the API to `dist/` and the SPA to `dist/web/` |
 | `pnpm start` | Run the compiled API (`node dist/index.js`) |

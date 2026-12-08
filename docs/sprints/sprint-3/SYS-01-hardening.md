@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.3
+**Contract Version:**  0.1.4
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  8 December 2026 (0.1.3); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 and 0.1.3 are review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  8 December 2026 (0.1.3, 0.1.4); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2, 0.1.3 and 0.1.4 are listed as review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -19,6 +19,7 @@
 | **0.1.1** | 23 Nov 2026 | Changes after the review of PR #103 (Onsinee, 23 Nov, `afbf04a`), checked against the repository first: (1) `TEST-23-4` and the old-entry case removed: AC-23's three cases are owned by F-04 (`TEST-23-1..4`), F-05 (`TEST-23-5..8`) and F-11; SYS-01 only checks in the final run that they are enabled and pass (§3.4, §7, §8, DoD 5); (2) §7 separates RTM text from sentences added by SYS-01; (3) §3.1, `TEST-21b-1`, `TEST-21b-3`: the route list is a hand-written table keyed by registry route with a request factory, a per-route token and an assertion of the expected success status of every timed request, plus the guard test; preparation of consumed resources stated (review item 5); (4) §13 items 1, 2, 4, 5 record the reviewer's proposals (dataset, warm-up and environment as the #75 runner; a reminder as AC-24b marker) as proposals, not decisions | Nakagamon | Draft |
 | **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
 | **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
+| **0.1.4** | 8 Dec 2026 | Issue #144 (written 4 Dec as 0.1.2; renumbered at the merge with `staging/sprint-3`, where #150 had taken 0.1.2 and 0.1.3): §13 items 1, 2 and 4 closed with the values of the AC-21a runner (issue #75, `tests/performance/latency.test.ts`), which the reviewer proposed in 0.1.1: dataset, environment, warm-up; §13 item 1 also states the AC-21b fixtures added on top of that dataset. AC text, thresholds and test IDs unchanged. No AC-21b result is claimed | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -195,10 +196,10 @@ None identified. If the open questions below lead to a change in SRS NFR-01 / NF
 #### 13. Known Limitations and Open Questions
 | # | Item | Position |
 | ------ | ------ | ------ |
-| 1 | AC-21b says "same conditions" as AC-21a but gives no dataset size; NFR-01 says "documented". Which size is used for the final run? | Open. Reviewer's proposal (her #75 runner on an unpushed local branch, not read by me): 3 Participants × 8 plan items × 30 days × 3 entries (720 entries each); "same as #75" instead of "to be decided". Decision by both members |
-| 2 | Environment of the latency run (local machine, CI runner or Cloud Run) is not specified in SRS/RTM/SDS | Open; the run record must state it. Reviewer's proposal: in-process HTTP server and PostgreSQL in docker on the same machine, as #75. Risk she reports (one machine, unpublished, not verified by me): AC-21a registered FAIL on her branch for `POST /api/auth/login` (p95 about 4,000 ms against 1,000, `BCRYPT_COST` 10); AC-21b adds every other route and F-10, whose Streak read grows with plan age. If a target is missed a defect is opened and the threshold is not loosened |
+| 1 | AC-21b says "same conditions" as AC-21a but gives no dataset size; NFR-01 says "documented". Which size is used for the final run? | **Closed in 0.1.4:** as the AC-21a runner: 3 Participants × 8 plan items × 30 days × 3 entries per item and day (720 entries each), read routes called as one of them. Added for AC-21b after the AC-21a tests have run: reminders and one weight row for that reader; write and consuming routes use separate benchmark users (8 planned exercises each, no earlier history) with one prepared resource or token per request, warm-up included. The run record states these counts |
+| 2 | Environment of the latency run (local machine, CI runner or Cloud Run) is not specified in SRS/RTM/SDS | **Closed in 0.1.4:** as AC-21a: in-process HTTP server and PostgreSQL in docker on the same machine as the load client; the run record states CPU, memory, OS, Node, database version and commit. This does not measure Cloud Run. A missed target is a defect and the threshold is not loosened |
 | 3 | SDS §9.3 lists the latency benchmark as "on demand / release PR", not on every PR | As in SDS; matrix and restart tests are the per-PR part (§3.5) |
-| 4 | Number of warm-up requests, if any, and whether write routes share the database with the read run | Not in the docs; reviewer's proposal: 20 unmeasured warm-up requests as in #75 (proposal only) |
+| 4 | Number of warm-up requests, if any, and whether write routes share the database with the read run | **Closed in 0.1.4:** 20 unmeasured warm-up requests per route (as AC-21a); write routes use the same database with their own users and rows. Routes are run in the order reads, writes, deletes, logout, so rows created by write routes are not present while the earlier read routes are measured |
 | 5 | ~~AC-24b method: how the marker record is created and removed on the deployed GCP database~~ | **Closed in 0.1.2** (when the reviewer approves it): reminder marker of §3.2.1 (F-09 merged, PR #131) |
 | 6 | Which Sprint 2/3 validation cases beyond "edit an old entry" count for AC-23 (profile weight limits, reminder fields) | Open until the F-11 and F-09 contracts are approved |
 | 7 | RTM §3.1 shows the AC-12c / AC-22c Sprint 1 matrix as PASS; the Sprint 2 rows are #78 and not yet run | Disclosed here; no claim made |
