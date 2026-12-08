@@ -430,7 +430,7 @@ test('F-05 R11 (UI): on a real Rest Day card the unscored entry has edit and del
   expect(await entriesOf(page, headers, exerciseId)).toHaveLength(0)
 })
 
-// ---- Reminder cases (Sprint 3, SYS-01 0.1.6 §8, issue #149): Schedule screen, real API and DB -----------------------
+// ---- Reminder cases (Sprint 3, SYS-01 0.1.8 §8, issue #149): Schedule screen, real API and DB -----------------------
 
 async function openReminderForm(page: Page) {
   const headers = await loginAs(page, PARTICIPANT)
