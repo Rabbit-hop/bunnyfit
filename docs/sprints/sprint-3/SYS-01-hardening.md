@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.6
+**Contract Version:**  0.1.7
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  8 December 2026 (0.1.3, 0.1.4, 0.1.5, 0.1.6); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the access-matrix run over the registered routes is recorded in RTM 1.1.34 (tested at `b628f02`) and the AC-21b latency run in RTM 1.1.33 (tested at `bc0d2d6`); the validation and persistence runs over all routes are Sprint 3 work and are not recorded as run here. 0.1.2 to 0.1.6 are review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  8 December 2026 (0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the access-matrix run over the registered routes is recorded in RTM 1.1.34 (tested at `b628f02`) and the AC-21b latency run in RTM 1.1.33 (tested at `bc0d2d6`); the `TEST-24b-1` persistence run is recorded in RTM 1.1.36; the validation runs and the post-deployment persistence check (`TEST-24b-2`) are Sprint 3 work and are not recorded as run here. 0.1.2 to 0.1.7 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -22,6 +22,7 @@
 | **0.1.4** | 8 Dec 2026 | Issue #144 (written 4 Dec as 0.1.2; renumbered at the merge with `staging/sprint-3`, where #150 had taken 0.1.2 and 0.1.3): §13 items 1, 2 and 4 closed with the values of the AC-21a runner (issue #75, `tests/performance/latency.test.ts`), which the reviewer proposed in 0.1.1: dataset, environment, warm-up; §13 item 1 also states the AC-21b fixtures added on top of that dataset. AC text, thresholds and test IDs unchanged. No AC-21b result is claimed | Nakagamon | Draft (review pending) |
 | **0.1.5** | 8 Dec 2026 | Records the §8 numbering (issue #147): `TEST-12c-3/-4` and `TEST-22c-3/-4` are used as written, because the #78 cases carry no number. `TEST-22c-4` is implemented as a permanent guard (registry and a hand-written matrix must match; a probe policy is detected) with its red run at `171c355`. AC and STS text unchanged. `GET /api/summary` was added after PR #162 (TEST-22c-4 failed on it first, at `221647f`); the matrix ran over it at `b628f02` | Onsinee | Review-pending |
 | **0.1.6** | 8 Dec 2026 | Status line and §13 item 7 only (issue #147): the Status line still said the access-matrix run had not happened, against 0.1.5, and review-pending versions are now listed; item 7 is closed after the review of PR #163. Numbered 0.1.5 and 0.1.6 at the merge, where #144 had taken 0.1.4. No design, AC or STS change | Onsinee | Review-pending |
+| **0.1.7** | 8 Dec 2026 | Records the implementation of `TEST-24b-1` (issue #148, `b096ca3`) in `tests/integration/persistence.test.ts`: a suite-owned Participant, a plan version through `PUT /api/plan-items/:id`, an edited entry, a profile weight and a reminder, read back through the API by a new app instance and database connection. AC and STS text unchanged. The run result is in RTM 1.1.36; `TEST-24b-2` is not run | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
