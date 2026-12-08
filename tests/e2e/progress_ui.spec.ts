@@ -1,4 +1,7 @@
+import { PrismaClient } from '@prisma/client'
 import { expect, test, type Page, type Route } from '@playwright/test'
+import { createHistoricalEntry } from '../helpers/historicalEntry.js'
+import { createHistoricalPlanItem } from '../helpers/historicalPlan.js'
 
 // Supplementary UI coverage for S-06 Monthly Progress (ui-spec S-06, F-06 §6 month card, issue #75 Part 1).
 // Not RTM evidence for AC-15: the monthly average is proven by tests/integration/progress_api.test.ts and
@@ -245,4 +248,132 @@ test('S-06: changing the month from the keyboard while a day drawer is open clos
   await page.getByTestId('month-prev').press('Enter')
   await expect(page.getByTestId('month-title')).toHaveText('October 2026')
   await expect(page.getByTestId('day-drawer')).toHaveCount(0)
+})
+
+// F-10 §6 (issue #143): the monthly summary card under the calendar card, following the same month switcher.
+// Not RTM evidence for AC-26: the values are proven by tests/system/monthly_summary.test.ts.
+test.describe('F-10 summary card (real API)', () => {
+  const prisma = new PrismaClient({ datasources: { db: { url: process.env.DATABASE_URL_TEST } } })
+  // A throw-away Participant (password copied from Alice's hash) keeps the month independent of the seeded users.
+  const email = `summary-e2e-${Date.now().toString(36)}@exercise.test`
+  let userId = ''
+
+  test.beforeAll(async () => {
+    const alice = await prisma.user.findUniqueOrThrow({ where: { email: PARTICIPANT.email } })
+    userId = (await prisma.user.create({ data: { email, passwordHash: alice.passwordHash, role: 'PARTICIPANT', displayName: 'Summary E2E' } })).id
+  })
+
+  test.afterAll(async () => {
+    await prisma.ledgerEntry.deleteMany({ where: { userId } })
+    await prisma.weightLog.deleteMany({ where: { userId } })
+    await prisma.planItem.deleteMany({ where: { userId } })
+    await prisma.userExercise.deleteMany({ where: { userId } })
+    await prisma.user.deleteMany({ where: { id: userId } })
+    await prisma.$disconnect()
+  })
+
+  test('F-10: a seeded past month shows the same values as GET /api/summary', async ({ page }) => {
+    await page.goto('/login')
+    await page.getByTestId('login-email').fill(email)
+    await page.getByTestId('login-password').fill(PARTICIPANT.password)
+    await page.getByTestId('login-submit').click()
+    await expect(page).toHaveURL(/\/today$/, { timeout: 20_000 })
+    const token = await page.evaluate(() => sessionStorage.getItem('bunnyfit.token'))
+    const headers = { Authorization: `Bearer ${token}` }
+    const today = (await (await page.request.get('/api/progress/daily', { headers })).json()).date as string
+    const [year, mon] = today.split('-').map(Number) as [number, number]
+    const month = new Date(Date.UTC(year, mon - 2, 1)).toISOString().slice(0, 7)
+
+    const item = await createHistoricalPlanItem(prisma, { userId, effectiveFrom: `${month}-01`, priorityWeight: 3 })
+    // The weight starts on the 10th, so the entry of the 3rd is a day without a body weight (R11).
+    await prisma.weightLog.create({ data: { userId, weightKg: 70, effectiveDate: new Date(`${month}-10T00:00:00.000Z`) } })
+    for (const [d, totalReps] of [['03', 40], ['12', 40], ['13', 20]] as const) {
+      await createHistoricalEntry(prisma, { userId, userExerciseId: item.userExerciseId, logDate: `${month}-${d}`, sets: totalReps / 10, totalReps })
+    }
+
+    const api = await (await page.request.get(`/api/summary?month=${month}`, { headers })).json()
+    expect(api).toMatchObject({ daysAtOrAbove70: 2, kcalDaysSkipped: 1 })
+
+    await page.goto('/progress')
+    await expect(page.getByTestId('summary-streak-label')).toHaveText('Current streak')
+    await page.getByTestId('month-prev').click()
+    await expect(page.getByTestId('summary-targeted')).toHaveText(String(api.targetedDays))
+    await expect(page.getByTestId('summary-rest')).toHaveText(String(api.restDaysExcluded))
+    await expect(page.getByTestId('summary-70')).toHaveText(String(api.daysAtOrAbove70))
+    await expect(page.getByTestId('summary-average')).toHaveText(`${api.averagePercent.toFixed(1)}%`)
+    await expect(page.getByTestId('summary-streak-label')).toHaveText('Current streak (as of today)')
+    await expect(page.getByTestId('summary-streak')).toHaveText(`${api.currentStreak} days`)
+    await expect(page.getByTestId('summary-kcal')).toHaveText(api.totalKcal.toFixed(1))
+    await expect(page.getByTestId('summary-skipped')).toHaveText('1 day not counted: no body weight')
+    const row = page.getByTestId(`summary-exercise-${item.userExerciseId}`)
+    await expect(row).toContainText(api.exercises[0].name)
+    await expect(row).toContainText(`${api.exercises[0].total} reps`)
+    await expect(row).toContainText(`${api.exercises[0].kcal.toFixed(1)} kcal`)
+  })
+})
+
+const SUMMARY_NO_WEIGHT = {
+  month: '2026-11',
+  from: '2026-11-03',
+  to: '2026-11-05',
+  targetedDays: 0,
+  restDaysExcluded: 3,
+  daysAtOrAbove70: 0,
+  averagePercent: null,
+  currentStreak: 1,
+  totalKcal: null,
+  kcalDaysSkipped: 2,
+  exercises: [{ userExerciseId: 'ue-plank', name: 'Plank', trackingMode: 'BODYWEIGHT_TIME', unit: 'seconds', total: 90, kcal: null }],
+}
+
+test('F-10: no targeted days and no body weight: empty text, link to Profile, exercises still listed', async ({ page }) => {
+  await login(page)
+  await mockProgress(page, [])
+  await page.route('**/api/summary**', (route) => route.fulfill({ json: SUMMARY_NO_WEIGHT }))
+  await page.goto('/progress')
+  await expect(page.getByTestId('summary-average')).toHaveText('No targeted days in this month')
+  await expect(page.getByTestId('summary-streak')).toHaveText('1 day')
+  await expect(page.getByTestId('summary-kcal')).toHaveText('Set your body weight to see calories')
+  await expect(page.getByTestId('summary-exercise-ue-plank')).toContainText('01:30')
+  await expect(page.getByTestId('summary-exercise-ue-plank')).toContainText('no kcal')
+  await page.getByTestId('summary-weight-link').click()
+  await expect(page).toHaveURL(/\/profile$/)
+})
+
+test('F-10: a server error shows a retry notice in the card; a 400 for month shows a field notice', async ({ page }) => {
+  let answer: 'error' | 'ok' | 'month' = 'error'
+  await login(page)
+  await mockProgress(page, [])
+  await page.route('**/api/summary**', (route) => {
+    if (answer === 'error') return route.fulfill({ status: 500, json: { code: 'INTERNAL_ERROR', message: 'boom', fields: [] } })
+    if (answer === 'month') {
+      return route.fulfill({ status: 400, json: { code: 'VALIDATION_ERROR', message: 'month must not be in the future', fields: [{ field: 'month' }] } })
+    }
+    return route.fulfill({ json: SUMMARY_NO_WEIGHT })
+  })
+  await page.goto('/progress')
+  const card = page.getByTestId('summary-card')
+  await expect(card.getByTestId('error-notice')).toHaveText('Something went wrong. Please try again.')
+  answer = 'ok'
+  await page.getByTestId('summary-retry').click()
+  await expect(page.getByTestId('summary-targeted')).toHaveText('0')
+  answer = 'month'
+  await page.getByTestId('month-prev').click()
+  await expect(page.getByTestId('summary-month-error')).toHaveText('month must not be in the future')
+})
+
+// Review of PR #165: a custom name can be up to 80 characters and may have no space to break at.
+test('F-10: a long exercise name without spaces wraps inside its row at 360 px', async ({ page }) => {
+  await login(page)
+  await mockProgress(page, [])
+  const exercises = [{ ...SUMMARY_NO_WEIGHT.exercises[0], name: 'X'.repeat(80) }]
+  await page.route('**/api/summary**', (route) => route.fulfill({ json: { ...SUMMARY_NO_WEIGHT, exercises } }))
+  await page.goto('/progress')
+  const row = page.getByTestId('summary-exercise-ue-plank')
+  await expect(row).toBeVisible()
+  const fits = await row.evaluate((el) => {
+    const box = el as unknown as { scrollWidth: number; clientWidth: number }
+    return box.scrollWidth <= box.clientWidth
+  })
+  expect(fits).toBe(true)
 })

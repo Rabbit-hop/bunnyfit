@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { ProgressDashboard } from '../components/ProgressDashboard'
 import { StreakBadge } from '../components/StreakBadge'
+import { SummaryCard } from '../components/SummaryCard'
 import { dayOfMonth, formatMonthYear } from '../lib/dates'
 import { monthCells, monthSummary, progressApi, shiftMonth, type DayCell, type MonthlyProgress } from '../lib/progress'
 import { describeError, formatLongDate, formatPercent, formatQuantity, formatScore, type DailyProgress } from '../lib/today'
@@ -37,7 +38,7 @@ function Arrow({ dir, label, testId, disabled, onClick }: { dir: 'prev' | 'next'
  * S-06 Monthly Progress (ui-spec S-06, F-06 §4.2 and §6, AC-15 on the server). The first request has no
  * `month`, so the server picks the current month and its `to` is the server's today (ui-spec §3.5: never the
  * browser clock). The switcher never goes past that month. Selecting a day opens a read-only drawer from
- * `GET /api/progress/daily`; it has no log buttons. The F-08 Streak badge and the History link sit above and below the card.
+ * `GET /api/progress/daily`; it has no log buttons. The F-08 Streak badge sits above the card; the F-10 summary card and the History link sit below it.
  */
 export function MonthlyProgressPage() {
   const [state, setState] = useState<LoadState>({ status: 'loading' })
@@ -188,6 +189,8 @@ export function MonthlyProgressPage() {
 
           {state.status === 'ready' && current && <MonthBody progress={state.progress} today={current.today} onOpen={(d) => void openDay(d)} />}
         </div>
+        {/* F-10 §6: follows the month switcher above; left out until the server has named the current month. */}
+        {shown !== null && current !== null && <SummaryCard month={shown} today={current.today} isCurrentMonth={atCurrent} />}
         <p className="progress-history">
           <Link to="/history" className="btn btn-secondary pill" data-testid="progress-history-link">
             View your history
