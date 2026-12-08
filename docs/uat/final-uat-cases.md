@@ -1,12 +1,13 @@
 ### Final User Acceptance Test (UAT) Cases
 
 **Project:** BunnyFit, Habit and Activity Tracking (Exercise Domain) | **Course:** CPE 334, Final Delivery (brief §3.4)
-**Document version:** 0.1.0 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
+**Document version:** 0.1.1 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
 **Issues:** #151 (cases), #152 (results) | **Release under test:** `final-v1.0.0` (not released when this was written)
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1.0 | 8 Dec 2026 | First draft: reuse of the Lab 6 cases, re-test of #122, new cases for F-05, F-07, F-08, F-09, F-10 and F-11. Expected texts of the new cases were taken from the code of `staging/sprint-3` at `98dad30` (F-10: from the contract 0.2.1, its screen is not built yet). No case has been run. |
+| 0.1.1 | 8 Dec 2026 | Author's scripted dry run on a local machine (build of the application code of `98dad30`, throwaway database, 360 px browser): the steps of `UAT-RT-122`, `UAT-F05`, `UAT-F11`, `UAT-F07`, `UAT-F08` and `UAT-F09` matched. `UAT-F10` and Block A (Sprint 1 cases) were not run. No case text changed. This is a check of the script, not an acceptance result. |
 
 --------------------------------------------------------------------------------
 
@@ -180,4 +181,4 @@ A streak over several days and a broken streak need entries on past dates, which
 1. Fill in the release tag, commit, revision and session (section 1) after #145.
 2. Run the reset and sign in once to check the seeded state before the session.
 3. Check `UAT-F10` against the built screen (#143) and correct the expected labels.
-4. Dry-run the Block B cases once; expected texts were read from the code, not seen in a running app.
+4. ~~Dry-run the Block B cases once~~ Done locally for `UAT-F05` to `UAT-F09` and `UAT-F11` (see 0.1.1). `UAT-F10` still to be dry-run once the screen exists, and nothing has been tried on the deployed service.
