@@ -32,6 +32,16 @@ function mul(a: Exact, b: Exact): Exact {
 
 const ZERO: Exact = { num: 0n, den: 1n };
 
+/**
+ * Exact sum of many values (F-10 R7). Terms with the same denominator are added first, so a month of
+ * exercise-days does not multiply one denominator per term; the value is the same as repeated `add`.
+ */
+export function sumExact(values: readonly Exact[]): Exact {
+  const numerators = new Map<bigint, bigint>();
+  for (const { num, den } of values) numerators.set(den, (numerators.get(den) ?? 0n) + num);
+  return [...numerators].reduce<Exact>((total, [den, num]) => add(total, { num, den }), ZERO);
+}
+
 /** Exact when the quotient terminates within 12 decimals; otherwise truncated at 12 decimals. */
 export function exactToNumber(value: Exact): number {
   if (value.num % value.den === 0n) return Number(value.num / value.den);
