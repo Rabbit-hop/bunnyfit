@@ -335,6 +335,7 @@ test('F-10: no targeted days and no body weight: empty text, link to Profile, ex
   await expect(page.getByTestId('summary-streak')).toHaveText('1 day')
   await expect(page.getByTestId('summary-kcal')).toHaveText('Set your body weight to see calories')
   await expect(page.getByTestId('summary-exercise-ue-plank')).toContainText('01:30')
+  await expect(page.getByTestId('summary-exercise-ue-plank')).toContainText('no kcal')
   await page.getByTestId('summary-weight-link').click()
   await expect(page).toHaveURL(/\/profile$/)
 })
@@ -359,4 +360,16 @@ test('F-10: a server error shows a retry notice in the card; a 400 for month sho
   answer = 'month'
   await page.getByTestId('month-prev').click()
   await expect(page.getByTestId('summary-month-error')).toHaveText('month must not be in the future')
+})
+
+// Review of PR #165: a custom name can be up to 80 characters and may have no space to break at.
+test('F-10: a long exercise name without spaces wraps inside its row at 360 px', async ({ page }) => {
+  await login(page)
+  await mockProgress(page, [])
+  const exercises = [{ ...SUMMARY_NO_WEIGHT.exercises[0], name: 'X'.repeat(80) }]
+  await page.route('**/api/summary**', (route) => route.fulfill({ json: { ...SUMMARY_NO_WEIGHT, exercises } }))
+  await page.goto('/progress')
+  const row = page.getByTestId('summary-exercise-ue-plank')
+  await expect(row).toBeVisible()
+  expect(await row.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
