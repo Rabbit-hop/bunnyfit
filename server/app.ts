@@ -22,6 +22,7 @@ import { registerProgressRoutes } from './routes/progress.js';
 import { registerProbeRoutes } from './routes/probe.js';
 import { registerReminderRoutes } from './routes/reminders.js';
 import { registerScheduleRoutes } from './routes/schedule.js';
+import { registerSummaryRoutes } from './routes/summary.js';
 import type { ReminderRepository } from './repositories/reminderRepository.js';
 import { createRouteRegistrar } from './routes/register.js';
 import { activePolicies, findRoutePolicy } from './routes/registry.js';
@@ -114,6 +115,12 @@ export function createApp(options: AppOptions = {}): Express {
       clock: options.clock,
     });
     registerHistoryRoutes(registrar, policies, { entries: options.entries, plans: options.plans, clock: options.clock });
+    registerSummaryRoutes(registrar, policies, {
+      entries: options.entries,
+      plans: options.plans,
+      weights: options.profiles,
+      clock: options.clock,
+    });
   }
 
   if (options.profiles && options.clock) {
