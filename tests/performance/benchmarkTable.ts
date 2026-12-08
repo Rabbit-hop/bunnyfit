@@ -192,6 +192,7 @@ export const BENCHMARK_ROUTES: BenchmarkTable = {
   'GET /api/progress/monthly': read(async (c) => `/api/progress/monthly?month=${c.today.slice(0, 7)}`),
   'GET /api/history': read('/api/history'),
   'GET /api/streak': read('/api/streak'),
+  'GET /api/summary': read(async (c) => `/api/summary?month=${c.today.slice(0, 7)}`),
   'GET /api/schedule': read('/api/schedule?view=month'),
   'GET /api/reminders': read('/api/reminders'),
 
