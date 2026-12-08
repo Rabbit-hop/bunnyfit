@@ -3,7 +3,7 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-08
 **Sprint:**  2 (the monthly summary that also shows the Streak is F-10, Sprint 3)
-**Contract Version:**  0.1.4
+**Contract Version:**  0.1.5
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10, System-Level SDS 1.1.1, Sprint Plan 1.2.0, F-03 contract 0.3.1, F-04 contract 0.3.2, F-05 contract 0.1.1, F-06 contract 0.3.1, F-07 contract 0.1.1)
 **Date:**  23 November 2026
 **Status:**  Draft (review-pending). Open questions are in §13; none of them is decided here
@@ -20,6 +20,7 @@
 | **0.1.2** | 24 Nov 2026 | Changes after the re-review of PR #107 (`5cd58c9`): TEST-19c-6 had the wrong expected Streak (the End day, `endDate` = last occurring day, is still a closed targeted day, so with no entries on it the Streak is 0). Split into TEST-19c-6 (28 reps on the End day: 4) and TEST-19c-7 (no entry on the End day: 0); TDD steps 2, 4, 5 list the new rows (TEST-19d-6 only when F-05 is merged); `createHistoricalEntry` sentence aligned with F-07 §5; P8-8 renumbered P8-8; reviewer pronouns removed from the text | Nakagamon | Draft |
 | **0.1.3** | 25 Nov 2026 | Implementation notes (issue #74): `GET /api/history` and `GET /api/streak` are implemented in `server/domain/historyService.ts` and `server/routes/history.ts` over `resolveItems`, `calcDaily` and `cumulativeFor`, with a read-only `EntryRepository.listEntriesBetween`; the Streak walk is the pure `calcStreak` (`server/domain/streakCalc.ts`), which throws on a gap or duplicate in its input. The Streak badge is on Today (`StreakBadge`), History is at `/history`, and Progress links to it. No change to behavior, AC, STS or API shape. STS deviation: TEST-08b-1/2 use a throw-away Participant created through Prisma. | Nakagamon (67070501064) | Draft (review-pending) |
 | **0.1.4** | 27 Nov 2026 | Status update only (issue #87): §12 P8-2 and P8-6 are marked applied. RTM 1.1.27 Section 2 states that `tests/unit/streak_calc.test.ts` (SUP-19-1 … 19-6) is not RTM-mapped (P8-2) and rewords AC-07b as in F-07 0.1.4 (P8-6). The header Contract Version, which still said 0.1.2 after row 0.1.3, now says 0.1.4. No rule, API, AC, STS or DoD change. | Onsinee (67070501078) | Draft (review-pending) |
+| **0.1.5** | 5 Dec 2026 | Implementation note (defect #159, NFR-01): the Streak is built from `EntryRepository.listCumulativeEntriesBetween`, which now returns the database sum of one row per exercise and date; `GET /api/history` still reads every entry, through a parameterised SQL query in `listEntriesBetween`. Still two reads per request (§3.1 step 2), computed on read, no schema change. No change to behavior, rules, AC, STS or API shape | Nakagamon | Draft (review-pending) |
 
 *Rule: committed as a specification-only commit before any F-08 implementation; later changes are new versions with a reason, never silent rewrites.*
 

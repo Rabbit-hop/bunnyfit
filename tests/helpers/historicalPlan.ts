@@ -49,9 +49,14 @@ export async function createHistoricalPlanItem(prisma: PrismaClient, spec: Histo
       ...(spec.planKey ? { planKey: spec.planKey } : {}),
       version: spec.version ?? 1,
       priorityWeight: spec.priorityWeight ?? 3,
-      targetSets: spec.target?.targetSets ?? 4,
-      targetRepsPerSet: spec.target?.targetRepsPerSet ?? 10,
-      loadKg: spec.target?.loadKg ?? 40,
+      // A duration target carries only its duration (`PlanItem_measurement_group_check`, F-10 §5).
+      ...(spec.target?.targetDurationSec === undefined
+        ? {
+            targetSets: spec.target?.targetSets ?? 4,
+            targetRepsPerSet: spec.target?.targetRepsPerSet ?? 10,
+            loadKg: spec.target?.loadKg ?? 40,
+          }
+        : { targetDurationSec: spec.target.targetDurationSec }),
       effectiveFrom: day(spec.effectiveFrom),
       endDate: spec.endDate ? day(spec.endDate) : null,
       repeatDays: isoDaysToMask(spec.repeatDays ?? [1, 2, 3, 4, 5, 6, 7]),
