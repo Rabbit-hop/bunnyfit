@@ -20,9 +20,19 @@ export interface ProfileRepository {
   appendWeight(userId: string, weightKg: number, effectiveDate: string): Promise<void>;
   /** F-11 R2: the caller's `WeightLog` rows with `effectiveDate` on or before `date`; `pickBodyWeight` chooses one. */
   listWeightsUpTo(userId: string, date: string): Promise<WeightRow[]>;
+  /** F-10 R11: every row with `effectiveDate` on or before `date`, so one read serves each day of a month. */
+  listWeightHistory(userId: string, date: string): Promise<WeightRow[]>;
 }
 
 const toDate = (day: string): Date => new Date(`${day}T00:00:00.000Z`);
+
+const WEIGHT_COLUMNS = { weightKg: true, effectiveDate: true, createdAt: true } as const;
+
+const toWeightRow = (row: { weightKg: { toString(): string }; effectiveDate: Date; createdAt: Date }): WeightRow => ({
+  weightKg: Number(row.weightKg),
+  effectiveDate: row.effectiveDate.toISOString().slice(0, 10),
+  createdAt: row.createdAt,
+});
 
 export function createPrismaProfileRepository(prisma: PrismaClient): ProfileRepository {
   return {
@@ -57,13 +67,17 @@ export function createPrismaProfileRepository(prisma: PrismaClient): ProfileRepo
       if (!latest) return [];
       const rows = await prisma.weightLog.findMany({
         where: { userId, effectiveDate: latest.effectiveDate },
-        select: { weightKg: true, effectiveDate: true, createdAt: true },
+        select: WEIGHT_COLUMNS,
       });
-      return rows.map((row) => ({
-        weightKg: Number(row.weightKg),
-        effectiveDate: row.effectiveDate.toISOString().slice(0, 10),
-        createdAt: row.createdAt,
-      }));
+      return rows.map(toWeightRow);
+    },
+
+    async listWeightHistory(userId, date) {
+      const rows = await prisma.weightLog.findMany({
+        where: { userId, effectiveDate: { lte: toDate(date) } },
+        select: WEIGHT_COLUMNS,
+      });
+      return rows.map(toWeightRow);
     },
   };
 }

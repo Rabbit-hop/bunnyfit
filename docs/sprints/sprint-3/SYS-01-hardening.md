@@ -3,9 +3,9 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.4
+**Contract Version:**  0.1.5
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  8 December 2026 (0.1.3, 0.1.4); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Date:**  8 December 2026 (0.1.3, 0.1.5); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
 **Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 and 0.1.3 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
@@ -19,7 +19,7 @@
 | **0.1.1** | 23 Nov 2026 | Changes after the review of PR #103 (Onsinee, 23 Nov, `afbf04a`), checked against the repository first: (1) `TEST-23-4` and the old-entry case removed: AC-23's three cases are owned by F-04 (`TEST-23-1..4`), F-05 (`TEST-23-5..8`) and F-11; SYS-01 only checks in the final run that they are enabled and pass (§3.4, §7, §8, DoD 5); (2) §7 separates RTM text from sentences added by SYS-01; (3) §3.1, `TEST-21b-1`, `TEST-21b-3`: the route list is a hand-written table keyed by registry route with a request factory, a per-route token and an assertion of the expected success status of every timed request, plus the guard test; preparation of consumed resources stated (review item 5); (4) §13 items 1, 2, 4, 5 record the reviewer's proposals (dataset, warm-up and environment as the #75 runner; a reminder as AC-24b marker) as proposals, not decisions | Nakagamon | Draft |
 | **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
 | **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
-| **0.1.4** | 8 Dec 2026 | Records the implementation of `TEST-24b-1` (issue #148, `b096ca3`) in `tests/integration/persistence.test.ts`: a suite-owned Participant, a plan version through `PUT /api/plan-items/:id`, an edited entry, a profile weight and a reminder, read back through the API by a new app instance and database connection. AC and STS text unchanged. The run result is in RTM 1.1.33; `TEST-24b-2` is not run | Onsinee | Review-pending |
+| **0.1.5** | 8 Dec 2026 | Records the implementation of `TEST-24b-1` (issue #148, `b096ca3`) in `tests/integration/persistence.test.ts`: a suite-owned Participant, a plan version through `PUT /api/plan-items/:id`, an edited entry, a profile weight and a reminder, read back through the API by a new app instance and database connection. AC and STS text unchanged. The run result is in RTM 1.1.34; `TEST-24b-2` is not run | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 

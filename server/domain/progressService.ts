@@ -77,13 +77,13 @@ export interface MonthlyProgress extends MonthlyResult {
 }
 
 /** Last calendar day of `YYYY-MM` as `YYYY-MM-DD`. */
-function monthEnd(month: string): string {
+export function monthEnd(month: string): string {
   const [year, mon] = month.split('-').map(Number) as [number, number];
   return new Date(Date.UTC(year, mon, 0)).toISOString().slice(0, 10);
 }
 
 /** Every date from `from` to `to` inclusive (empty when `from` is after `to`). */
-function datesBetween(from: string, to: string): string[] {
+export function datesBetween(from: string, to: string): string[] {
   const dates: string[] = [];
   for (let t = Date.parse(`${from}T00:00:00.000Z`); t <= Date.parse(`${to}T00:00:00.000Z`); t += 86_400_000) {
     dates.push(new Date(t).toISOString().slice(0, 10));
