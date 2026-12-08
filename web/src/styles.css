@@ -3587,3 +3587,54 @@ body {
 .dialog::-webkit-scrollbar {
   display: none;
 }
+
+/* F-10 monthly summary card (S-06) */
+.summary-card {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+}
+
+.summary-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.summary-lines {
+  margin: 0;
+}
+
+.summary-lines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+
+.summary-lines dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.summary-exercises {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-exercises li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-sky);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}

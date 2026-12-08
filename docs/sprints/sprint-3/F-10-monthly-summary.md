@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-10
 **Sprint:**  3 (implementation after F-08 and F-11 are merged; plan §6.3)
-**Contract Version:**  0.2.2
+**Contract Version:**  0.2.3
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-3` at `463405d`)
-**Date:**  8 December 2026 (0.2.2); 4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
-**Status:**  0.2.1 approved by the reviewer on PR #158 (issue #141). 0.2.2 review-pending: the API of §4 is implemented (issue #142); the screen of §6 (#143) and the latency run (#144) are not done
+**Date:**  8 December 2026 (0.2.2, 0.2.3); 4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
+**Status:**  0.2.1 approved by the reviewer on PR #158 (issue #141). 0.2.2 review-pending: the API of §4 is implemented (issue #142); the latency run (#144) was not merged when 0.2.2 and 0.2.3 were written. 0.2.3 review-pending: the screen of §6 is implemented (issue #143)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/F-10-monthly-summary.md`
 
@@ -22,6 +22,7 @@
 | **0.2.0** | 3 Dec 2026 | Closes the open items before the red-test commit (issue #141). (1) §13 item 4, **behaviour change**, decided by both members (reviewer's decision in the review of PR #103; agreed by Nakagamon on 3 Dec): the activity fields `totalKcal`, `kcalDaysSkipped` and `exercises[]` use the **activity window** `[first day of month, to]`; `[from, to]` stays for `targetedDays`, `restDaysExcluded`, `daysAtOrAbove70` and `averagePercent`; `from` is `null` for a Participant without a plan item (R2, R7, R8, R11, §3.2, §4.1, §4.2, §6; `TEST-26a-4` restated; new `TEST-26a-11`, `26a-12`). (2) §13 item 1 closed: `currentStreak` is the Streak at today (R6, confirmed by the reviewer on PR #103); §3.2 says what it is for a month before the plan (reviewer's nit 4). (3) §13 item 2 closed against the merged code at `463405d`; the exact-fraction addition in `calorieCalc.ts` is not exported yet (§4.2). (4) §13 item 5 closed: the seed-month entries are now fully listed and the expected kcal and per-exercise totals are computed (§5, `TEST-26a-2`); the fixture must replace Alice's four seeded `WeightLog` rows. AC text unchanged | Nakagamon | Review-pending |
 | **0.2.1** | 4 Dec 2026 | Changes after the review of PR #158 (4 Dec, `4fd0fed`), checked against the repository first: (1) the unit of the Plank rows is `seconds`, as stored for `BODYWEIGHT_TIME` (`TEST-26a-2`, §5); (2) §5 states how the rows the current historical helpers cannot insert are created; (3) the seed month belongs to **Carol**, a Participant created by the suite, instead of Alice, so no seeded `WeightLog` row is removed (`persistence.test.ts` expects them) (§5, §8); (4) non-blocking points: `TEST-26a-4` also asserts `from` for October, §4.2 states the reads, `buildSummary` takes `to: string`. Rules, AC text and expected numbers unchanged | Nakagamon | Draft (review pending) |
 | **0.2.2** | 8 Dec 2026 | API implemented (issue #142); the Status line is brought up to date with the approval of 0.2.1. Notes on §4.2, no change of behaviour or response: the sum function exported from `calorieCalc.ts` is `sumExact`; the weight rows of a month are read with a new repository method `listWeightHistory` (every row up to `to`), because `listWeightsUpTo` returns only the latest `effectiveDate` | Nakagamon | Review-pending |
+| **0.2.3** | 8 Dec 2026 | Screen of §6 implemented (issue #143), no API change. Decision by Nakagamon on the "Month selector" of §6: the card has no second switcher; it follows the month switcher the Progress tab already has (current and past months only), so both monthly averages on the screen are of the same month. The card is placed under the calendar card that holds the F-06 monthly average card. Counts of one read "1 day". An exercise row without kcal reads "no kcal" | Nakagamon | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -178,7 +179,7 @@ Expected: `from` 2026-11-02, `to` 2026-11-09, `targetedDays` 6, `restDaysExclude
 #### 6. UI Specification
 | Element | Behavior |
 | ------ | ------ |
-| Summary card (Progress tab, under the monthly average card of F-06) | Month selector (current and past months only); lines: "Targeted days", "Rest days", "Days at 70% or more", "Monthly average (targeted days only)", "Current streak" (labelled "as of today" for a past month), "Estimated calories (kcal)"; a per-exercise list (name, total with unit, kcal). When `kcalDaysSkipped` > 0 the calories line adds "{n} days not counted: no body weight"; when `totalKcal` is `null` the line reads "Set your body weight to see calories" with a link to Profile (as F-11 does for `BODY_WEIGHT_REQUIRED`) |
+| Summary card (Progress tab, under the monthly average card of F-06) | Month selector (current and past months only; the switcher of the Progress tab, 0.2.3); lines: "Targeted days", "Rest days", "Days at 70% or more", "Monthly average (targeted days only)", "Current streak" (labelled "as of today" for a past month), "Estimated calories (kcal)"; a per-exercise list (name, total with unit, kcal). When `kcalDaysSkipped` > 0 the calories line adds "{n} days not counted: no body weight"; when `totalKcal` is `null` the line reads "Set your body weight to see calories" with a link to Profile (as F-11 does for `BODY_WEIGHT_REQUIRED`) |
 | Empty month | "No targeted days in this month" in place of the average when `averagePercent` is null; the calories line and the per-exercise list are still shown (they can be non-empty, R2) |
 | States | Loading skeleton; retry notice on 5xx; 401 back to Login; 403 access-denied screen (SDS §4.2); a 400 for `month` is shown as a field notice |
 | Rounding | Percent and kcal displayed to 1 decimal (SRS A.4); the API stays unrounded for percent |
