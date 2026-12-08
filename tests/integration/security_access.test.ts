@@ -804,5 +804,53 @@ describeWithDatabase('F-01 security and access control (real PostgreSQL)', () =>
         }
       });
     });
+
+    // Issue #147 (SYS-01 §3.3, final matrix). MATRIX is the hand-written list of every real route and
+    // the sprint that added it; TEST-22c-4 fails when the registry and this list differ.
+    describe('Final access matrix (issue #147, SYS-01)', () => {
+      const MATRIX: Record<string, { sprint: 1 | 2 | 3 }> = {
+        'GET /api/health': { sprint: 1 },
+        'POST /api/auth/login': { sprint: 1 },
+        'GET /api/auth/me': { sprint: 1 },
+        'POST /api/auth/logout': { sprint: 1 },
+        'GET /api/categories': { sprint: 1 },
+        'GET /api/templates': { sprint: 1 },
+        'GET /api/templates/:id': { sprint: 1 },
+        'POST /api/categories': { sprint: 1 },
+        'PUT /api/categories/:id': { sprint: 1 },
+        'DELETE /api/categories/:id': { sprint: 1 },
+        'POST /api/templates': { sprint: 1 },
+        'PUT /api/templates/:id': { sprint: 1 },
+        'DELETE /api/templates/:id': { sprint: 1 },
+        'POST /api/plan-items': { sprint: 1 },
+        'GET /api/plan-items': { sprint: 1 },
+        'GET /api/plan-items/:id': { sprint: 1 },
+        'GET /api/user-exercises': { sprint: 1 },
+        'GET /api/plan': { sprint: 1 },
+        'POST /api/entries': { sprint: 1 },
+        'POST /api/entries/quick-complete': { sprint: 1 },
+        'GET /api/entries': { sprint: 1 },
+        'GET /api/entries/:id': { sprint: 1 },
+        'GET /api/progress/daily': { sprint: 1 },
+        'PUT /api/plan-items/:id': { sprint: 2 },
+        'PUT /api/entries/:id': { sprint: 2 },
+        'DELETE /api/entries/:id': { sprint: 2 },
+        'GET /api/profile': { sprint: 2 },
+        'PUT /api/profile': { sprint: 2 },
+        'GET /api/progress/monthly': { sprint: 2 },
+        'GET /api/history': { sprint: 2 },
+        'GET /api/streak': { sprint: 2 },
+      };
+      const keyOf = (p: { method: string; path: string }) => `${p.method} ${p.path}`;
+      const withoutEntry = (policies: readonly RoutePolicy[]) => policies.map(keyOf).filter((k) => !(k in MATRIX));
+
+      it('TEST-22c-4: every real route of the registry has a matrix entry and no entry is stale; a route registered without one is detected', () => {
+        expect(withoutEntry(realPolicies())).toEqual([]);
+        const registered = new Set(realPolicies().map(keyOf));
+        expect(Object.keys(MATRIX).filter((k) => !registered.has(k))).toEqual([]);
+        const probe: RoutePolicy = { method: 'GET', path: '/api/probe-without-entry', featureId: 'SYS-01', auth: 'required', roles: ['PARTICIPANT'], ownership: 'self-scoped' };
+        expect(withoutEntry([...realPolicies(), probe])).toEqual(['GET /api/probe-without-entry']);
+      });
+    });
   });
 });
