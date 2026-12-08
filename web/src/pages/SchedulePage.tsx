@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { Arrow } from '../components/CalendarCard'
 import { ErrorNotice } from '../components/ErrorNotice'
 import { ReminderList } from '../components/ReminderList'
 import { addDays, addMonths, formatLongDay, formatMonthYear } from '../lib/dates'
@@ -216,15 +217,11 @@ export function SchedulePage() {
             ))}
           </div>
           <div className="schedule-nav">
-            <button type="button" className="cal-arrow" aria-label="Previous" data-testid="schedule-prev" onClick={() => step(-1)}>
-              ‹
-            </button>
+            <Arrow dir="prev" label="Previous" testId="schedule-prev" onClick={() => step(-1)} />
             <span className="cal-title" data-testid="schedule-title">
               {title}
             </span>
-            <button type="button" className="cal-arrow" aria-label="Next" data-testid="schedule-next" onClick={() => step(1)}>
-              ›
-            </button>
+            <Arrow dir="next" label="Next" testId="schedule-next" onClick={() => step(1)} />
           </div>
         </div>
 

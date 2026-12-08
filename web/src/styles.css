@@ -1,7 +1,5 @@
 /* Design tokens — pastel palette sampled from the Figma frames (UI_spec §3.6, v0.3.0) */
 :root {
-  --drip-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0h160v10c-10 0-14 8-18 14s-8 12-18 12-14-8-18-14-8-10-16-10-14 8-18 14-8 12-18 12S16 30 12 24 4 10 0 10z'/%3E%3C/svg%3E");
-  --drip-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 36' preserveAspectRatio='none'%3E%3Cpath d='M0 0h220v12c-14 0-20 6-26 14s-12 10-22 10-16-8-22-16-12-8-24-8-18 8-24 16-12 8-22 8-16-8-22-16-12-8-24-8z'/%3E%3C/svg%3E");
   --color-sky: #eaeffd;
   --color-cloud: #dee7fd;
   --color-card: #dfe8fe;
@@ -11,6 +9,9 @@
   /* The pink of the Welcome background floor (Background_Mobile.png); only the bottom bar uses it */
   --color-surface: #ffffff;
   --color-text: #3f3f57;
+  /* Outline of buttons, cards and fields: change it here (issue #170) */
+  --color-line: rgba(58, 74, 140, 0.65); /* a bluer tone of --color-text, slightly see-through */
+  --line-width: 2px;
   --color-text-muted: #545879;
   --color-border: #c7d2f0;
   --color-danger: #b42318;
@@ -87,53 +88,79 @@ body {
   padding-bottom: 6.5rem;
 }
 
-/* Session header (logged in): no bar background, the page background shows through (Refs #124) */
+/* ===== Signed-in header (issues #124, #170) =====
+   One dark row, --header-h high, in the colour of the bottom bar: the page title on the left, the user name above
+   the role, then Log out. --header-side is the space left of the title and right of Log out.
+   The title is the h2 of the page's .page-holder, drawn up into this row. A page with a longer title sets
+   --title-size and reserves its width with --title-room. */
+.app-shell:has(.session-header) {
+  --header-h: 4.25rem;
+  --header-side: 1.25rem;
+  --title-room: 7rem;
+  --title-size: 1.5rem;
+  --sub-band-h: var(--header-h);
+}
+
 .session-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  position: relative;
+  z-index: 0;
   display: flex;
-  flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem 0.4rem;
-  padding: 0.75rem clamp(1rem, 4vw, 3rem);
-  background: transparent;
-  border-bottom: none;
+  gap: 0.875rem;
+  box-sizing: border-box;
+  height: var(--header-h);
+  padding: 0 var(--header-side) 0 calc(var(--header-side) + var(--title-room));
+  color: #fff;
+  background: var(--color-text);
 }
 
-/* Log out is as tall as the .pill buttons (36px); .btn-secondary sets min-height 44px, so this needs the two-class selector */
-.session-header .session-logout {
-  flex-shrink: 0;
-  min-height: 36px;
-  margin-left: 0.85rem;
-  padding: 0 0.9rem;
-  font-size: 0.85rem;
-}
-
-/* The user name was screen-reader only (.sr-only); show it before the role pill (Refs #124). Same element and
-   test id, only the visual hiding is undone; long names are cut with an ellipsis. */
-.session-header > .sr-only {
-  position: static;
-  flex: 0 1 auto;
-  width: auto;
+.session-user {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
   min-width: 0;
-  max-width: min(9rem, 30vw);
-  height: auto;
+}
+
+.session-name {
+  max-width: 100%;
   overflow: hidden;
-  clip: auto;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Page holder (every logged-in page): a blue block that holds the title and controls,
-   with stacked wavy layers underneath. The session bar merges into it. */
+.session-role {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-pink);
+  border-radius: 999px;
+}
+
+.session-header .session-logout {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 0.65rem;
+  font-size: 0.8rem;
+  color: #fff;
+  white-space: nowrap;
+  background: transparent;
+  border-color: #fff;
+}
+
 .page-holder {
   --pad: clamp(1rem, 4vw, 3rem);
   position: relative;
-  z-index: 5;
+  z-index: 5; /* above the header, so the title is drawn on it */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
   margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 1rem;
   padding: 0.75rem var(--pad) 0;
 }
@@ -143,117 +170,63 @@ body {
   z-index: 1;
 }
 
-.page-holder::before,
-.page-holder::after {
-  /* Refs #124: page-holder background (blue block and drip layers) removed */
-  display: none;
-  content: '';
+/* Only with a session header: a signed-out visitor (404) keeps the title in the normal flow */
+.app-shell:has(.session-header) .page-holder h2 {
   position: absolute;
-  inset: 0 0 auto 0;
-  mask-repeat: repeat-x, no-repeat;
-  -webkit-mask-repeat: repeat-x, no-repeat;
-}
-
-/* Back layer: lighter, hangs lowest */
-.page-holder::before {
-  z-index: 0;
-  bottom: -30px;
-  height: calc(100% + 30px);
-  background: var(--color-surface);
-  mask-image: var(--drip-b), linear-gradient(#000, #000);
-  -webkit-mask-image: var(--drip-b), linear-gradient(#000, #000);
-  mask-size: 220px 36px, 100% calc(100% - 35px);
-  -webkit-mask-size: 220px 36px, 100% calc(100% - 35px);
-  mask-position: left bottom, left top;
-  -webkit-mask-position: left bottom, left top;
-}
-
-/* Front layer: the primary blue block */
-.page-holder::after {
-  z-index: 0;
-  bottom: 0;
-  height: 100%;
-  background: var(--color-primary);
-  mask-image: var(--drip-a), linear-gradient(#000, #000);
-  -webkit-mask-image: var(--drip-a), linear-gradient(#000, #000);
-  mask-size: 160px 36px, 100% calc(100% - 35px);
-  -webkit-mask-size: 160px 36px, 100% calc(100% - 35px);
-  mask-position: left bottom, left top;
-  -webkit-mask-position: left bottom, left top;
-}
-
-/* The page title (h2 in .page-holder) sits in this bar's row, so the bar has a fixed height
-   and the holder (z-index 5) is stacked above it (Refs #124). */
-.app-shell:has(.page-holder) .session-header {
-  --header-h: 3.5rem;
-  --header-top: 1rem;
-  position: relative;
-  z-index: 0;
-  box-sizing: border-box;
-  min-height: calc(var(--header-top) + var(--header-h));
-  border-radius: 0;
-  padding-top: var(--header-top);
-  padding-bottom: 0;
-
-  /* Name and role pill share the space between the title and Log out. They sit on one line when they fit and
-     the role pill wraps under the name when they do not (no breakpoint: it depends on the name length).
-     Log out is taken out of the flow at the right edge; the padding reserves its width and the title's. */
-  --logout-room: 5.75rem;
-  --title-room: 7.5rem;
+  top: calc(-1 * var(--header-h));
+  left: var(--header-side);
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.2rem 0.4rem;
-  padding-left: calc(clamp(1rem, 4vw, 3rem) + var(--title-room));
-  padding-right: calc(clamp(1rem, 4vw, 3rem) + var(--logout-room));
-}
-
-.app-shell:has(.page-holder) .session-header > .sr-only {
-  max-width: min(9rem, 40vw);
-  text-align: right;
-}
-
-.app-shell:has(.page-holder) .session-header > .session-role {
-  flex: 0 0 auto;
-}
-
-.app-shell:has(.page-holder) .session-header .session-logout {
-  position: absolute;
-  right: clamp(1rem, 4vw, 3rem);
-  top: calc(var(--header-top) + (var(--header-h) - 36px) / 2);
+  height: var(--header-h);
   margin: 0;
+  font-size: var(--title-size);
+  line-height: 1.15;
+  color: #fff;
   white-space: nowrap;
 }
 
-.page-holder {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+.app-shell:has(.library-page) {
+  --title-size: 0.9rem;
+  --title-room: 7.25rem;
 }
 
-/* Title in the session bar row: the holder starts right under the bar (bar height 3.5rem).
-   Only when a session header is rendered; a signed-out visitor (404) keeps the title in the normal flow. */
-.app-shell:has(.session-header) .page-holder h2 {
-  position: absolute;
-  top: -3.5rem;
-  left: var(--pad);
-  display: flex;
-  align-items: center;
-  height: 3.5rem;
-  /* Titles wider than the reserved space wrap to two lines instead of running under the role and Log out */
-  max-width: 7rem;
-  margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.15;
+.app-shell:has(.schedule-page) {
+  --title-size: 0.85rem;
+  --title-room: 9.5rem;
 }
 
-/* The 403 / 404 titles are sentences; they get a smaller size so two lines fit in the bar */
-.app-shell:has(.session-header) .page-holder:has(+ .page [data-testid='error-home']) h2 {
-  font-size: 1.1rem;
+/* The 403 / 404 titles are sentences, so they take two lines */
+.app-shell:has([data-testid='error-home']) {
+  --title-size: 1.1rem;
+  --title-room: 9.5rem;
+}
+
+.app-shell:has([data-testid='error-home']) .page-holder h2 {
+  max-width: 9rem;
+  white-space: normal;
+}
+
+/* "Exercise Library" and "Program Manager" share a narrow row, so the name is a little smaller there */
+@media (max-width: 429px) {
+  .app-shell:has(.library-page) .session-name {
+    font-size: 0.78rem;
+  }
+}
+
+@media (min-width: 430px) {
+  .app-shell:has(.session-header) {
+    --header-side: 1.5rem;
+  }
+
+  .app-shell:has(.library-page) {
+    --title-size: 1.2rem;
+    --title-room: 10rem;
+  }
+
+  .app-shell:has(.schedule-page) {
+    --title-size: 1.2rem;
+    --title-room: 13.5rem;
+  }
 }
 
 .page-holder .today-date {
@@ -267,31 +240,6 @@ body {
 
 .page-holder > .lib-top {
   margin-bottom: 0.75rem;
-}
-
-.session-brand {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.session-user {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-left: auto;
-}
-
-.session-name {
-  font-weight: 600;
-}
-
-.session-role {
-  flex-shrink: 0;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.75rem;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border-radius: 999px;
 }
 
 /* ===== Bottom nav: pink bar, active icon lifts + label ===== */
@@ -356,7 +304,7 @@ body {
 
 .bottom-nav-label {
   position: absolute;
-  top: calc(100% + 4px);
+  top: calc(100% + 7px); /* below the notch, inside the dark bar (issue #170) */
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
@@ -370,7 +318,7 @@ body {
 }
 
 .bottom-nav-item.active {
-  transform: translateY(-24px);
+  transform: translateY(-18px);
   /* the chosen tab is pink with a dark icon, floating in the notch */
   color: var(--nav-chosen-icon);
   background: var(--nav-chosen);
@@ -473,13 +421,13 @@ body {
     transform: translateY(0);
   }
   45% {
-    transform: translateY(-32px);
+    transform: translateY(-22px);
   }
   70% {
-    transform: translateY(-21px);
+    transform: translateY(-16px);
   }
   100% {
-    transform: translateY(-24px);
+    transform: translateY(-18px);
   }
 }
 
@@ -858,7 +806,7 @@ body {
   color: var(--color-text);
   text-decoration: none;
   background: transparent;
-  border: 1.5px solid transparent;
+  border: var(--line-width) solid transparent;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -873,7 +821,7 @@ body {
 .btn-primary {
   color: var(--color-text);
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 .btn-primary.welcome-login,
@@ -890,8 +838,8 @@ body {
 .btn-secondary {
   min-height: 44px;
   color: var(--color-text);
-  background: transparent;
-  border: 1.5px solid var(--color-text);
+  background: var(--color-surface);
+  border: var(--line-width) solid var(--color-line);
 }
 
 .login-submit {
@@ -1327,7 +1275,7 @@ body {
   text-align: center;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -1351,7 +1299,7 @@ body {
   height: 40px;
   color: var(--color-text);
   background: var(--color-pink);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 50%;
 }
 
@@ -1364,7 +1312,7 @@ body {
   font-weight: 600;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 999px;
   cursor: pointer;
 }
@@ -1396,7 +1344,7 @@ body {
   padding: 1rem 0.75rem;
   text-align: center;
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 20px;
 }
 
@@ -1539,7 +1487,7 @@ body {
   font: inherit;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 999px;
 }
 
@@ -1561,7 +1509,7 @@ body {
 .plan-card {
   padding: 1rem;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 16px;
 }
 
@@ -1647,7 +1595,7 @@ body {
 .tab-active {
   font-weight: 600;
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 /* S-04 picker: the Manager search box, full width inside the dialog */
@@ -1693,7 +1641,7 @@ body {
   text-align: center;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 20px;
   cursor: pointer;
 }
@@ -1773,7 +1721,7 @@ body {
 .chip-toggle-on {
   font-weight: 600;
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 /* Priority weight (radio) and repeat days (checkbox) in the S-04/S-05 dialogs, issue #124.
@@ -1828,7 +1776,7 @@ body {
 
 .priority-row .chip-toggle-on:has(input[type='checkbox']) {
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 /* S-04 Add exercise, issue #124: every blue button in the dialog looks like the active "All modes" pill,
@@ -1844,7 +1792,7 @@ body {
 .add-exercise-form .priority-row .chip-toggle-on:has(input[type='checkbox']),
 [data-testid='add-exercise-dialog'] .btn-primary {
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 .plan-summary {
@@ -2060,15 +2008,12 @@ body {
 .day-summary .btn-primary {
   color: #fff;
   background: var(--color-text);
-  border-color: var(--color-text);
+  border-color: var(--color-line);
 }
 
+/* No box of its own: its content sits directly on the page (issue #170) */
 .day-panel {
   min-height: 45vh;
-  padding: 0.9rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 20px;
 }
 
 .day-panel .plan-card {
@@ -2100,7 +2045,7 @@ body {
 
 .plan-card .day-chip-on {
   background: var(--color-pink);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 /* Plan cards are compact rows (name and target, priority, a round chevron); the details drop down under the
@@ -2145,7 +2090,7 @@ body {
   padding: 0;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -2192,23 +2137,17 @@ body {
   margin-bottom: 0.75rem;
 }
 
-/* S-05 My Plan (issue #124): the day summary uses the search-icon pink, and the cards have a 2 px outline */
+/* S-05 My Plan (issue #124): the day summary uses the search-icon pink, and the calendar has a 2 px outline */
 .plan-page .day-summary {
   background: var(--color-pink);
 }
 
-.plan-page .calendar-card,
-.plan-page .day-panel,
-.plan-page .plan-card {
+.plan-page .calendar-card {
   border-width: 2px;
 }
 
 /* Library header: title + two actions share one line on phones instead of wrapping and growing the blue block */
 @media (max-width: 474px) {
-  .library-page .page-holder > h2 {
-    font-size: 1.25rem;
-  }
-
   .library-page .page-holder .lib-top-actions {
     gap: 0.375rem;
   }
@@ -2221,10 +2160,6 @@ body {
 }
 
 @media (max-width: 389px) {
-  .library-page .page-holder > h2 {
-    font-size: 1.0625rem;
-  }
-
   .library-page .page-holder .lib-top-actions {
     gap: 0.25rem;
   }
@@ -2484,7 +2419,7 @@ body {
 }
 
 .today-page .week-row-card .cal-day-selected {
-  border-color: var(--color-text);
+  border-color: var(--color-line);
 }
 
 .panel-head {
@@ -2502,7 +2437,7 @@ body {
 
 .pill[aria-pressed='true'] {
   background: var(--color-cloud);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 /* S-02 Today (issue #124): the cards have the same 2 px outline as the My Plan cards */
@@ -2532,7 +2467,7 @@ body {
   font-size: 0.8rem;
   color: var(--color-text);
   background: none;
-  border: 1px solid currentColor;
+  border: var(--line-width) solid currentColor;
   border-radius: 6px;
   cursor: pointer;
 }
@@ -2557,7 +2492,7 @@ body {
   margin: 0;
 }
 
-/* S-07 Profile layout (issue #124): name over a light-blue arc, round avatar, "My stat" card with dark tiles */
+/* S-07 Profile layout (issue #124): name over a dark arc in the header colour, round avatar, "My stat" card with dark tiles */
 /* The arc reaches up behind the session bar; keep the bar (name, role, Log out) on top of it */
 .app-shell:has(.profile-hero) .session-header {
   z-index: 1;
@@ -2580,8 +2515,8 @@ body {
   left: 50%;
   top: -9rem;
   bottom: calc(330px - 120px); /* the arc ends at the middle of the avatar (330 px button area, avatar centre at 120 px) */
-  width: 170%;
-  background: #dfe9fd;
+  width: 135%;
+  background: var(--color-text); /* same as the session header (issue #170) */
   border-radius: 50%;
   transform: translateX(-50%);
 }
@@ -2593,7 +2528,7 @@ body {
   width: 240px;
   height: 240px;
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 50%;
   overflow: hidden;
 }
@@ -2656,7 +2591,7 @@ body {
   white-space: nowrap;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 999px;
   cursor: pointer;
   transform: translate(
@@ -2863,7 +2798,7 @@ body {
   padding: 0;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -3443,11 +3378,6 @@ body {
 
 /* S-06 Schedule & reminders in the My Plan style (issue #124): white cards with a 2 px border, the title fits
    in the header band, day rows like the My Plan plan cards, day circles like the My Plan cards */
-.app-shell:has(.session-header) .schedule-page .page-holder h2 {
-  max-width: 8.5rem;
-  font-size: 1.15rem;
-}
-
 .schedule-page .page-holder {
   margin-bottom: 0;
 }
@@ -3546,7 +3476,7 @@ body {
 
 .reminder-form .day-chip-on {
   background: var(--color-pink);
-  border: 2px solid var(--color-text);
+  border: var(--line-width) solid var(--color-line);
 }
 
 .reminder-form .day-chip:focus-visible {
@@ -3637,4 +3567,65 @@ body {
   background: var(--color-sky);
   border-radius: 12px;
   overflow-wrap: anywhere;
+}
+
+/* ===== Issue #170 ===== */
+
+.today-top > .weight-chip {
+  background: var(--color-card);
+}
+
+/* My Plan, a date with nothing planned: picture, message and button in the middle of a white box */
+.day-panel:has(> .empty-state) {
+  display: flex;
+  flex-direction: column;
+}
+
+.day-panel > .empty-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  text-align: center;
+  background: var(--color-surface);
+  border: var(--line-width) solid var(--color-line);
+  border-radius: 20px;
+}
+
+.day-panel > .empty-state p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.plan-empty-mascot {
+  width: auto;
+  height: 7rem;
+}
+
+/* Card outlines like the buttons': navy, 2px (the style, solid or dashed, stays as each card sets it) */
+.page,
+.page.login-card,
+.item-card,
+.plan-card,
+.calendar-card,
+.week-row-card,
+.summary-card,
+.dashboard-card,
+.profile-menu,
+.profile-goal-graph,
+.category-list li,
+.today-page .week-row-card,
+.today-page .overall-card,
+.today-page .item-card,
+.today-page .empty-card,
+.history-page .history-day,
+.schedule-page .schedule-panel,
+.schedule-page .reminder-panel,
+.schedule-page .schedule-day,
+.schedule-page .reminder-row {
+  border-width: var(--line-width);
+  border-color: var(--color-line);
 }

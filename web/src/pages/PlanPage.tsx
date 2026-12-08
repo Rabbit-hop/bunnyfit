@@ -198,6 +198,7 @@ export function PlanPage() {
 
         {ready && entries.length === 0 && (
           <div className="empty-state" data-testid="plan-empty">
+            <img className="plan-empty-mascot" src="/character/full_character.png" alt="" aria-hidden="true" />
             <p>
               {all.length === 0
                 ? 'No exercises in your plan yet. Add your first one'
