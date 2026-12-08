@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.3
+**Contract Version:**  0.1.6
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  8 December 2026 (0.1.3); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2 and 0.1.3 are review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  8 December 2026 (0.1.6, 0.1.3); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the latency, access-matrix, validation and persistence runs over all routes are Sprint 3 work and have not been run for this document. 0.1.2, 0.1.3 and 0.1.6 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -19,6 +19,7 @@
 | **0.1.1** | 23 Nov 2026 | Changes after the review of PR #103 (Onsinee, 23 Nov, `afbf04a`), checked against the repository first: (1) `TEST-23-4` and the old-entry case removed: AC-23's three cases are owned by F-04 (`TEST-23-1..4`), F-05 (`TEST-23-5..8`) and F-11; SYS-01 only checks in the final run that they are enabled and pass (§3.4, §7, §8, DoD 5); (2) §7 separates RTM text from sentences added by SYS-01; (3) §3.1, `TEST-21b-1`, `TEST-21b-3`: the route list is a hand-written table keyed by registry route with a request factory, a per-route token and an assertion of the expected success status of every timed request, plus the guard test; preparation of consumed resources stated (review item 5); (4) §13 items 1, 2, 4, 5 record the reviewer's proposals (dataset, warm-up and environment as the #75 runner; a reminder as AC-24b marker) as proposals, not decisions | Nakagamon | Draft |
 | **0.1.2** | 4 Dec 2026 | Closes §13 item 5 (issue #150): the AC-24b marker method (new §3.2.1): a reminder setting owned by a synthetic seeded Participant, written before the deployment and read back after it by `scripts/post-deploy-marker.mjs`; `TEST-24b-2` restated to match. AC text unchanged; the other open items are not touched. No post-deployment run is claimed | Onsinee | Review-pending |
 | **0.1.3** | 8 Dec 2026 | Changes after the review of PR #161 (`1144f61`), §3.2.1: `write` prints the marker id before it saves the record file; `remove` also accepts a marker that is already gone (404) and deletes the record file; the revision and image tag are read with the command in `deployment.md` §7.4, because the §6 command prints only the image. AC and `TEST-24b-2` text unchanged | Onsinee | Review-pending |
+| **0.1.6** | 8 Dec 2026 | Closes §13 item 6 (issue #149): adds three reminder-field cases for AC-23, `TEST-23-9` (`label` over 40 characters), `TEST-23-10` (empty `timeOfDay`) and `TEST-23-11` (no `repeatDays`) (§3.4, §7, §8, DoD 5). AC text of the RTM unchanged; no UI or API change is planned. Numbers 0.1.4 and 0.1.5 are used by branches not yet merged. No test run is claimed | Onsinee | Review-pending |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -97,7 +98,7 @@ Values below are from SRS NFR-01, RTM AC-21b and SDS §10 text; anything not in 
 - A rejected write leaves the database unchanged (asserted for write routes).
 
 ##### 3.4 Validation feedback extension (AC-23)
-RTM AC-23 already lists three cases (sets 21, Quick Complete on a Rest Day, editing an old entry), and each is owned elsewhere: Sprint 1 covers `TEST-23-1` and `TEST-23-3` (and the `LOG_DATE_MISMATCH` notice `TEST-23-2`); `TEST-23-4` is reserved by F-04 for the weight case on the Profile screen; the old-entry case is F-05 `TEST-23-5` to `TEST-23-8` (the 409 is forced through the API request context because the UI has no edit/delete icon for an old entry). **SYS-01 adds no AC-23 test and no `TEST-23-n` id.** In the final run it only checks that all three RTM cases and the F-04 and F-11 cases are enabled and pass. Further cases (reminder fields) depend on F-09 and are listed in §13.
+RTM AC-23 already lists three cases (sets 21, Quick Complete on a Rest Day, editing an old entry), and each is owned elsewhere: Sprint 1 covers `TEST-23-1` and `TEST-23-3` (and the `LOG_DATE_MISMATCH` notice `TEST-23-2`); `TEST-23-4` is reserved by F-04 for the weight case on the Profile screen; the old-entry case is F-05 `TEST-23-5` to `TEST-23-8` (the 409 is forced through the API request context because the UI has no edit/delete icon for an old entry). **Extended in 0.1.6 (issue #149):** SYS-01 adds three reminder-field cases on the Schedule screen (F-09), `TEST-23-9` to `TEST-23-11` (§8), in `tests/e2e/validation_feedback.spec.ts`, against the real API and database. In the final run it also checks that all three RTM cases and the F-04, F-05 and F-11 cases are enabled and pass.
 
 ##### 3.5 What is run when
 | When | What |
@@ -130,7 +131,7 @@ RTM text is copied from RTM §3 (`docs/traceability.md`); sentences marked *adde
 | **AC-24b** | After redeployment on GCP (Final), the same data is still retrievable (post-deployment check). |
 | **AC-12c** *(extension)* | Endpoint Access Matrix (owner dimension): for every owner-scoped route in the matrix, a request by a different user → 403. *Added by SYS-01:* the matrix includes every Sprint 2 and Sprint 3 route. |
 | **AC-22c** *(extension)* | Endpoint Access Matrix (role dimension): for every route in the matrix, no token → 401 and wrong role → 403; a registry test fails if any registered route is missing from the matrix. The matrix grows per sprint (S2: F-05, F-07, F-08, F-11; S3: F-09, F-10). |
-| **AC-23** | The UI shows error notices naming the field and limit in at least 3 cases: sets 21, Quick Complete disabled on a Rest Day, editing an old entry. *Tracked by F-04, F-05 and F-11; SYS-01 only checks in the final run that these cases are enabled and pass (§3.4). No extension is added.* |
+| **AC-23** | The UI shows error notices naming the field and limit in at least 3 cases: sets 21, Quick Complete disabled on a Rest Day, editing an old entry. *Tracked by F-04, F-05 and F-11; SYS-01 checks in the final run that these cases are enabled and pass. Added by SYS-01 (0.1.6): a rejected reminder save shows a notice naming the field and the limit for `label`, `timeOfDay` and `repeatDays` (§3.4).* |
 
 --------------------------------------------------------------------------------
 
@@ -146,8 +147,11 @@ RTM text is copied from RTM §3 (`docs/traceability.md`); sentences marked *adde
 | `TEST-12c-4` | AC-12c | Security | Self-scoped routes (`profile`, `progress/monthly`, `history`, `streak`, `schedule`, `reminders`, `summary`) | `?userId=<other>` | 403 each; no foreign data |
 | `TEST-22c-3` | AC-22c | Security | Registry lists Sprint 2 and 3 routes | No token; then Manager token on each | 401; then 403 |
 | `TEST-22c-4` | AC-22c | Security | A route is registered without a matrix entry (temporary probe) | Run the registry test | The test fails; red run recorded once |
+| `TEST-23-9` | AC-23 | UI E2E | Participant on the Schedule screen, new reminder form | Label of 41 characters, Save | 400 from the API; `Label: must be text of 1-40 characters`; form stays open with the typed values; no reminder saved |
+| `TEST-23-10` | AC-23 | UI E2E | As above, valid label | Time cleared, Save | 400; `Time: must be HH:mm between 00:00 and 23:59`; form stays open with the typed values; no reminder saved |
+| `TEST-23-11` | AC-23 | UI E2E | As above, valid label | All seven days switched off, Save | 400; `Repeat on: non-empty array of unique ISO weekdays 1 (Mon) - 7 (Sun)`; form stays open with the typed values; no reminder saved |
 
-**Coverage check.** Every AC and extension in §7 has at least one test, except AC-23, whose tests belong to F-04, F-05 and F-11. The numbered IDs (`-1` and above) are children of the RTM IDs (`TEST-21b`, `TEST-24b`, `TEST-12c`, `TEST-22c`) in the same files; the numbers `TEST-12c-3/-4` and `TEST-22c-3/-4` may collide with those issue #78 uses for the Sprint 2 rows; existing `-1`/`-2` cases of AC-12c / AC-22c / AC-23 keep their numbers, so final numbering is set at implementation and recorded in RTM §3.1.
+**Coverage check.** Every AC and extension in §7 has at least one test; the AC-23 cases of the RTM text belong to F-04, F-05 and F-11, and `TEST-23-9` to `TEST-23-11` belong to SYS-01. The numbered IDs (`-1` and above) are children of the RTM IDs (`TEST-21b`, `TEST-24b`, `TEST-12c`, `TEST-22c`) in the same files; the numbers `TEST-12c-3/-4` and `TEST-22c-3/-4` may collide with those issue #78 uses for the Sprint 2 rows; existing `-1`/`-2` cases of AC-12c / AC-22c / AC-23 keep their numbers, so final numbering is set at implementation and recorded in RTM §3.1.
 
 --------------------------------------------------------------------------------
 
@@ -170,7 +174,7 @@ RTM text is copied from RTM §3 (`docs/traceability.md`); sentences marked *adde
 | 2 | Matrix test lists every registered route (Sprints 1 - 3) and passes; a red run shows it fails when a route lacks a policy | Test output with commit ID |
 | 3 | Latency table for all protected routes and login with p95, dataset size, environment, run date, commit; every row meets its threshold or has an open defect | Output of `latency.test.ts` |
 | 4 | Restart test over the final route set passes on the merge commit | Counts: passed / failed / skipped |
-| 5 | In the final run all AC-23 cases owned by F-04, F-05 and F-11 are enabled and passing (none added by SYS-01) | Playwright output |
+| 5 | In the final run all AC-23 cases owned by F-04, F-05 and F-11 are enabled and passing, and so are the SYS-01 cases `TEST-23-9` to `TEST-23-11` | Playwright output |
 | 6 | AC-24b post-deployment check on the deployed `final-v1.0.0` | Command output, run date, tag, commit |
 | 7 | RTM §3.1 rows (AC-12c, AC-21b, AC-22c, AC-23, AC-24b) updated with actual results and commits; failures disclosed | Updated register |
 | 8 | No test weakened and no threshold changed to pass | Diff review |
@@ -200,6 +204,6 @@ None identified. If the open questions below lead to a change in SRS NFR-01 / NF
 | 3 | SDS §9.3 lists the latency benchmark as "on demand / release PR", not on every PR | As in SDS; matrix and restart tests are the per-PR part (§3.5) |
 | 4 | Number of warm-up requests, if any, and whether write routes share the database with the read run | Not in the docs; reviewer's proposal: 20 unmeasured warm-up requests as in #75 (proposal only) |
 | 5 | ~~AC-24b method: how the marker record is created and removed on the deployed GCP database~~ | **Closed in 0.1.2** (when the reviewer approves it): reminder marker of §3.2.1 (F-09 merged, PR #131) |
-| 6 | Which Sprint 2/3 validation cases beyond "edit an old entry" count for AC-23 (profile weight limits, reminder fields) | Open until the F-11 and F-09 contracts are approved |
+| 6 | Which Sprint 2/3 validation cases beyond "edit an old entry" count for AC-23 (profile weight limits, reminder fields) | **Closed in 0.1.6** (when the reviewer approves it): the profile weight limit is already `TEST-23-4`; the reminder fields are added as `TEST-23-9` to `TEST-23-11`. The F-11 and F-09 contract headers still read Draft |
 | 7 | RTM §3.1 shows the AC-12c / AC-22c Sprint 1 matrix as PASS; the Sprint 2 rows are #78 and not yet run | Disclosed here; no claim made |
 | 8 | Dependence on parallel contracts (F-08, F-11, F-09) not yet read when this was written | Route names taken from SDS §5 only |
