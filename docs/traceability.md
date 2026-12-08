@@ -2,10 +2,10 @@
 
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
-**Document Version:**  1.1.32
+**Document Version:**  1.1.33
 **SRS Baseline Version:**  1.1.0
 **Date:**  8 December 2026
-**Status:**  Approved Baseline 1.1.0; revisions 1.1.1 and 1.1.2 approved (PR #19, PR #26); revisions 1.1.3 – 1.1.15 review-pending; revision 1.1.16 (Lab 7, spec only) approved (PR #114); revisions 1.1.17 (F-11, PR #117), 1.1.18 (Lab 7, AC-02e result, PR #123), 1.1.19 – 1.1.25 (issue #75, PR #119) and 1.1.26 (issue #78, PR #125) approved and merged into `staging/sprint-2`; revision 1.1.27 (Deliverable 2 Part D, issue #87) approved and merged (PR #127); revision 1.1.28 (F-09, issue #81) approved and merged (PR #131); revision 1.1.29 (AC-21a re-run after defect fix #108) approved and merged (PR #133); revision 1.1.30 (consistency after the `sprint2-v1.0.0` release) Draft, review-pending; revision 1.1.31 (defect #159) approved and merged (PR #160); revision 1.1.32 (F-10, issue #142) review-pending
+**Status:**  Approved Baseline 1.1.0; revisions 1.1.1 and 1.1.2 approved (PR #19, PR #26); revisions 1.1.3 – 1.1.15 review-pending; revision 1.1.16 (Lab 7, spec only) approved (PR #114); revisions 1.1.17 (F-11, PR #117), 1.1.18 (Lab 7, AC-02e result, PR #123), 1.1.19 – 1.1.25 (issue #75, PR #119) and 1.1.26 (issue #78, PR #125) approved and merged into `staging/sprint-2`; revision 1.1.27 (Deliverable 2 Part D, issue #87) approved and merged (PR #127); revision 1.1.28 (F-09, issue #81) approved and merged (PR #131); revision 1.1.29 (AC-21a re-run after defect fix #108) approved and merged (PR #133); revision 1.1.30 (consistency after the `sprint2-v1.0.0` release) Draft, review-pending; revision 1.1.31 (defect #159) approved and merged (PR #160); revision 1.1.32 (F-10, issue #142) merged (PR #162); revision 1.1.33 (AC-21b run, issue #144) review-pending
 
 --------------------------------------------------------------------------------
 
@@ -51,6 +51,7 @@
 | **1.1.30** | 29 Nov 2026 | Consistency after the Sprint 2 release (tag `sprint2-v1.0.0` = `7a576d9`, PR #136); branch `docs/d2-stale-rtm-features` from `origin/staging/sprint-2` `074e650`. (1) **Duplicate BR-11 row removed** from Section 2: the row titled "Mid-Month Goal Reconfiguration & Plan Versioning" had the same AC, tests, file and status as the row titled with the SRS name of BR-11 ("Same-Day Goal Reconfiguration & Plan Versioning", SRS Section on BR-11); the "Same-Day" row is kept. Its three repeated rows (AC-07a–c) in Section 2.1 are removed as well. Noted as left in place in 1.1.27. (2) **F-09 (FR-07) Implemented:** PR #131 is merged, so the three FR-07 rows of Section 2.1 and AC-09a–c in Section 3.1 now say "Yes (PR #131)" instead of "In PR #131 (issue #81)" / "In the #81 branch"; result and tested commit `783322b` are unchanged (`783322b` is an ancestor of `sprint2-v1.0.0`). (3) **Version column of Section 2.1:** 43 cells that said "`staging/sprint-2` (no Sprint 2 tag yet, #80)" or named the #81 branch now say `sprint2-v1.0.0` (5 of them, AC-12a–c, AC-22c and AC-23, keep "Sprint 1 stage in `sprint1-v1.0.0`"); for every such row the tested commit was checked to be an ancestor of the tag with `git merge-base --is-ancestor`. Rows released in `sprint1-v1.0.0` and PLANNED rows are unchanged. (4) Header Status records 1.1.29 as approved and merged (PR #133). **Not changed:** no AC, TEST ID, target file path, sprint allocation, result or tested commit; the Section 2.1 and 3.1 totals (81 atomic AC: 76 PASS, 0 FAIL, 5 PLANNED) are unchanged because removed rows were exact repeats. No test was run for this revision. A script cross-checked every row of Sections 2, 2.1 and 2.2 against Section 3.1 (result, tested commit, PASS count per requirement) and found no mismatch. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.31** | 5 Dec 2026 | Defect #159 (found by an early AC-21b run, issue #144): `GET /api/history` p95 722.4 ms and `GET /api/streak` p95 680.0 ms against < 500 ms (local commit `d049652` of `test/144-ac21b-latency`). Fixed at `87dace4` (branch `fix/159-history-streak-latency` from `staging/sprint-3` `e6e73c0`): the Streak read sums the entries per exercise and date in the database (`listCumulativeEntriesBetween`, also used by the monthly view) and the history read is a parameterised SQL query; API and rules unchanged. `pnpm test` before the commit: 40 files, 628 passed. `pnpm run test:perf` twice on the local merge `fc49375` (`87dace4` + `d049652`, not pushed): 41 passed each; `GET /api/history` p95 296.8 / 323.3 ms, `GET /api/streak` 161.9 / 180.0 ms. **AC-21b stays PLANNED:** the benchmark (#144) is not merged, `GET /api/summary` is not implemented and the final run on the candidate has not been made | Nakagamon | Draft (review-pending) |
 | **1.1.32** | 8 Dec 2026 | F-10 API (issue #142): §3.1 rows AC-26a, AC-26b, AC-26c PLANNED → PASS at `08697fd` (`pnpm test` 41 files, 653 tests passed, local PostgreSQL test database; red run at `fd0b9cb`, 18 of 18 failed with 404). `GET /api/summary` is in the route registry, so the registry-driven access tests cover it; `F-10` was added to the three route lists of `tests/integration/security_access.test.ts`. **Not changed:** Sections 2, 2.1 and 2.2 and their totals still show these three AC as PLANNED; they are refreshed with the final baseline documents (#153). No AC text, test mapping or file path changes. Number 1.1.31 belongs to PR #160 | Nakagamon | Draft (review-pending) |
+| **1.1.33** | 8 Dec 2026 | AC-21b run (issue #144): §3.1 row AC-21b PLANNED → PASS at `bc0d2d6`, with the new Section 3.1.1 (conditions, figures of the three runs of record on mains power, and the six earlier runs on battery of which four had a route over target). This is also the record of the re-run of `GET /api/history` and `GET /api/streak` for defect #159. §3.1 rows AC-26a-c: Implemented is now Yes (PR #162). **Not changed:** Sections 2, 2.1, 2.2 and their totals still show AC-21b and AC-26a-c as PLANNED (#153). No AC text, threshold, test mapping or file path changes | Nakagamon | Draft (review-pending) |
 
 --------------------------------------------------------------------------------
 
@@ -311,7 +312,7 @@ $$\text{Requirement ID (FR/BR/NFR)} \longrightarrow \text{Feature ID (F-xx)} \lo
 | AC-20b | F-11 | 2 | TEST-20b (Unit) | tests/unit/calorie_calc.test.ts | TEST-20b-1 … 20b-3 in `tests/unit/calorie_calc.test.ts` | Yes (PR #117) | Yes | PASS | `7818750` |
 | AC-20c | F-11 | 2 | TEST-20c (Unit) | tests/unit/calorie_calc.test.ts | TEST-20c-1 … 20c-4 in `tests/unit/calorie_calc.test.ts` | Yes (PR #117) | Yes | PASS | `7818750` |
 | AC-21a | F-06 | 2 | TEST-21a (Performance) | tests/performance/latency.test.ts | TEST-21a-1 … 21a-4 in `tests/performance/latency.test.ts` (run with `pnpm run test:perf`) | Yes | Yes | PASS | `51ef48e` |
-| AC-21b | SYS-01 | 3 | TEST-21b (Performance) | tests/performance/latency.test.ts | - | No | No | PLANNED | - |
+| AC-21b | SYS-01 | 3 | TEST-21b (Performance) | tests/performance/latency.test.ts | TEST-21b-1 (one case per protected route), 21b-2, 21b-3 in `tests/performance/latency.test.ts` (run with `pnpm run test:perf`); figures and conditions in Section 3.1.1 | In the #144 branch (not yet merged) | Yes | PASS | `bc0d2d6` |
 | AC-22a | F-01 | 1 | TEST-22a (Security) | tests/integration/security_access.test.ts | TEST-22a-1 … 22a-9 (22a-8 on `/me` and on a probe route) in `tests/integration/security_access.test.ts` | Yes | Yes | PASS | `d3bd039` |
 | AC-22b | F-01 | 1 | TEST-22b (Security) | tests/integration/security_access.test.ts | TEST-22b-1, 22b-2 in `tests/integration/security_access.test.ts` | Yes | Yes | PASS | `d3bd039` |
 | AC-22c | F-01, SYS-01 | 1, 2, 3 | TEST-22c (Security) | tests/integration/security_access.test.ts | TEST-22c-1, 22c-2 in `tests/integration/security_access.test.ts` (stage 1: F-01 routes and probes) and the F-03 route cases (registry entries, 401 without a token) at `e256732`; stage 2 (v1.1.8, issue #18, Sprint 1 routes only): F-02 / F-04 / F-06 route cases and the generic TEST-22c-1/2 over the registry at `7c73e92`; Sprint 2 stage (v1.1.26, issue #78): a matrix row for each of the eight Sprint 2 routes (registry policy asserted in full; F-05, F-07 and F-08 may not register a route outside the matrix), no token → 401 and Manager → 403 on each with the database unchanged, written in `7c81e72`; red runs on that commit (not committed): a route mounted without a policy fails TEST-22c-2, a Sprint 2 route left out of the matrix fails the Sprint 2 registry case | Yes | Yes | PASS | `d0573db` |
@@ -319,13 +320,69 @@ $$\text{Requirement ID (FR/BR/NFR)} \longrightarrow \text{Feature ID (F-xx)} \lo
 | AC-24a | F-04 | 1 | TEST-24a (Persistence) | tests/integration/persistence.test.ts | TEST-24a-1, 24a-2 in `tests/integration/persistence.test.ts` (plus the earlier reconnect case there) | Yes (PR #28) | Yes | PASS | `e29d8d3` |
 | AC-24b | SYS-01 | 3 | TEST-24b (Persistence) | tests/integration/persistence.test.ts | - | No | No | PLANNED | - |
 | AC-25 | F-01 – F-06 | 1 | TEST-25 (UI E2E) | tests/e2e/main_journey.spec.ts | TEST-25 in `tests/e2e/main_journey.spec.ts` (real API and DB, Playwright, mobile viewport; one journey: template created by the Manager → Alice logs in and adds it to her plan (3×10, weight 4, end date today) → logs 1 set / 10 reps → Quick Complete → the plan item's progress reads 100% → logout, login again → the two entries (Manual `10 reps`, Quick) are still there). **Not asserted:** the overall daily percent (Alice is shared with parallel specs; API 61.6 vs screen 60.1 was seen), so "progress 100%" is checked on the plan item, not on the overall figure | Yes | Yes | PASS | `f6afd41` |
-| AC-26a | F-10 | 3 | TEST-26a (System) | tests/system/monthly_summary.test.ts | TEST-26a-1 … 26a-12 in `tests/system/monthly_summary.test.ts` | In the #142 branch (not yet merged) | Yes | PASS | `08697fd` |
-| AC-26b | F-10 | 3 | TEST-26b (System) | tests/system/monthly_summary.test.ts | TEST-26b-1 … 26b-3 in `tests/system/monthly_summary.test.ts` | In the #142 branch (not yet merged) | Yes | PASS | `08697fd` |
-| AC-26c | F-10 | 3 | TEST-26c (System) | tests/system/monthly_summary.test.ts | TEST-26c-1 … 26c-3 in `tests/system/monthly_summary.test.ts` | In the #142 branch (not yet merged) | Yes | PASS | `08697fd` |
+| AC-26a | F-10 | 3 | TEST-26a (System) | tests/system/monthly_summary.test.ts | TEST-26a-1 … 26a-12 in `tests/system/monthly_summary.test.ts` | Yes (PR #162) | Yes | PASS | `08697fd` |
+| AC-26b | F-10 | 3 | TEST-26b (System) | tests/system/monthly_summary.test.ts | TEST-26b-1 … 26b-3 in `tests/system/monthly_summary.test.ts` | Yes (PR #162) | Yes | PASS | `08697fd` |
+| AC-26c | F-10 | 3 | TEST-26c (System) | tests/system/monthly_summary.test.ts | TEST-26c-1 … 26c-3 in `tests/system/monthly_summary.test.ts` | Yes (PR #162) | Yes | PASS | `08697fd` |
 | AC-27 | F-03 | 1 | TEST-27 (API/DB Integration) | tests/integration/template_snapshot.test.ts | TEST-27-1 … 27-3 in `tests/integration/template_snapshot.test.ts` (fixture: a Push-up-like template created by the Manager through the API; no red run, two mutation checks failed as intended) | Yes (PR #27) | Yes | PASS | `a97da65` |
 | AC-28a | F-11 | 2 | TEST-28a (API/DB Integration) | tests/integration/calorie_weightlog.test.ts | TEST-28a-1 … 28a-5 in `tests/integration/calorie_weightlog.test.ts` | Yes (PR #117) | Yes | PASS | `7818750` |
 | AC-28b | F-11 | 2 | TEST-28b (API/DB Integration) | tests/integration/calorie_weightlog.test.ts | TEST-28b-1 … 28b-5 in `tests/integration/calorie_weightlog.test.ts` | Yes (PR #117) | Yes | PASS | `7818750` |
 | AC-28c | F-11 | 2 | TEST-28c (API/DB Integration) | tests/integration/calorie_weightlog.test.ts | TEST-28c-1 … 28c-8 in `tests/integration/calorie_weightlog.test.ts` (28c-5 … 28c-8: `otherActivity`, see 1.1.15); TEST-06f-1 in `tests/integration/progress_api.test.ts` re-checks AC-06f with the calorie fields | Yes (PR #117) | Yes | PASS | `7818750` |
+
+##### 3.1.1 AC-21b Run Record (issue #144, 8 December 2026)
+
+Command `pnpm run test:perf`, commit `bc0d2d6` (clean working tree; `staging/sprint-3` `453e03a` plus the benchmark), separate local test database. Every route: 500 requests at concurrency 50 after 20 warm-up requests; no response had an unexpected status in any of the nine runs. Dataset (SYS-01 §13 item 1): 3 Participants x 8 plan items x 30 days, 720 entries each; for AC-21b the reader also has 3 reminders and 1 weight row; consuming routes have 520 prepared rows or tokens. Environment: 13th Gen Intel(R) Core(TM) i5-1340P x16, 15 GB, Linux 7.0.0-38-generic x64, Node v24.14.1, PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) in Docker, load client, server and database on one machine. **Not measured on Cloud Run.**
+
+**Runs 7 to 9: result of record** (laptop on its charger, 90 s pause before each run, started 15:44 to 15:49 UTC; 42 of 42 tests passed in each). p95 in ms:
+
+| Route | Test | Target | Run 7 | Run 8 | Run 9 |
+| ------ | ------ | ------ | ------ | ------ | ------ |
+| `GET /api/auth/me` | TEST-21b-1 | < 500 | 60.7 | 73.2 | 48.3 |
+| `GET /api/categories` | TEST-21b-1 | < 500 | 53.6 | 73.4 | 57.4 |
+| `GET /api/templates` | TEST-21b-1 | < 500 | 63.8 | 88 | 82.2 |
+| `GET /api/templates/:id` | TEST-21b-1 | < 500 | 70.7 | 71.8 | 70.9 |
+| `GET /api/plan-items` | TEST-21b-1 | < 500 | 73.1 | 73.5 | 68.4 |
+| `GET /api/plan-items/:id` | TEST-21b-1 | < 500 | 96.2 | 89.3 | 82 |
+| `GET /api/user-exercises` | TEST-21b-1 | < 500 | 56.4 | 62.1 | 54.8 |
+| `GET /api/plan` | TEST-21b-1 | < 500 | 82.5 | 100.2 | 82 |
+| `GET /api/entries` | TEST-21b-1 | < 500 | 56.7 | 69.8 | 65.1 |
+| `GET /api/entries/:id` | TEST-21b-1 | < 500 | 53.3 | 52.3 | 73.7 |
+| `GET /api/profile` | TEST-21b-1 | < 500 | 70.2 | 49.1 | 59.7 |
+| `GET /api/progress/daily` | TEST-21b-1 | < 500 | 101.6 | 94.6 | 117.5 |
+| `GET /api/progress/monthly` | TEST-21b-1 | < 500 | 94.6 | 85.4 | 87.5 |
+| `GET /api/history` | TEST-21b-1 | < 500 | 272.8 | 335.3 | 275 |
+| `GET /api/streak` | TEST-21b-1 | < 500 | 170 | 148.4 | 142.4 |
+| `GET /api/summary` | TEST-21b-1 | < 500 | 178 | 207.8 | 220.4 |
+| `GET /api/schedule` | TEST-21b-1 | < 500 | 90.1 | 66.1 | 68.8 |
+| `GET /api/reminders` | TEST-21b-1 | < 500 | 47 | 49.8 | 50.6 |
+| `POST /api/categories` | TEST-21b-1 | < 500 | 57.2 | 62.5 | 59.5 |
+| `PUT /api/categories/:id` | TEST-21b-1 | < 500 | 68.8 | 53.1 | 97.2 |
+| `POST /api/templates` | TEST-21b-1 | < 500 | 77.2 | 84.2 | 89.9 |
+| `PUT /api/templates/:id` | TEST-21b-1 | < 500 | 97.1 | 92.6 | 90.2 |
+| `POST /api/plan-items` | TEST-21b-1 | < 500 | 116.9 | 104.8 | 125.6 |
+| `PUT /api/plan-items/:id` | TEST-21b-1 | < 500 | 182.3 | 183 | 188 |
+| `POST /api/entries` | TEST-21b-1 | < 500 | 147.6 | 103 | 177.5 |
+| `POST /api/entries/quick-complete` | TEST-21b-1 | < 500 | 145.7 | 157.3 | 171 |
+| `PUT /api/entries/:id` | TEST-21b-1 | < 500 | 151.6 | 138.8 | 153 |
+| `PUT /api/profile` | TEST-21b-1 | < 500 | 80.1 | 92.7 | 93.7 |
+| `POST /api/reminders` | TEST-21b-1 | < 500 | 41.6 | 67.9 | 71.7 |
+| `PUT /api/reminders/:id` | TEST-21b-1 | < 500 | 88.5 | 84.5 | 89.8 |
+| `DELETE /api/categories/:id` | TEST-21b-1 | < 500 | 70.6 | 59.9 | 63.3 |
+| `DELETE /api/templates/:id` | TEST-21b-1 | < 500 | 65.4 | 58.3 | 68.2 |
+| `DELETE /api/entries/:id` | TEST-21b-1 | < 500 | 131.9 | 137.4 | 135.1 |
+| `DELETE /api/reminders/:id` | TEST-21b-1 | < 500 | 71.2 | 76.1 | 60.9 |
+| `POST /api/auth/logout` | TEST-21b-1 | < 500 | 84 | 93.5 | 82.2 |
+| `POST /api/auth/login` | TEST-21b-2 | < 1000 | 508.5 | 544.1 | 632.1 |
+
+**Runs 1 to 6: not all passed, kept for the record.** The laptop ran on battery (not in a power-saving mode; stated by the author). Runs 1 to 3 were back to back, runs 4 to 6 had a 90 s pause. Tests passed of 42: 42, 40, 39, 42, 41, 39. Routes with at least one figure over target (bold), p95 in ms:
+
+| Route | Test | Target | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Run 6 |
+| ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ | ------ |
+| `GET /api/progress/daily` | TEST-21a-1 | < 500 | 474.8 | **696.5** | **697.7** | 397.3 | **505.5** | **636.9** |
+| `GET /api/history` | TEST-21b-1 | < 500 | 475.1 | 480.5 | **530.1** | 458.9 | 478.9 | **513.9** |
+| `GET /api/summary` | TEST-21b-1 | < 500 | 426.5 | **527.6** | **521.6** | 494.5 | 458.8 | 345.3 |
+| `POST /api/auth/login` | TEST-21b-2 | < 1000 | 386.9 | 513.5 | 495.5 | 563.4 | 614.6 | **1386.2** |
+
+Power source is the only change made on purpose between runs 4 to 6 and runs 7 to 9; that it is the cause of the difference was not tested separately. AC-21b is therefore recorded as PASS **on this machine on mains power**; on battery it was not met in every run. `TEST-21b-3` failed before the `GET /api/summary` entry was added (at `7f9ea65`) and passes at `bc0d2d6`.
 
 --------------------------------------------------------------------------------
 
