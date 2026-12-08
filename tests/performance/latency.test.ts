@@ -422,6 +422,13 @@ describeWithDatabase('AC-21a latency benchmark (real PostgreSQL, in-process HTTP
       expectWithin(result, P95_TARGET_MS);
     }, 300_000);
 
+    // The table entry times the current month only (5 days of data at NOW); defect #166.
+    it('TEST-21b-1: GET /api/summary p95 < 500 ms (past month 2026-10)', async () => {
+      const token = readerToken;
+      const result = await runLoad('TEST-21b-1', 'GET /api/summary?month=2026-10', () => ({ method: 'GET', path: '/api/summary?month=2026-10', token }), [200]);
+      expectWithin(result, P95_TARGET_MS);
+    }, 300_000);
+
     it('TEST-21b-2: POST /api/auth/login, measured separately, p95 < 1,000 ms', async () => {
       const result = await runLoad(
         'TEST-21b-2',
