@@ -402,3 +402,137 @@ describeWithDatabase('AC-24a data persistence after application restart', () => 
     }
   })
 })
+
+describeWithDatabase('AC-24b restart persistence over the final route set', () => {
+  const email = `persistence-final-${randomUUID()}@exercise.test`
+  const DAY_1 = '2026-12-01'
+  const DAY_2 = '2026-12-02'
+  const opened: PrismaClient[] = []
+  let userId: string | undefined
+
+  const open = (): PrismaClient => {
+    const client = newPrisma()
+    opened.push(client)
+    return client
+  }
+
+  // The suite owns its Participant, so the seeded users' rows (TEST-24a-1 counts
+  // Alice's weight rows) are never touched. The seeded password hash is reused.
+  beforeAll(async () => {
+    const prisma = open()
+    const alice = await prisma.user.findUniqueOrThrow({ where: { email: 'alice@exercise.test' } })
+    const user = await prisma.user.create({
+      data: { email, passwordHash: alice.passwordHash, role: 'PARTICIPANT', displayName: 'Final Persistence' },
+    })
+    userId = user.id
+  })
+
+  afterAll(async () => {
+    // Guard: `where: { userId: undefined }` would match every row.
+    if (userId) {
+      const cleanup = open()
+      await cleanup.ledgerEntry.deleteMany({ where: { userId } })
+      await cleanup.planItem.deleteMany({ where: { userId } })
+      await cleanup.userExercise.deleteMany({ where: { userId } })
+      await cleanup.weightLog.deleteMany({ where: { userId } })
+      await cleanup.reminderSetting.deleteMany({ where: { userId } })
+      await cleanup.user.delete({ where: { id: userId } })
+    }
+    for (const client of opened) await client.$disconnect()
+  })
+
+  // SYS-01 STS §8 TEST-24b-1 (AC-24b): data created through F-05, F-07, F-09 and the
+  // profile route is read back through the API by a new app instance on a new connection.
+  it('TEST-24b-1: a new plan version, an edited entry, a profile weight and a reminder survive a restart, and the old plan version is still there', async () => {
+    const prismaBefore = open()
+    const clock = new MutableClock(new Date(`${DAY_1}T03:00:00.000Z`)) // 10:00 Asia/Bangkok
+    const appBefore = buildIntegrationApp(prismaBefore, clock)
+    const login = async (app: ReturnType<typeof buildIntegrationApp>): Promise<Record<string, string>> => {
+      const res = await request(app).post('/api/auth/login').send({ email, password: env.seedParticipantPassword })
+      expect(res.status, JSON.stringify(res.body)).toBe(200)
+      return { Authorization: `Bearer ${res.body.token as string}` }
+    }
+    const squat = await prismaBefore.exerciseTemplate.findFirstOrThrow({ where: { name: 'Barbell Squat' } })
+
+    // Day 1: plan item, version 1.
+    const day1Auth = await login(appBefore)
+    const created = await request(appBefore).post('/api/plan-items').set(day1Auth).send({
+      source: 'TEMPLATE',
+      templateId: squat.id,
+      priorityWeight: 3,
+      targetSets: 4,
+      targetRepsPerSet: 10,
+      loadKg: 40,
+    })
+    expect(created.status, JSON.stringify(created.body)).toBe(201)
+    const v1Id = created.body.planItem.id as string
+    const exerciseId = created.body.userExercise.id as string
+
+    // Day 2: new plan version (F-07), entry then edit (F-05), weight, reminder (F-09).
+    clock.set(new Date(`${DAY_2}T03:00:00.000Z`))
+    const auth = await login(appBefore)
+
+    const changed = await request(appBefore).put(`/api/plan-items/${v1Id}`).set(auth).send({ targetSets: 5, loadKg: 45 })
+    expect(changed.status, JSON.stringify(changed.body)).toBe(200)
+    const v2Id = changed.body.planItem.id as string
+
+    const logged = await request(appBefore)
+      .post('/api/entries')
+      .set(auth)
+      .send({ userExerciseId: exerciseId, sets: 2, totalReps: 20 })
+    expect(logged.status, JSON.stringify(logged.body)).toBe(201)
+    const entryId = logged.body.entry.id as string
+    const edited = await request(appBefore).put(`/api/entries/${entryId}`).set(auth).send({ sets: 3, totalReps: 27 })
+    expect(edited.status, JSON.stringify(edited.body)).toBe(200)
+
+    const weight = await request(appBefore).put('/api/profile').set(auth).send({ weightKg: 64.5 })
+    expect(weight.status, JSON.stringify(weight.body)).toBe(200)
+
+    const reminder = await request(appBefore)
+      .post('/api/reminders')
+      .set(auth)
+      .send({ timeOfDay: '07:15', repeatDays: [1, 3, 5], label: 'Final persistence', enabled: false })
+    expect(reminder.status, JSON.stringify(reminder.body)).toBe(201)
+
+    const readAll = async (app: ReturnType<typeof buildIntegrationApp>, headers: Record<string, string>) => {
+      const get = async (path: string) => {
+        const res = await request(app).get(path).set(headers)
+        expect(res.status, `${path}: ${JSON.stringify(res.body)}`).toBe(200)
+        return res.body
+      }
+      return {
+        planItems: await get('/api/plan-items'),
+        planDay1: await get(`/api/plan?date=${DAY_1}`),
+        planDay2: await get(`/api/plan?date=${DAY_2}`),
+        entries: await get(`/api/entries?date=${DAY_2}`),
+        entry: await get(`/api/entries/${entryId}`),
+        profile: await get('/api/profile'),
+        reminders: await get('/api/reminders'),
+      }
+    }
+    const before = await readAll(appBefore, auth)
+
+    // Restart: a brand-new application instance (new PrismaClient) on the same database.
+    await prismaBefore.$disconnect()
+    const appAfter = buildIntegrationApp(open(), clock)
+    const after = await readAll(appAfter, await login(appAfter))
+
+    // Explicit values, so that an equally wrong "before" and "after" cannot pass.
+    expect(after.planItems).toMatchObject([
+      { planItem: { id: v1Id, version: 1, targetSets: 4, targetRepsPerSet: 10, loadKg: 40, effectiveFrom: DAY_1 } },
+      { planItem: { id: v2Id, version: 2, targetSets: 5, targetRepsPerSet: 10, loadKg: 45, effectiveFrom: DAY_2 } },
+    ])
+    expect(after.planItems).toHaveLength(2)
+    expect(after.planDay1.items).toMatchObject([{ planItem: { id: v1Id } }])
+    expect(after.planDay2.items).toMatchObject([{ planItem: { id: v2Id } }])
+    expect(after.entries.entries).toMatchObject([{ id: entryId, sets: 3, totalReps: 27, logDate: DAY_2 }])
+    expect(after.entries.entries).toHaveLength(1)
+    expect(after.profile).toMatchObject({ currentWeightKg: 64.5, weightEffectiveDate: DAY_2 })
+    expect(after.reminders).toMatchObject([
+      { id: reminder.body.id as string, timeOfDay: '07:15', repeatDays: [1, 3, 5], label: 'Final persistence', enabled: false },
+    ])
+    expect(after.reminders).toHaveLength(1)
+    // And every response is identical to the one before the restart.
+    expect(after).toEqual(before)
+  })
+})

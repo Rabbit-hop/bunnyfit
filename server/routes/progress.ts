@@ -10,6 +10,19 @@ import type { ProfileRepository } from '../repositories/profileRepository.js';
 import type { RouteRegistrar } from './register.js';
 import { findRoutePolicy, type RoutePolicy } from './registry.js';
 
+/** F-06 R13, shared with F-10 R9: `month` defaults to the current month, is `YYYY-MM` and is not in the future. */
+export function parseMonth(raw: unknown, today: string): string {
+  const currentMonth = today.slice(0, 7);
+  const month = raw === undefined ? currentMonth : raw;
+  if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    throw validationError([{ field: 'month', limit: 'must be a month YYYY-MM' }]);
+  }
+  if (month > currentMonth) {
+    throw validationError([{ field: 'month', limit: `must not be after the current month (${currentMonth})` }]);
+  }
+  return month;
+}
+
 /**
  * F-06 §4.1 `GET /api/progress/daily?date=YYYY-MM-DD` (Participant, self-scoped, read-only).
  * Role and `?userId=` ownership (R1, §3.4) are enforced by the registry policy before this
@@ -51,15 +64,7 @@ export function registerProgressRoutes(
     asyncHandler(async (req, res) => {
       if (!req.auth) throw appError('UNAUTHENTICATED', 'Authentication required.');
       const today = deps.clock.today();
-      const currentMonth = today.slice(0, 7);
-      const raw = req.query['month'];
-      const month = raw === undefined ? currentMonth : raw;
-      if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
-        throw validationError([{ field: 'month', limit: 'must be a month YYYY-MM' }]);
-      }
-      if (month > currentMonth) {
-        throw validationError([{ field: 'month', limit: `must not be after the current month (${currentMonth})` }]);
-      }
+      const month = parseMonth(req.query['month'], today);
       res.status(200).json(await monthlyProgress(deps, req.auth.userId, month, today));
     }),
   );

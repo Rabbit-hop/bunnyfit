@@ -44,8 +44,9 @@ export interface EntryRepository {
    */
   listEntriesBetween(userId: string, from: string, to: string): Promise<EntryRecord[]>;
   /**
-   * F-06 §4.2 (monthly, #108): the same rows as `listEntriesBetween`, but only the columns
-   * `cumulativeFor` reads, so a month of entries is not mapped into full API records.
+   * F-06 §4.2 (monthly, #108) and F-08 §4.5 (Streak, #159): the same entries as `listEntriesBetween`,
+   * summed by the database to one row per exercise and date with the columns `cumulativeFor` reads,
+   * ordered by `logDate`. Computed on read; nothing is stored.
    */
   listCumulativeEntriesBetween(userId: string, from: string, to: string): Promise<CumulativeEntry[]>;
   /** Owner of an entry, or null when it does not exist (route ownership check, §4.6). */
@@ -89,7 +90,7 @@ export interface EntryScope {
 const toDate = (day: string): Date => new Date(`${day}T00:00:00.000Z`);
 const toDay = (date: Date): string => date.toISOString().slice(0, 10);
 
-export function toEntryRecord(row: Prisma.LedgerEntryGetPayload<object>): EntryRecord {
+export function toEntryRecord(row: Omit<Prisma.LedgerEntryGetPayload<object>, 'userId'>): EntryRecord {
   return {
     id: row.id,
     userExerciseId: row.userExerciseId,
@@ -170,26 +171,29 @@ export function createPrismaEntryRepository(prisma: PrismaClient): EntryReposito
     ...scope,
 
     async listEntriesBetween(userId, from, to) {
-      const rows = await prisma.ledgerEntry.findMany({
-        where: { userId, logDate: { gte: toDate(from), lte: toDate(to) } },
-        orderBy: [{ logDate: 'asc' }, { createdAt: 'asc' }],
-      });
+      // #159: a parameterised SQL read; `findMany` spent most of GET /api/history building the rows.
+      const rows = await prisma.$queryRaw<Array<Omit<Prisma.LedgerEntryGetPayload<object>, 'userId'>>>`
+        SELECT "id", "userExerciseId", "logDate", "sets", "totalReps", "durationSec", "distanceKm", "kind", "createdAt"
+        FROM "LedgerEntry"
+        WHERE "userId" = ${userId}::uuid AND "logDate" BETWEEN ${from}::date AND ${to}::date
+        ORDER BY "logDate" ASC, "createdAt" ASC`;
       return rows.map(toEntryRecord);
     },
 
     async listCumulativeEntriesBetween(userId, from, to) {
-      const rows = await prisma.ledgerEntry.findMany({
+      const rows = await prisma.ledgerEntry.groupBy({
+        by: ['userExerciseId', 'logDate'],
         where: { userId, logDate: { gte: toDate(from), lte: toDate(to) } },
-        select: { userExerciseId: true, logDate: true, sets: true, totalReps: true, durationSec: true, distanceKm: true },
-        orderBy: [{ logDate: 'asc' }, { createdAt: 'asc' }],
+        _sum: { sets: true, totalReps: true, durationSec: true, distanceKm: true },
+        orderBy: [{ logDate: 'asc' }, { userExerciseId: 'asc' }],
       });
       return rows.map((row) => ({
         userExerciseId: row.userExerciseId,
         logDate: toDay(row.logDate),
-        sets: row.sets,
-        totalReps: row.totalReps,
-        durationSec: row.durationSec,
-        distanceKm: row.distanceKm?.toNumber() ?? null,
+        sets: row._sum.sets,
+        totalReps: row._sum.totalReps,
+        durationSec: row._sum.durationSec,
+        distanceKm: row._sum.distanceKm?.toNumber() ?? null,
       }));
     },
 

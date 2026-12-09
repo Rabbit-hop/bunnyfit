@@ -14,7 +14,7 @@ type Props = {
   onSelect: (iso: string) => void
 }
 
-function Arrow({ dir, label, testId, onClick }: { dir: 'prev' | 'next'; label: string; testId: string; onClick: () => void }) {
+export function Arrow({ dir, label, testId, onClick }: { dir: 'prev' | 'next'; label: string; testId: string; onClick: () => void }) {
   return (
     <button type="button" className="cal-arrow" aria-label={label} data-testid={testId} onClick={onClick}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
