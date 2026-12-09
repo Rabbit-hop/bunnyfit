@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.8
+**Contract Version:**  0.1.9
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  8 December 2026 (0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the access-matrix run over the registered routes is recorded in RTM 1.1.34 (tested at `b628f02`) and the AC-21b latency run in RTM 1.1.33 (tested at `bc0d2d6`); the `TEST-24b-1` persistence run is recorded in RTM 1.1.36; the AC-23 validation cases in RTM 1.1.37 (tested at `2b29899`); the post-deployment persistence check (`TEST-24b-2`) is Sprint 3 work and is not recorded as run here. 0.1.2 to 0.1.8 are review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  9 December 2026 (0.1.9); 8 December 2026 (0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the access-matrix run over the registered routes is recorded in RTM 1.1.34 (tested at `b628f02`) and the AC-21b latency run in RTM 1.1.33 (tested at `bc0d2d6`) and its re-measurement on the charger and on battery in RTM 1.1.38 (tested at `b2a00c2`); the `TEST-24b-1` persistence run is recorded in RTM 1.1.36; the AC-23 validation cases in RTM 1.1.37 (tested at `2b29899`); the post-deployment persistence check (`TEST-24b-2`) is Sprint 3 work and is not recorded as run here. 0.1.2 to 0.1.9 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -24,6 +24,7 @@
 | **0.1.6** | 8 Dec 2026 | Status line and §13 item 7 only (issue #147): the Status line still said the access-matrix run had not happened, against 0.1.5, and review-pending versions are now listed; item 7 is closed after the review of PR #163. Numbered 0.1.5 and 0.1.6 at the merge, where #144 had taken 0.1.4. No design, AC or STS change | Onsinee | Review-pending |
 | **0.1.7** | 8 Dec 2026 | Records the implementation of `TEST-24b-1` (issue #148, `b096ca3`) in `tests/integration/persistence.test.ts`: a suite-owned Participant, a plan version through `PUT /api/plan-items/:id`, an edited entry, a profile weight and a reminder, read back through the API by a new app instance and database connection. AC and STS text unchanged. The run result is in RTM 1.1.36; `TEST-24b-2` is not run | Onsinee | Review-pending |
 | **0.1.8** | 8 Dec 2026 | Closes §13 item 6 (issue #149): adds three reminder-field cases for AC-23, `TEST-23-9` (`label` over 40 characters), `TEST-23-10` (empty `timeOfDay`) and `TEST-23-11` (no `repeatDays`) (§3.4, §7, §8, DoD 5). AC text of the RTM unchanged; no UI or API change is planned. Written as 0.1.6 and numbered 0.1.8 at the merge with `staging/sprint-3` (PR #163 had taken 0.1.5 and 0.1.6); 0.1.7 is issue #148 (PR #169). No test run is claimed | Onsinee | Review-pending |
+| **0.1.9** | 9 Dec 2026 | Defect #166: §3.1 adds that `GET /api/summary` is also timed for the past month `2026-10`, which holds more of the seeded entries than the current month at the test clock, as an extra `TEST-21b-1` case with the same load and threshold. AC text, thresholds and test IDs unchanged. No result is claimed. After the review of PR #172 (`dedf525`): the Contract Version, Date and Status lines now name 0.1.9 | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -70,6 +71,7 @@ Values below are from SRS NFR-01, RTM AC-21b and SDS §10 text; anything not in 
 | ------ | ------ |
 | Routes measured | **All protected routes** in the registry (every route except the public `GET /api/health`); the benchmark list is a **hand-written table keyed by registry route** (method and path), each entry with a request factory, the role/token to use and the expected success status; a guard test fails if a registry route has no table entry (`TEST-21b-3`); a registry cannot generate valid bodies or ids, so a generated list is not claimed; `POST /api/auth/login` is measured **separately** |
 | Load per route | At least 500 requests per route at concurrency 50 (NFR-01) |
+| Months of `GET /api/summary` (0.1.9) | The current month of the test clock (the table entry) **and** the past month `2026-10`, each with the load and threshold of this table |
 | Statistic and threshold | p95 per route; each protected route p95 < 500 ms; login p95 < 1,000 ms (AC-21b) |
 | Dataset | A seeded database whose size is **documented in the run record** (NFR-01); the F-06 §5 dataset (3 Participants, 8 plan items each, 30 days of entries) is the starting point, see §13 |
 | Runner | Supertest / Vitest benchmark runner (NFR-01 verification column), in `tests/performance/latency.test.ts`; on demand or on the release PR (SDS §9.3) |
