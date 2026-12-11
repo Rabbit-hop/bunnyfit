@@ -4,7 +4,7 @@
 **Document Version:**  1.1.5
 **SRS Baseline Version:**  1.1.0
 **Date:**  11 December 2026 (1.1.5, 1.1.4; 1.1.3: 9 December 2026; 1.1.2: 29 November 2026; 1.1.1: 27 November 2026; 1.1.0: 6 November 2026)
-**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved and merged (PR #127); revisions 1.1.2 to 1.1.4 are Drafts, review-pending (Updated with Resolved Architecture & Design Decisions B1–B8) Note added in 1.1.5 (11 Dec 2026): revisions 1.1.1 (PR #127), 1.1.2 (PR #139), 1.1.3 and 1.1.4 (PR #175) were merged through pull requests that the reviewer approved (PR #127 at `fe7c03b`; PR #139 at `42f4efc`; PR #175 at `82ef20b`); the Status column of those rows was not updated and still reads Draft (review-pending).
+**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved and merged (PR #127); revisions 1.1.2 to 1.1.4 are Drafts, review-pending (Updated with Resolved Architecture & Design Decisions B1–B8). Note added in 1.1.5 (11 Dec 2026): revisions 1.1.1 (PR #127), 1.1.2 (PR #139), 1.1.3 and 1.1.4 (PR #175) were merged through pull requests that the reviewer approved (PR #127 at `fe7c03b`; PR #139 at `42f4efc`; PR #175 at `82ef20b`); the Status column of those rows was not updated and still reads Draft (review-pending).
 
 --------------------------------------------------------------------------------
 

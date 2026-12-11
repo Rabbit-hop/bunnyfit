@@ -1,6 +1,6 @@
 # BunnyFit Sprint 3 (Final Release): UAT Quick Test
 
-Checklist version 0.1.3 (same as the UAT cases document).
+Checklist version 0.1.3 (the version of the UAT cases document when this checklist was handed over; that document has a later version number).
 
 Everything is tested in the browser; no API tool is needed. Fill in the results in a copy of this file and return it with the `evidence/` folder.
 

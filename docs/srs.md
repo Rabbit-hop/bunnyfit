@@ -4,7 +4,7 @@
 **Document Version:**  1.1.4
 **SRS Baseline Version:**  1.1.0
 **Date:**  11 December 2026 (1.1.4; 9 December 2026: 1.1.3; 1.1.2: 27 November 2026; 1.1.1: 24 November 2026; 1.1.0: 6 November 2026)
-**Status:**  Approved Baseline 1.1.0; revision 1.1.1 (Lab 7 change) approved in PR #114; revisions 1.1.2 and 1.1.3 are Drafts, review-pending. (Updated with Resolved Architecture, Design Decisions B1–B8, F-02 Error Codes, and ReminderSetting Schema Alignment) Note added in 1.1.4 (11 Dec 2026): revisions 1.1.2 (PR #127) and 1.1.3 (PR #175) were merged through pull requests that the reviewer approved (PR #127 at `fe7c03b`; PR #175 at `82ef20b`); the Status column of those rows was not updated and still reads Draft (review-pending).
+**Status:**  Approved Baseline 1.1.0; revision 1.1.1 (Lab 7 change) approved in PR #114; revisions 1.1.2 and 1.1.3 are Drafts, review-pending. (Updated with Resolved Architecture, Design Decisions B1–B8, F-02 Error Codes, and ReminderSetting Schema Alignment). Note added in 1.1.4 (11 Dec 2026): revisions 1.1.2 (PR #127) and 1.1.3 (PR #175) were merged through pull requests that the reviewer approved (PR #127 at `fe7c03b`; PR #175 at `82ef20b`); the Status column of those rows was not updated and still reads Draft (review-pending).
 
 --------------------------------------------------------------------------------
 
