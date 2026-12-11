@@ -6,7 +6,7 @@
 **Contract Version:**  0.3.3
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0, F-01 contract 0.3.0, F-02 and F-03 contracts 0.3.0)
 **Date:**  11 December 2026 (0.3.3); 10 November 2026
-**Status:**  Approved: v0.3.0 by the reviewer's reply on PR #24 (9 Nov 2026); v0.3.1 (10 Nov 2026) is documentation-only (PR #28 review fixes B1/Q-a/Q10) and was approved by Onsinee in the PR #28 review at `0ff22bd` (10 Nov 2026). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
+**Status:**  Approved: v0.3.0 by the reviewer's reply on PR #24 (9 Nov 2026); v0.3.1 (10 Nov 2026) is documentation-only (PR #28 review fixes B1/Q-a/Q10) and was approved by Onsinee in the PR #28 review at `0ff22bd` (10 Nov 2026). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows that name PR #180 are approved by that PR, which cannot be merged without the reviewer's approval; every other row names its own approval. An approval was not read sentence by sentence.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-1/F-04-daily-logging.md`
 

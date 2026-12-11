@@ -6,7 +6,7 @@
 **Contract Version:**  0.4.1
 **SRS Baseline Version:**  1.1.0, with revision 1.1.1 for the Lab 7 change (Feature Inventory 1.1.0, RTM 1.1.0 and RTM 1.1.16, System-Level SDS 1.1.0, F-01 contract 0.3.0)
 **Date:**  11 December 2026 (0.4.1); 24 November 2026 (0.4.0; 0.3.0: 6 November 2026)
-**Status:**  v0.3.0 Approved by the reviewer's reply on PR #24 (9 Nov 2026); v0.4.0 (Lab 7 change) and later revisions approved as given in the Status column of each row. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
+**Status:**  v0.3.0 Approved by the reviewer's reply on PR #24 (9 Nov 2026); v0.4.0 (Lab 7 change) and later revisions approved as given in the Status column of each row. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows that name PR #180 are approved by that PR, which cannot be merged without the reviewer's approval; every other row names its own approval. An approval was not read sentence by sentence.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-1/F-02-exercise-library.md`
 

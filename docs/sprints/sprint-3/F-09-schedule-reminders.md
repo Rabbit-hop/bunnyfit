@@ -6,7 +6,7 @@
 **Contract Version:**  0.1.6
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, SRS 1.1.0, System-Level SDS 1.1.1, RTM 1.1.13, Sprint Plan 1.3.0, F-03 contract on `staging/sprint-2`, F-07 contract 0.1.2)
 **Date:**  11 December 2026 (0.1.6, 0.1.5); 8 December 2026 (0.1.4); 26 November 2026
-**Status:**  Approved. Concise contract for Deliverable 2 Part C: enough detail to control the implementation, not a frozen final design. The implementation was merged in PR #131 and released in `sprint2-v1.0.0` (AC-09a–c PASS, RTM 1.1.28); it is in `final-v1.0.0`. Open questions are in §13. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
+**Status:**  Approved. Concise contract for Deliverable 2 Part C: enough detail to control the implementation, not a frozen final design. The implementation was merged in PR #131 and released in `sprint2-v1.0.0` (AC-09a–c PASS, RTM 1.1.28); it is in `final-v1.0.0`. Open questions are in §13. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows that name PR #180 are approved by that PR, which cannot be merged without the reviewer's approval; every other row names its own approval. An approval was not read sentence by sentence.
 **Primary Author:**  Onsinee  |  **Reviewer:**  Nakagamon
 **Repository Path:**  `docs/sprints/sprint-3/F-09-schedule-reminders.md`
 **Issue:**  #81 (Part 1: this contract; Part 2: implementation)

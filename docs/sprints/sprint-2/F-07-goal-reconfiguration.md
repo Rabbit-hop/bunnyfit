@@ -6,7 +6,7 @@
 **Contract Version:**  0.1.5
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10, System-Level SDS 1.1.1, Sprint Plan 1.2.0, F-03 contract 0.3.1, F-04 contract 0.3.2, F-05 contract 0.1.1, F-06 contract 0.3.1)
 **Date:**  11 December 2026 (0.1.5); 23 November 2026
-**Status:**  Approved. Open questions are in §13; none of them is decided here. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
+**Status:**  Approved. Open questions are in §13; none of them is decided here. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows that name PR #180 are approved by that PR, which cannot be merged without the reviewer's approval; every other row names its own approval. An approval was not read sentence by sentence.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-07-goal-reconfiguration.md`
 

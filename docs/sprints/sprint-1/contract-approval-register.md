@@ -4,7 +4,7 @@
 
 **Reviewer:** Onsinee (GitHub `justfepwx12`). **Author of all five contracts:** Nakagamon (`fahsai-02`).
 
-**Document version:** 0.1.9 · **Date:** 11 December 2026 (0.1.9); 11 November 2026 · **Status:** Approved: F-01–F-04 (PR #24 reply) and F-06 v0.3.1 (PR #24 reply, 14:57 UTC) approved; F-03 v0.3.1 approved by the PR #27 review at `9fc5582` (10 Nov 2026, 08:11 UTC); F-04 v0.3.1 approved by the PR #28 review at `0ff22bd` (11 Nov 2026, 01:11 +07); the five-line reply of section 3 was recorded on 9 Nov 2026 (section 2.1.1). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
+**Document version:** 0.1.9 · **Date:** 11 December 2026 (0.1.9); 11 November 2026 · **Status:** Approved: F-01–F-04 (PR #24 reply) and F-06 v0.3.1 (PR #24 reply, 14:57 UTC) approved; F-03 v0.3.1 approved by the PR #27 review at `9fc5582` (10 Nov 2026, 08:11 UTC); F-04 v0.3.1 approved by the PR #28 review at `0ff22bd` (11 Nov 2026, 01:11 +07); the five-line reply of section 3 was recorded on 9 Nov 2026 (section 2.1.1). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows that name PR #180 are approved by that PR, which cannot be merged without the reviewer's approval; every other row names its own approval. An approval was not read sentence by sentence.
 
 ## 1. Evidence on GitHub (read 8 Nov 2026)
 

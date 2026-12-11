@@ -6,7 +6,7 @@
 **Contract Version:**  0.1.2
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10 register, System-Level SDS 1.1.1, F-04 contract 0.3.1)
 **Date:**  11 December 2026 (0.1.2); 23 November 2026
-**Status:**  Approved (v0.1.1 revises v0.1.0 after the PR #106 review; see the Status column of each row). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
+**Status:**  Approved (v0.1.1 revises v0.1.0 after the PR #106 review; see the Status column of each row). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows that name PR #180 are approved by that PR, which cannot be merged without the reviewer's approval; every other row names its own approval. An approval was not read sentence by sentence.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-05-entry-modification.md`
 
