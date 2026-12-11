@@ -59,7 +59,7 @@ This **Feature Inventory Specification** document compiles and classifies all fe
 | **F-09** | `docs/sprints/sprint-3/F-09-schedule-reminders.md` (PR #118) | Issue #81 Part 2, PR #131 | Merged (PR #131), released in `sprint2-v1.0.0`; AC-09a–c PASS at `783322b` (RTM 1.1.28). Was on 27 Nov: "Contract merged; **not implemented** (no routes in `server/routes/registry.ts`)" |
 | **F-10** | `docs/sprints/sprint-3/F-10-monthly-summary.md` (PR #103) | API PR #162 (issue #142); UI PR #165 (issue #143) | Merged, released in `final-v1.0.0` |
 | **F-11** | `docs/sprints/sprint-2/F-11-calories.md` (PR #105) | PR #117 | Merged, released in `sprint2-v1.0.0` |
-| **SYS-01** | `docs/sprints/sprint-3/SYS-01-hardening.md` (PR #103) | Sprint 1–3 (access matrix grows each sprint) | Sprint 2 access-matrix rows released in `sprint2-v1.0.0` (PR #125, issue #78); Sprint 3: latency PR #164, access matrix PR #163, restart persistence PR #169 and post-deployment marker script PR #161 reminder validation feedback PR #168 and past-month latency case PR #172, released in `final-v1.0.0`; TEST-24b-2 run on 10 Dec 2026 (issue #145); latency issue #166 closed |
+| **SYS-01** | `docs/sprints/sprint-3/SYS-01-hardening.md` (PR #103) | Sprint 1–3 (access matrix grows each sprint) | Sprint 2 access-matrix rows released in `sprint2-v1.0.0` (PR #125, issue #78); Sprint 3: latency PR #164, access matrix PR #163, restart persistence PR #169 and post-deployment marker script PR #161, reminder validation feedback PR #168 and past-month latency case PR #172, released in `final-v1.0.0`; TEST-24b-2 run on 10 Dec 2026 (issue #145); latency issue #166 closed |
 
 --------------------------------------------------------------------------------
 
