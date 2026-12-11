@@ -1,12 +1,13 @@
 ### Final User Acceptance Test (UAT) Results
 
 **Project:** BunnyFit, Habit and Activity Tracking (Exercise Domain) | **Course:** CPE 334, Final Delivery (brief §3.4)
-**Document version:** 0.1.0 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
+**Document version:** 0.1.1 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
 **Issue:** #152 | **Cases:** `docs/uat/final-uat-cases.md` (0.1.3)
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1.0 | 11 Dec 2026 | Record of the partner team's run of 10 Dec 2026 on `final-v1.0.0`. |
+| 0.1.1 | 11 Dec 2026 | Review of PR #174: the result lines of items 8 and 9 and the summary say what the PASS does not cover; §3 states how the two observations are handled. No result of the UAT team is changed. |
 
 --------------------------------------------------------------------------------
 
@@ -20,7 +21,7 @@
 | Cloud Run revision | `s27d6b925-00013-7mv`. Not written by the testers and not read on the day: it is the revision of the last successful deploy run before the test (#145). |
 | URL | `https://s27d6b925-4d7hbszvwq-as.a.run.app` |
 | Form used | The short-form checklist (10 items), see section 2 |
-| Result | 10 PASS, 0 FAIL, 0 BLOCKED |
+| Result | 10 PASS, 0 FAIL, 0 BLOCKED as returned. Item 9 was run without one step and item 8 is not counted as a re-test of #159 (§2) |
 | Problems reported by the UAT team | None |
 | Acceptance decision of the UAT team | Accepted |
 
@@ -39,12 +40,12 @@ Re-test of a fix: item 1 re-tested #122 (Lab 6) and passed.
 
 These are our own reading of the screenshots, not findings of the UAT team and not a re-test.
 
-- `10-reminder-added.png`, `10-reminder-updated.png`, `10-reminder-persisted.png`: at 360 px the reminder label "UAT stretch" is partly hidden behind the On/Off button.
-- `06-weight-rejected.png` shows the banner "Please fix the highlighted field." but not the field message the tester quoted.
+- `10-reminder-added.png`, `10-reminder-updated.png`, `10-reminder-persisted.png`: at 360 px the reminder label "UAT stretch" is partly hidden behind the On/Off button. **Handling: known limitation of `final-v1.0.0`, Minor** (the reminder can still be switched, edited and deleted, as item 10 did; the label cannot be read in full in the list). No code fix before submission. To be listed in the defect and debt register (#146).
+- `06-weight-rejected.png` shows the banner "Please fix the highlighted field." but not the field message the tester quoted. **Handling: limitation of this evidence, not recorded as a product defect.** The field message for an out-of-range weight is checked by `TEST-23-4` (`tests/e2e/validation_feedback.spec.ts`, RTM §3.1, AC-23).
 
 #### 4. Results per item
 
-Steps, expected results and actual results are copied from the returned file. Evidence is in `docs/uat/final-uat-evidence/`.
+Steps, expected results and actual results are copied from the returned file; the text marked "Product Team note" on the result lines of items 8 and 9 is ours. Evidence is in `docs/uat/final-uat-evidence/`.
 
 ##### Item 1. Sign in and out (UAT-S1-02, UAT-RT-122 / #122)
 
@@ -174,7 +175,7 @@ Steps, expected results and actual results are copied from the returned file. Ev
 | 3 | Open today's row | Push-up, 20 reps, "Manual" |
 | 4 | Press "Last 7 days" | Seven days, loaded without hanging |
 
-**Result (PASS / FAIL / BLOCKED):** PASS  **Tester:** Chanya Poolketkij  **Date and time:** 2026-12-10 19:59 +07
+**Result (PASS / FAIL / BLOCKED):** PASS (Product Team note: not counted as a re-test of #159, §2)  **Tester:** Chanya Poolketkij  **Date and time:** 2026-12-10 19:59 +07
 
 **Actual result (what you saw):**
 1. Opened Today -> `"1-day streak"`.
@@ -191,7 +192,7 @@ Steps, expected results and actual results are copied from the returned file. Ev
 | 3 | Look at the exercise list under the numbers | Push-up: 20 reps, 13.3 kcal |
 | 4 | Go back one month | "No targeted days in this month", the label reads "Current streak (as of today)", no exercise list |
 
-**Result (PASS / FAIL / BLOCKED):** PASS  **Tester:** Chanya Poolketkij  **Date and time:** 2026-12-10 19:59 +07
+**Result (PASS / FAIL / BLOCKED):** PASS (Product Team note: steps 1 to 4 as returned; the comparison with the upper monthly average, `UAT-F10` step 3, AC-26b, was not run, §2)  **Tester:** Chanya Poolketkij  **Date and time:** 2026-12-10 19:59 +07
 
 **Actual result (what you saw):**
 1. Opened Progress (`December 2026`) and scrolled below the calendar -> `"Summary: December 2026"` card shown. (`final-uat-evidence/09-monthly-summary.png`)
