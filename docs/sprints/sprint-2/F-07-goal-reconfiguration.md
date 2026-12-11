@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-07
 **Sprint:**  2 (goal creation is F-03, Sprint 1; history and streak are F-08, Sprint 2)
-**Contract Version:**  0.1.4
+**Contract Version:**  0.1.5
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10, System-Level SDS 1.1.1, Sprint Plan 1.2.0, F-03 contract 0.3.1, F-04 contract 0.3.2, F-05 contract 0.1.1, F-06 contract 0.3.1)
-**Date:**  23 November 2026
-**Status:**  Draft (review-pending). Open questions are in §13; none of them is decided here
+**Date:**  11 December 2026 (0.1.5); 23 November 2026
+**Status:**  Draft (review-pending). Open questions are in §13; none of them is decided here. Note added in 0.1.5 (11 Dec 2026): the revisions of this file up to 0.1.4 were merged through pull requests that the reviewer approved (PR #107 at `5587b05`, PR #115 at `92aa311`, PR #127 at `fe7c03b`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-07-goal-reconfiguration.md`
 
@@ -20,6 +20,7 @@
 | **0.1.2** | 24 Nov 2026 | Changes after the re-review of PR #107 (`5cd58c9`; F-07 was approved): TEST-07a-14 asserts the `fields` shape for a non-object body; TEST-07a-18 listed in TDD step 4; `createHistoricalEntry` sentence aligned with F-08 §5; reviewer pronouns removed from the text | Nakagamon | Draft |
 | **0.1.3** | 25 Nov 2026 | Implementation notes (issue #70), no behavior change: (1) `insertNextVersion` takes a `build(latest, exercise)` callback that returns the new fields or throws the validation error (the transaction rolls back); the pure `buildNextVersion` of §4.6 does the body-shape check, the R10 check and the merged validation in that order, so R3's order holds; (2) the "wrong type" part of R3's shape stage covers `priorityWeight`, the target fields, `repeatDays`, `endDate` and `effectiveFrom`; range and boundary checks stay in the merged stage; (3) TEST-07a-10 uses custom exercises and TEST-07a-11 sets `rangeMax` on the snapshot (see RTM 1.1.12); (4) TEST-07a-17 was written with the red tests; (5) TEST-07c-2 already passes before the route exists (the tie rule is existing behavior); (6) AC-07b is recorded PARTIAL until F-08 adds TEST-07b-2/07b-3 | Nakagamon | Draft |
 | **0.1.4** | 27 Nov 2026 | Status update only (issue #87): §12 P7-6 is marked applied, because RTM 1.1.27 rewords AC-07b in both BR-11 rows to "the Streak counted from closed days is unchanged; today's contribution follows SRS Q19". No rule, API, AC, STS or DoD change; AC-07b stays PASS at `127c248` (RTM §3.1). | Onsinee (67070501078) | Draft (review-pending) |
+| **0.1.5** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.4 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 *Rule: committed as a specification-only commit before any F-07 implementation; later changes are new versions with a reason, never silent rewrites.*
 

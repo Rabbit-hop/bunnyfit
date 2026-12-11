@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-11
 **Sprint:**  2 (CHANGE-02; all monthly kcal, including the monthly total, is F-10, Sprint 3)
-**Contract Version:**  0.1.3
+**Contract Version:**  0.1.4
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10, System-Level SDS 1.1.1, Sprint Plan 1.2.0, F-04 contract 0.3.1, F-06 contract 0.3.1)
-**Date:**  23 November 2026
-**Status:**  Draft (review pending; implementation must not start before the reviewer approves)
+**Date:**  11 December 2026 (0.1.4); 23 November 2026
+**Status:**  Draft (review pending; implementation must not start before the reviewer approves) Note added in 0.1.4 (11 Dec 2026): the revisions of this file up to 0.1.3 were merged through pull requests that the reviewer approved (PR #105 at `4bf55af`, PR #117 at `1e1e01f`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-11-calories.md`
 
@@ -19,6 +19,7 @@
 | **0.1.1** | 23 Nov 2026 | User decisions on the open questions of 0.1.0 (relayed by the lead, 23 Nov 2026): Q1 the daily total is the sum of the **unrounded** values rounded once (R6, TEST-28c-1 now 368.0, new TEST-20a-7); Q2 activity of exercises not planned on the date and free-form Rest Day entries **count** toward `totalCalories` and appear in a new top-level `otherActivity` array (R12, §4.1, TEST-28c-5 to 28c-7); Q3 monthly kcal is **not** part of F-11 and moves to F-10 (former §4.2, TEST-28a-6 and the monthly UI card removed); Q4, Q5, Q6 confirmed unchanged. No AC meaning, AC ID, test file path or schema change | Nakagamon | Draft |
 | **0.1.2** | 23 Nov 2026 | Changes after the review of Onsinee on `f27bd1c` (PR #105): table fixed; STS fixtures made self-contained (each test creates its own Participant, every day is a planned day unless stated, reps target given in TEST-28c-2); §9 now names the existing code and test that the change touches; §4.4 uses exact BigInt rational arithmetic like `progressCalc.ts` (no new dependency); "Set your body weight" wording aligned with `ui-spec.md`; AC-28c wording note; F-10 reuse stated; row order nits; limitation 6 on performance. Not taken: a DoD item to re-run `pnpm run test:perf`, and the F-11 cut decision (see §13). No AC ID, test file path or schema change | Nakagamon | Draft |
 | **0.1.3** | 26 Nov 2026 | §9 item (e) added after the review of PR #117 (Nakagamon, 25 Nov 2026, item 1): names TEST-06f-1 in `tests/integration/progress_api.test.ts` as a second existing F-06 expectation changed by F-11 (items compared without `calories`/`calorieError`, every other item field, `overallPercent` and `totalScore` still exact), with the commit and the reason. Records a deviation found during implementation; no rule, field, AC, STS or DoD item changed. Needs re-review by Nakagamon | Onsinee | Draft |
+| **0.1.4** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.3 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 *Rule: committed as a specification-only commit before any F-11 implementation; later changes are new versions with a reason, never silent rewrites.*
 

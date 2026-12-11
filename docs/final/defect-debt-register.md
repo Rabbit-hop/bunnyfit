@@ -39,7 +39,7 @@ Compromises in design or process that make later work harder. Unfinished require
 | D4 | `monthlySummary` reads plan items and entries itself and `streak()` reads them again | More database work per summary request as data grows | Medium | Share one read, then re-measure |
 | D5 | The latency guard TEST-21b-3 does not fail for a table entry whose route left the registry | A stale benchmark entry is skipped without notice | Low | Check both directions |
 | D6 | Existing categories longer than 30 characters in the deployed database were not checked | AC-02e validates new input only | Low | One count query at a deploy check |
-| D7 | README layout note still says `system/` and `performance/` tests are "planned" | Misleads a new reader | Low | Correct with #153 or the release PR |
+| D7 | README layout note said `system/` and `performance/` tests are "planned" | Misled a new reader | Low | Corrected in PR #177 (README layout line); the rest of the README was not re-read |
 
 ## 4. Blockers
 

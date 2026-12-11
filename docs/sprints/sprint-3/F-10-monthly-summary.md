@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-10
 **Sprint:**  3 (implementation after F-08 and F-11 are merged; plan §6.3)
-**Contract Version:**  0.2.4
+**Contract Version:**  0.2.5
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-3` at `463405d`)
-**Date:**  11 December 2026 (0.2.4); 8 December 2026 (0.2.2, 0.2.3); 4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
-**Status:**  0.2.1 approved by the reviewer on PR #158 (issue #141). 0.2.2 review-pending: the API of §4 is implemented (issue #142); the latency run (#144) was not merged when 0.2.2 and 0.2.3 were written; it was merged later (PR #164, RTM 1.1.33). 0.2.3 review-pending: the screen of §6 is implemented (issue #143, PR #165). Both are released in `final-v1.0.0`. 0.2.4 changes this Status line only
+**Date:**  11 December 2026 (0.2.5, 0.2.4); 8 December 2026 (0.2.2, 0.2.3); 4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
+**Status:**  0.2.1 approved by the reviewer on PR #158 (issue #141). 0.2.2 review-pending: the API of §4 is implemented (issue #142); the latency run (#144) was not merged when 0.2.2 and 0.2.3 were written; it was merged later (PR #164, RTM 1.1.33). 0.2.3 review-pending: the screen of §6 is implemented (issue #143, PR #165). Both are released in `final-v1.0.0`. 0.2.4 changes this Status line only. Note added in 0.2.5 (11 Dec 2026): the revisions of this file up to 0.2.4 were merged through pull requests that the reviewer approved (PR #103 at `0f0ffec`, PR #158 at `3c1f687`, PR #162 at `733e828`, PR #165 at `0580aa7`, `dd4e72b`, PR #177 at `8f7ecc2`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/F-10-monthly-summary.md`
 
@@ -24,6 +24,7 @@
 | **0.2.2** | 8 Dec 2026 | API implemented (issue #142); the Status line is brought up to date with the approval of 0.2.1. Notes on §4.2, no change of behaviour or response: the sum function exported from `calorieCalc.ts` is `sumExact`; the weight rows of a month are read with a new repository method `listWeightHistory` (every row up to `to`), because `listWeightsUpTo` returns only the latest `effectiveDate` | Nakagamon | Review-pending |
 | **0.2.3** | 8 Dec 2026 | Screen of §6 implemented (issue #143), no API change. Decision by Nakagamon on the "Month selector" of §6: the card has no second switcher; it follows the month switcher the Progress tab already has (current and past months only), so both monthly averages on the screen are of the same month. The card is placed under the calendar card that holds the F-06 monthly average card. Counts of one read "1 day". An exercise row without kcal reads "no kcal" | Nakagamon | Review-pending |
 | **0.2.4** | 11 Dec 2026 | Status line only (issue #145): the sentence that the latency run (#144) was not merged is brought up to date (PR #164, RTM 1.1.33), and the release `final-v1.0.0` (`41f3a46`) is named. No rule, API, AC, test or screen changes | Nakagamon | Draft (review pending) |
+| **0.2.5** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.2.4 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). The two items of §12 are closed: P10-1 is applied in SDS 1.1.3 (PR #175) and P10-2 in RTM 1.1.41, §3.1.3 (PR #178). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
@@ -271,8 +272,8 @@ The route, AC-26a–c, SDS §5 (`GET /api/summary?month=`) and §6.1 exist, but 
 
 | # | Pending item | Document | Status |
 | ------ | ------ | ------ | ------ |
-| P10-1 | SDS §5 response shape of `GET /api/summary`: `from` and `totalKcal` nullable, `kcalDaysSkipped`, `restDaysExcluded`, `currentStreak` as of today, activity window of R2 | SDS | Pending review (#153) |
-| P10-2 | RTM note on AC-26a: "total kcal" means the kcal rule of R2, R7, R11–R13 (all entries of the month up to `to` count; days without weight skipped; rounded once) | RTM | Pending review (#153) |
+| P10-1 | SDS §5 response shape of `GET /api/summary`: `from` and `totalKcal` nullable, `kcalDaysSkipped`, `restDaysExcluded`, `currentStreak` as of today, activity window of R2 | SDS | Applied in SDS 1.1.3 (PR #175, `docs/system-sds.md` §5) |
+| P10-2 | RTM note on AC-26a: "total kcal" means the kcal rule of R2, R7, R11–R13 (all entries of the month up to `to` count; days without weight skipped; rounded once) | RTM | Applied in RTM 1.1.41, §3.1.3 (PR #178) |
 
 Decisions recorded in this contract: 0.1.1 (1)–(4) were made by the user on 23 Nov 2026 (issue #82); 0.1.2 (skip rule R11–R13) was decided by Nakagamon as the lead, delegated by the user; both are in 0.1.3, approved by the reviewer on PR #103. The activity window of 0.2.0 was decided by the reviewer on PR #103 and agreed by Nakagamon on 3 Dec 2026.
 

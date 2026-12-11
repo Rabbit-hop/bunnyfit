@@ -2,9 +2,9 @@
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
 **Issue:**  #89 (Part 2, impact analysis and revised contract)
-**Document Version:**  0.1.0
-**Date:**  24 November 2026
-**Status:**  Draft (review-pending). Reviewer: Onsinee. Spec only: no code and no test is changed by this document or by the commits that carry it
+**Document Version:**  0.1.1
+**Date:**  11 December 2026 (0.1.1); 24 November 2026
+**Status:**  Draft (review-pending). Reviewer: Onsinee. Spec only: no code and no test is changed by this document or by the commits that carry it. Note added in 0.1.1 (11 Dec 2026): the revisions of this file up to 0.1.0 were merged through pull requests that the reviewer approved (PR #114 at `9cacb7e`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon
 **Repository Path:**  `docs/sprints/sprint-2/lab7-impact-analysis.md`
 
@@ -14,6 +14,7 @@
 | Version | Date | Description of Changes | Author(s) | Status |
 | ------ | ------ | ------ | ------ | ------ |
 | **0.1.0** | 24 Nov 2026 | Initial impact analysis of the Lab 7 change. Code and document locations were found with `git grep` on `origin/staging/sprint-2` at `df5896e` (the Sprint 1 release tag `sprint1-v1.0.0` is `bf57652`); no test was run | Nakagamon | Draft |
+| **0.1.1** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.0 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 --------------------------------------------------------------------------------
 

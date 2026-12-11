@@ -2,10 +2,10 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.7.0
+**Document Version:** 0.7.1
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
-**Date:** 26 November 2026
-**Status:** Draft: v0.6.1, v0.6.3, v0.6.4 and v0.7.0 need re-review (v0.6.0 was Approved)
+**Date:** 11 December 2026 (0.7.1); 26 November 2026
+**Status:** Draft: v0.6.1, v0.6.3, v0.6.4 and v0.7.0 need re-review (v0.6.0 was Approved) Note added in 0.7.1 (11 Dec 2026): the revisions of this file up to 0.7.0 were merged through pull requests that the reviewer approved (PR #43 at `d77194b`, PR #114 at `9cacb7e`, PR #117 at `1e1e01f`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:** Onsinee | **Reviewer:** Nakagamon
 **Repository Path:** `docs/sprints/sprint-1/api-spec.md`
 **Scope:** Sprint 1 API for F-01, F-02, F-03 and the Sprint 1 subset of F-04/F-06. Profile (`GET/PUT /api/profile`), monthly progress (`GET /api/progress/monthly`) and the deferred AC are Sprint 2 (CHANGE-04/06); they are documented for completeness only.
@@ -42,6 +42,7 @@ A version cell records which revision the citation points at; it does not by its
 | **0.6.3** | 10 Nov 2026 | Source-baseline table corrected to the contract versions that now exist: F-01 0.3.7 and F-06 0.3.1 (both already in `staging/sprint-1`, cells still read 0.3.0 here), F-03 0.3.1 (PR #27 review fixes B1/B2; the cell says which branch it is on); the source-of-truth rule now points at that table instead of repeating "0.3.0". No request/response shape, rule or traceability row changed; this document's own specification content is untouched. Needs re-review by Onsinee. | Nakagamon | Draft |
 | **0.6.4** | 24 Nov 2026 | Lab 7 change (issue #89), following F-02 0.4.0 and SRS 1.1.1: §4.1 rule line **old:** "name trimmed, 1-50 characters, unique case-insensitively" **new:** "name trimmed, 1-30 characters, unique case-insensitively"; the 400 limit text `1-30 characters` is added to the same rule line (no separate error example is edited); traceability row F-02 lists AC-02e. No route, status code or response shape changed. Needs re-review by Onsinee | Nakagamon (67070501064) | Draft |
 | **0.7.0** | 26 Nov 2026 | §7.1 mirrors F-11 contract 0.1.2 §4.1 (issue #71 Part 2, P11-2): the daily progress response gains `estimatedMinutes`, `calories` and `calorieError` per item and top-level `otherActivity`, `totalCalories` and `calorieError`; Rest Day example updated. Every F-06 field is unchanged; no route, policy or error code added. F-11 contract precedes this text on conflict | Onsinee | Draft |
+| **0.7.1** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.7.0 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 **Reconciled changes from the v0.2.0 draft**
 

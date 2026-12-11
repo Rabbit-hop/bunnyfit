@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-09
 **Sprint:**  3 (the Sprint 3 workflow implemented and tested for Deliverable 2 Part C; plan §6.3)
-**Contract Version:**  0.1.5
+**Contract Version:**  0.1.6
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, SRS 1.1.0, System-Level SDS 1.1.1, RTM 1.1.13, Sprint Plan 1.3.0, F-03 contract on `staging/sprint-2`, F-07 contract 0.1.2)
-**Date:**  11 December 2026 (0.1.5); 8 December 2026 (0.1.4); 26 November 2026
-**Status:**  Draft (review-pending). Concise contract for Deliverable 2 Part C: enough detail to control the implementation, not a frozen final design. The implementation was merged in PR #131 and released in `sprint2-v1.0.0` (AC-09a–c PASS, RTM 1.1.28); it is in `final-v1.0.0`. This contract is not yet marked approved. Open questions are in §13
+**Date:**  11 December 2026 (0.1.6, 0.1.5); 8 December 2026 (0.1.4); 26 November 2026
+**Status:**  Draft (review-pending). Concise contract for Deliverable 2 Part C: enough detail to control the implementation, not a frozen final design. The implementation was merged in PR #131 and released in `sprint2-v1.0.0` (AC-09a–c PASS, RTM 1.1.28); it is in `final-v1.0.0`. This contract is not yet marked approved. Open questions are in §13. Note added in 0.1.6 (11 Dec 2026): the revisions of this file up to 0.1.5 were merged through pull requests that the reviewer approved (PR #118 at `b86599e`, PR #168 at `d1b0e49`, PR #177 at `8f7ecc2`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Onsinee  |  **Reviewer:**  Nakagamon
 **Repository Path:**  `docs/sprints/sprint-3/F-09-schedule-reminders.md`
 **Issue:**  #81 (Part 1: this contract; Part 2: implementation)
@@ -22,6 +22,7 @@
 | **0.1.3** | 26 Nov 2026 | Changes after the review of PR #118 (Nakagamon, CHANGES_REQUESTED on `662222d`), each checked against the repository first: (must-fix 1) §10 DoD 3: TEST-09c-1 cannot have a natural red run (no F-09 code sends anything), so its red evidence is a **temporary mutation** that adds an outbound call to a reminder route, run, recorded in the implementation PR and removed (never committed); this also shows the test is not vacuous; (S1) R11 states the check order of `PUT`/`DELETE` as F-05 R2, and TEST-09b-7 adds a foreign id with an invalid body (403, not 400); (S2) §2: PR #115 (F-07) is merged (25 Nov 2026, `e845267`); (S3) §7 and §12: what the TEST-09c-1 spies cannot see (raw `net`/`tls` sockets, e.g. SMTP) and that 09c-1 is API/DB level while the RTM test-level table counts AC-09c as one UI Component test; the implementation PR repeats this in the RTM §3.1 row; (S4) R1: `date` must lie in 2000-01-01 … 2099-12-31 (400 otherwise), TEST-09a-6 adds `9999-12-31` and `1999-12-31`; §13 item 8 closed; (S5) §13 items 1–4: the reviewer suggested confirming them, so their status is now *agreed in the PR #118 review*; (S6) R5: `timeOfDay` is an Asia/Bangkok wall-clock time, display only | Onsinee | Draft |
 | **0.1.4** | 8 Dec 2026 | §13 item 7 closed by SYS-01 0.1.8 (issue #149). No rule, API, AC or F-09 test changed | Onsinee | Review-pending |
 | **0.1.5** | 11 Dec 2026 | Status line only (issue #145): the statement that the implementation is on a branch and not merged is replaced by PR #131 and the releases. No rule, API, AC or test changes. Edited by Nakagamon for the Product Team; Onsinee, the author of this contract, reviews it | Nakagamon | Draft (review pending) |
+| **0.1.6** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.5 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 
