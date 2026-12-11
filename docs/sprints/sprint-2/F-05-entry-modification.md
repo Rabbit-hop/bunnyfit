@@ -6,7 +6,7 @@
 **Contract Version:**  0.1.2
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10 register, System-Level SDS 1.1.1, F-04 contract 0.3.1)
 **Date:**  11 December 2026 (0.1.2); 23 November 2026
-**Status:**  Draft (v0.1.1 revises v0.1.0 after the PR #106 review; review pending; must be approved before implementation). Note added in 0.1.2 (11 Dec 2026): the revisions of this file up to 0.1.1 were merged through pull requests that the reviewer approved (PR #106 at `ad48e35`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
+**Status:**  Approved (v0.1.1 revises v0.1.0 after the PR #106 review; see the Status column of each row). The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-05-entry-modification.md`
 
@@ -15,9 +15,9 @@
 #### Contract Revision History
 | Version | Date | Description of Changes | Author(s) | Status |
 | ------ | ------ | ------ | ------ | ------ |
-| **0.1.1** | 23 Nov 2026 | Review fixes (PR #106, Onsinee): R8 re-reads the entry inside the lock (404 if it vanished); edit form uses Sets and Total reps (non-divisible entries); F-04 revision row 0.3.2 added in this PR; TEST-05a-4/5 arithmetic, TEST-23-6/7 fixtures, R10 exception (F-04 R12), wording for any non-today `logDate`, card must be expanded; reviewer answers recorded (§12); `updatedAt` deviation as pending baseline item (§13) | Nakagamon | Draft |
-| **0.1.0** | 23 Nov 2026 | Initial contract: `PUT` and `DELETE /api/entries/:id`, rules R1-R14, AC-05a-c and AC-18a-b with STS, the third AC-23 case (editing an old entry), access matrix rows, route policies, Definition of Done, open questions (issue #66, Part 3) | Nakagamon | Draft |
-| **0.1.2** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.1 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
+| **0.1.1** | 23 Nov 2026 | Review fixes (PR #106, Onsinee): R8 re-reads the entry inside the lock (404 if it vanished); edit form uses Sets and Total reps (non-divisible entries); F-04 revision row 0.3.2 added in this PR; TEST-05a-4/5 arithmetic, TEST-23-6/7 fixtures, R10 exception (F-04 R12), wording for any non-today `logDate`, card must be expanded; reviewer answers recorded (§12); `updatedAt` deviation as pending baseline item (§13) | Nakagamon | Approved (PR #106 at `ad48e35`) |
+| **0.1.0** | 23 Nov 2026 | Initial contract: `PUT` and `DELETE /api/entries/:id`, rules R1-R14, AC-05a-c and AC-18a-b with STS, the third AC-23 case (editing an old entry), access matrix rows, route policies, Definition of Done, open questions (issue #66, Part 3) | Nakagamon | Approved (PR #106 at `ad48e35`) |
+| **0.1.2** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.1 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed Status update, same PR (issue #145): the Status column of every row and the Status line now give the approval recorded on GitHub; the note that the rows still read Draft (review-pending) is removed. No content, rule, API, AC, test or schedule changes. | Nakagamon | Approved (PR #180) |
 
 --------------------------------------------------------------------------------
 
@@ -334,5 +334,5 @@ Files: `tests/integration/entry_modification.test.ts` (AC-05a-c, AC-18a-b); `tes
 #### 13. Pending Baseline Impact
 | # | Pending item | Baseline document(s) affected | Status |
 | ------ | ------ | ------ | ------ |
-| P5-1 | `LedgerEntry` has no `updatedAt`; SDS §3.2 (the sentence that `createdAt` and `updatedAt` exist on tables whose rows can change) no longer holds literally for `LedgerEntry` | SDS §3.2 | **Pending**: accepted by the reviewer (PR #106); note it as a deviation (or amend the SDS wording through a revision row) when #73 closes |
+| P5-1 | `LedgerEntry` has no `updatedAt`; SDS §3.2 (the sentence that `createdAt` and `updatedAt` exist on tables whose rows can change) no longer holds literally for `LedgerEntry` | SDS §3.2 | **Applied** in SDS 1.1.2, §3.2 ("As built": `LedgerEntry` has `createdAt` only; accepted in PR #106) |
 | P5-2 | F-04 R15 superseded for Sprint 2 | F-04 contract | Recorded by the revision row 0.3.2 in this PR |

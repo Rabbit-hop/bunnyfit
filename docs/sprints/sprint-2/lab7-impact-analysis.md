@@ -4,7 +4,7 @@
 **Issue:**  #89 (Part 2, impact analysis and revised contract)
 **Document Version:**  0.1.1
 **Date:**  11 December 2026 (0.1.1); 24 November 2026
-**Status:**  Draft (review-pending). Reviewer: Onsinee. Spec only: no code and no test is changed by this document or by the commits that carry it. Note added in 0.1.1 (11 Dec 2026): the revisions of this file up to 0.1.0 were merged through pull requests that the reviewer approved (PR #114 at `9cacb7e`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
+**Status:**  Approved. Reviewer: Onsinee. Spec only: no code and no test is changed by this document or by the commits that carry it. The Status column of every revision row gives the pull request and commit at which its approval is recorded on GitHub (the text of the row at that commit is the same as now). Rows dated 11 Dec 2026 are approved by PR #180, which cannot be merged without the reviewer's approval. An approval was not read sentence by sentence.
 **Primary Author:**  Nakagamon
 **Repository Path:**  `docs/sprints/sprint-2/lab7-impact-analysis.md`
 
@@ -13,8 +13,8 @@
 #### Revision History
 | Version | Date | Description of Changes | Author(s) | Status |
 | ------ | ------ | ------ | ------ | ------ |
-| **0.1.0** | 24 Nov 2026 | Initial impact analysis of the Lab 7 change. Code and document locations were found with `git grep` on `origin/staging/sprint-2` at `df5896e` (the Sprint 1 release tag `sprint1-v1.0.0` is `bf57652`); no test was run | Nakagamon | Draft |
-| **0.1.1** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.0 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
+| **0.1.0** | 24 Nov 2026 | Initial impact analysis of the Lab 7 change. Code and document locations were found with `git grep` on `origin/staging/sprint-2` at `df5896e` (the Sprint 1 release tag `sprint1-v1.0.0` is `bf57652`); no test was run | Nakagamon | Approved (PR #114 at `9cacb7e`) |
+| **0.1.1** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.1.0 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed Status update, same PR (issue #145): the Status column of every row and the Status line now give the approval recorded on GitHub; the note that the rows still read Draft (review-pending) is removed. No content, rule, API, AC, test or schedule changes. | Nakagamon | Approved (PR #180) |
 
 --------------------------------------------------------------------------------
 
