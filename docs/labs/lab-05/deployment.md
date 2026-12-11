@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Lab | CPE 334 Lab 5 (CI/CD, Docker, GCP), issue #22 |
-| Status of this file | **Updated through issue #50 (22 Nov 2026).** Each section says what was run and what was not; nothing below is claimed as done unless it says so, and the limits of each check are stated next to its result. |
+| Status of this file | **Updated through issue #50 (22 Nov 2026); §7.4 and the revision history updated on 11 Dec 2026 (issue #145).** Each section says what was run and what was not; nothing below is claimed as done unless it says so, and the limits of each check are stated next to its result. |
 | Contract sources | `docs/system-sds.md` §8 (configuration), §9 (delivery and deployment plan) |
 
 ## 1. Stack and differences from the reference
@@ -245,17 +245,30 @@ read -rs MARKER_PASSWORD && export MARKER_PASSWORD
 4. **After the deployment:** run the command of step 1 again (the revision name must differ, also when the tag is the same), then `node scripts/post-deploy-marker.mjs read`. It prints `PASS` and exits 0, or prints `FAIL` and exits 1.
 5. Save the output of steps 1, 2 and 4 as evidence (run date, tag, commit). Then `node scripts/post-deploy-marker.mjs remove`.
 
-Do not reset or reseed the deployed database between `write` and `read`. The script does not check that a deployment happened: the revision of steps 1 and 4 shows it. The command of step 1 has not been run yet; check its output on first use. `remove` also succeeds when the marker is already gone, and says so.
+Do not reset or reseed the deployed database between `write` and `read`. The script does not check that a deployment happened: the revision of steps 1 and 4 shows it. The revision names of the 10 Dec run below are those recorded in the comment of issue #145 on that run; this file does not say which command printed them. `remove` also succeeds when the marker is already gone, and says so.
 
 | Dry run | Result |
 | --- | --- |
 | Local, server process restarted between `write` and `read` (4 Dec 2026, test database in Docker) | `write`, `PASS` on `read`, `remove`. This is a restart of a local process, not a redeploy |
-| Deployed service | Not run yet |
+| Deployed service, 10 Dec 2026 | See the next table |
+
+Deployed service, release `final-v1.0.0` (`41f3a46`), 10 Dec 2026 (issue #145; times UTC; source: the #145 comments and the author's session record):
+
+| Item | Result |
+| --- | --- |
+| Deploy run | `deploy.yml` run 48415323529. Attempt 1 failed at "Run database migration": Cloud SQL `s27d6b925-pg` was stopped (state STOPPED, started again from the portal); not a code or workflow defect. Attempt 2: all steps `success`, smoke `health: ok`, `login and persisted read: ok`. Attempt 3 (re-run): all steps `success` |
+| `write` | 00:35:01Z, after attempt 2 and before attempt 3. Marker id `6b11ad62-e557-4846-b273-eb5a09fdf91f`, owner a synthetic seeded Participant (not the smoke account) |
+| Revision before and after attempt 3 | `s27d6b925-00012-g77` then `s27d6b925-00013-7mv`; image tag `41f3a46edb0111683293ca7ce42ce0e9386a7828` both times |
+| `read` | 01:12:32Z: `PASS`, returned unchanged |
+| `remove` | 11 Dec 2026, 07:59:55Z: the record file was removed; the marker was already gone (HTTP 404). When it was deleted was not checked |
+
+Limits: `write` was made after the first successful deploy of this release, so the check covers a redeploy of the same image (attempt 3), not the first deployment of `final-v1.0.0`. The database was not reset between `write` and `read`. One marker, one account. RTM 1.1.39 records AC-24b as PASS with this condition.
 
 ## Revision history
 
 | Date | Change |
 | --- | --- |
+| 11 Dec 2026 | §7.4: the run of 10 Dec 2026 on `final-v1.0.0` (deploy run 48415323529, `write` 00:35:01Z, `read` 01:12:32Z PASS, revisions `00012-g77` to `00013-7mv`, `remove` on 11 Dec with the marker already gone), with its limits; "not run yet" removed (issue #145). |
 | 8 Dec 2026 | §7.4: a command that prints the revision as well as the image (the §6 command prints only the image); note on `remove` when the marker is already gone (review of PR #161). The new command has not been run. |
 | 4 Dec 2026 | New §7.4: the AC-24b marker check across a redeploy with `scripts/post-deploy-marker.mjs` (issue #150); one local dry run recorded, the deployed run is not done. |
 | 22 Nov 2026 | Corrected statements that were no longer true after PR #62: §1 row "Deploy pipeline" (written, not run), §4.1 (environment `demo` now has `SMOKE_EMAIL` and `SMOKE_PASSWORD`; `deploy.yml` is in the repository). Requested in the review of PR #63. |

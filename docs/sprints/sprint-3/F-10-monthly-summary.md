@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-10
 **Sprint:**  3 (implementation after F-08 and F-11 are merged; plan §6.3)
-**Contract Version:**  0.2.3
+**Contract Version:**  0.2.4
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-3` at `463405d`)
-**Date:**  8 December 2026 (0.2.2, 0.2.3); 4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
-**Status:**  0.2.1 approved by the reviewer on PR #158 (issue #141). 0.2.2 review-pending: the API of §4 is implemented (issue #142); the latency run (#144) was not merged when 0.2.2 and 0.2.3 were written. 0.2.3 review-pending: the screen of §6 is implemented (issue #143)
+**Date:**  11 December 2026 (0.2.4); 8 December 2026 (0.2.2, 0.2.3); 4 December 2026 (0.2.1); 3 December 2026 (0.2.0); 23 November 2026 (0.1.0 – 0.1.3)
+**Status:**  0.2.1 approved by the reviewer on PR #158 (issue #141). 0.2.2 review-pending: the API of §4 is implemented (issue #142); the latency run (#144) was not merged when 0.2.2 and 0.2.3 were written; it was merged later (PR #164, RTM 1.1.33). 0.2.3 review-pending: the screen of §6 is implemented (issue #143, PR #165). Both are released in `final-v1.0.0`. 0.2.4 changes this Status line only
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/F-10-monthly-summary.md`
 
@@ -23,6 +23,7 @@
 | **0.2.1** | 4 Dec 2026 | Changes after the review of PR #158 (4 Dec, `4fd0fed`), checked against the repository first: (1) the unit of the Plank rows is `seconds`, as stored for `BODYWEIGHT_TIME` (`TEST-26a-2`, §5); (2) §5 states how the rows the current historical helpers cannot insert are created; (3) the seed month belongs to **Carol**, a Participant created by the suite, instead of Alice, so no seeded `WeightLog` row is removed (`persistence.test.ts` expects them) (§5, §8); (4) non-blocking points: `TEST-26a-4` also asserts `from` for October, §4.2 states the reads, `buildSummary` takes `to: string`. Rules, AC text and expected numbers unchanged | Nakagamon | Draft (review pending) |
 | **0.2.2** | 8 Dec 2026 | API implemented (issue #142); the Status line is brought up to date with the approval of 0.2.1. Notes on §4.2, no change of behaviour or response: the sum function exported from `calorieCalc.ts` is `sumExact`; the weight rows of a month are read with a new repository method `listWeightHistory` (every row up to `to`), because `listWeightsUpTo` returns only the latest `effectiveDate` | Nakagamon | Review-pending |
 | **0.2.3** | 8 Dec 2026 | Screen of §6 implemented (issue #143), no API change. Decision by Nakagamon on the "Month selector" of §6: the card has no second switcher; it follows the month switcher the Progress tab already has (current and past months only), so both monthly averages on the screen are of the same month. The card is placed under the calendar card that holds the F-06 monthly average card. Counts of one read "1 day". An exercise row without kcal reads "no kcal" | Nakagamon | Review-pending |
+| **0.2.4** | 11 Dec 2026 | Status line only (issue #145): the sentence that the latency run (#144) was not merged is brought up to date (PR #164, RTM 1.1.33), and the release `final-v1.0.0` (`41f3a46`) is named. No rule, API, AC, test or screen changes | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 

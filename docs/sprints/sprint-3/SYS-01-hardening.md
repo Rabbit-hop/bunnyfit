@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  SYS-01 (system responsibility, not a user feature)
 **Sprint:**  3 (work window 5 - 8 Dec 2026, plan §6.3; partial early runs allowed)
-**Contract Version:**  0.1.9
+**Contract Version:**  0.1.10
 **SRS Baseline Version:**  1.1.0 (Feature Inventory, RTM and System-Level SDS as on `staging/sprint-2`)
-**Date:**  9 December 2026 (0.1.9); 8 December 2026 (0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
-**Status:**  Draft: concise contract for Deliverable 2 Part C. **No implementation is claimed**; the access-matrix run over the registered routes is recorded in RTM 1.1.34 (tested at `b628f02`) and the AC-21b latency run in RTM 1.1.33 (tested at `bc0d2d6`) and its re-measurement on the charger and on battery in RTM 1.1.38 (tested at `b2a00c2`); the `TEST-24b-1` persistence run is recorded in RTM 1.1.36; the AC-23 validation cases in RTM 1.1.37 (tested at `2b29899`); the post-deployment persistence check (`TEST-24b-2`) is Sprint 3 work and is not recorded as run here. 0.1.2 to 0.1.9 are review-pending (0.1.1 was approved by the reviewer on PR #103)
+**Date:**  11 December 2026 (0.1.10); 9 December 2026 (0.1.9); 8 December 2026 (0.1.3, 0.1.4, 0.1.5, 0.1.6, 0.1.7, 0.1.8); 4 December 2026 (0.1.2); 23 November 2026 (0.1.0, 0.1.1)
+**Status:**  Draft: concise contract for Deliverable 2 Part C. The tests and scripts of §3 are implemented and merged in `final-v1.0.0`; the access-matrix run over the registered routes is recorded in RTM 1.1.34 (tested at `b628f02`) and the AC-21b latency run in RTM 1.1.33 (tested at `bc0d2d6`) and its re-measurement on the charger and on battery in RTM 1.1.38 (tested at `b2a00c2`); the `TEST-24b-1` persistence run is recorded in RTM 1.1.36; the AC-23 validation cases in RTM 1.1.37 (tested at `2b29899`); the post-deployment persistence check (`TEST-24b-2`) was run on 10 Dec 2026 on `final-v1.0.0` and is recorded in RTM 1.1.39 and `docs/labs/lab-05/deployment.md` §7.4. 0.1.2 to 0.1.10 are review-pending (0.1.1 was approved by the reviewer on PR #103)
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-3/SYS-01-hardening.md`
 
@@ -25,6 +25,7 @@
 | **0.1.7** | 8 Dec 2026 | Records the implementation of `TEST-24b-1` (issue #148, `b096ca3`) in `tests/integration/persistence.test.ts`: a suite-owned Participant, a plan version through `PUT /api/plan-items/:id`, an edited entry, a profile weight and a reminder, read back through the API by a new app instance and database connection. AC and STS text unchanged. The run result is in RTM 1.1.36; `TEST-24b-2` is not run | Onsinee | Review-pending |
 | **0.1.8** | 8 Dec 2026 | Closes §13 item 6 (issue #149): adds three reminder-field cases for AC-23, `TEST-23-9` (`label` over 40 characters), `TEST-23-10` (empty `timeOfDay`) and `TEST-23-11` (no `repeatDays`) (§3.4, §7, §8, DoD 5). AC text of the RTM unchanged; no UI or API change is planned. Written as 0.1.6 and numbered 0.1.8 at the merge with `staging/sprint-3` (PR #163 had taken 0.1.5 and 0.1.6); 0.1.7 is issue #148 (PR #169). No test run is claimed | Onsinee | Review-pending |
 | **0.1.9** | 9 Dec 2026 | Defect #166: §3.1 adds that `GET /api/summary` is also timed for the past month `2026-10`, which holds more of the seeded entries than the current month at the test clock, as an extra `TEST-21b-1` case with the same load and threshold. AC text, thresholds and test IDs unchanged. No result is claimed. After the review of PR #172 (`dedf525`): the Contract Version, Date and Status lines now name 0.1.9 | Nakagamon | Draft (review pending) |
+| **0.1.10** | 11 Dec 2026 | Status line only (issue #145): "No implementation is claimed" and "`TEST-24b-2` is not recorded as run" no longer hold; the line now says that the tests are implemented and released in `final-v1.0.0` and that `TEST-24b-2` was run on 10 Dec 2026 (RTM 1.1.39). No AC, threshold, method or test changes | Nakagamon | Draft (review pending) |
 
 *Rule: later changes are new versions with a reason, never silent rewrites.*
 

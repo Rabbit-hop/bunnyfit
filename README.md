@@ -1,6 +1,6 @@
 # bunnyfit
 
-Habit & Activity Tracking system — CPE 334 course project (Sprint 2 released; Sprint 3 in progress). The
+Habit & Activity Tracking system — CPE 334 course project (final release line `final-v1.0.x`; `final-v1.0.0` released 10 Dec 2026). The
 application is a TypeScript modular monolith: an Express API serves a React
 single-page app, with PostgreSQL accessed through Prisma.
 
@@ -79,7 +79,7 @@ pnpm run dev:web   # Vite SPA on http://127.0.0.1:5173, proxies /api to the API
 | `pnpm run dev` | Start the API with hot reload (`tsx watch`) on `PORT` (default 8080) |
 | `pnpm run dev:web` | Start the Vite SPA dev server on port 5173 |
 | `pnpm run typecheck` | Type-check server, web, tests and tooling configs (no emit) |
-| `pnpm test` | Run all Vitest suites once |
+| `pnpm test` | Run the Vitest suites once (`tests/e2e/` and `tests/performance/` are excluded, see `vitest.config.ts`) |
 | `pnpm run test:watch` | Run Vitest in watch mode |
 | `pnpm run test:perf` | Run the latency benchmark (`tests/performance/`, AC-21a and AC-21b) with `vitest.perf.config.ts` |
 | `pnpm run test:e2e` | Run the Playwright E2E suite (starts the API and Vite automatically) |
@@ -190,7 +190,7 @@ placeholder in `.env.example` is deliberately too short to run with.
 server/            # API: routes/, middleware/, config/, domain/
 web/               # React SPA
 prisma/            # schema, migrations, seed
-tests/             # unit/, integration/, e2e/ exist; system/, performance/ planned
+tests/             # unit/, integration/, system/, e2e/, performance/
 docs/              # srs.md, features.md, traceability.md, system-sds.md, sprints/
 scripts/           # report/ builds the Deliverable 1 PDF evidence (see scripts/report/README.md)
 docker-compose.yml   # dev database (postgres:17); `--profile app` adds migrate + app
@@ -223,7 +223,7 @@ Foundation conventions worth knowing before touching the code:
   `(userExerciseId, userId)` foreign keys so an entry cannot point at another
   user's exercise. Keep them in sync when changing the schema.
 
-## Pending (tracked by GitHub issues)
+## Lab 5 status
 
 - Lab 5 (issue #22): the Dockerfile, the compose `app` profile and `ci.yml` exist;
   branch protection (rulesets `protect-main`, `protect-staging`), the first manual
