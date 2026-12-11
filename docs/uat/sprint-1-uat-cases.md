@@ -1,7 +1,7 @@
 ### Sprint 1 User Acceptance Test (UAT) Cases
 
 **Project:** BunnyFit, Habit and Activity Tracking (Exercise Domain) | **Course:** CPE 334, Lab 6 Part A
-**Document version:** 0.3.1 (0.3.0 approved in PR #109; 0.3.1 review pending) | **Authors:** Nakagamon (`fahsai-02`) | **Reviewer:** Onsinee (`justfepwx12`)
+**Document version:** 0.3.2 (0.3.0 and 0.3.1 approved on PR #109, the approval at `60bc683` holds 0.3.1 and is recorded on GitHub by `fahsai-02`; 0.3.2 changes this line only) | **Authors:** Nakagamon (`fahsai-02`) | **Reviewer:** Onsinee (`justfepwx12`)
 **Issues:** #53, #54 | **Scope:** Sprint 1 only (F-01, F-02, F-03, F-04, F-06). Sprint 2 and 3 features are not accepted here.
 
 | Version | Date | Change |
@@ -11,6 +11,7 @@
 | 0.2.1 | 23 Nov 2026 | Re-review of PR #102 at `c3ffa37`: UAT-S1-04 step 4 now says "Record" instead of "Log" (`ui-spec.md` 0.8.0 line 208), and open item 2 lists the button wording on the Rest Day rows as not seen in the running app. No other change. |
 | 0.3.0 | 24 Nov 2026 | Handoff facts re-checked (issue #54): the live Cloud Run revision and image tag are recorded (read in Cloud Shell on 24 Nov), and the reset command for the deployed database is recorded with the Cloud Run job log of one run. Open item 1 is updated; no case text changed. |
 | 0.3.1 | 25 Nov 2026 | Expected UI text aligned with the code of the deployed commit `b0bb75f` (read with `git show b0bb75f:web/src/pages/TodayPage.tsx` and `web/src/lib/today.ts`; not seen in the running deployed app): the overall score reads "x / y points"; a card reads "Logged a of b · score c" with the score without trailing zeros ("score 2", not "2.0") and its own percentage as a whole number ("50%"), while the overall percentage keeps one decimal ("40.0%"); durations read mm:ss ("01:00", "01:30"); the Today list with every item completed reads "All activities are done for today. Completed ones are in History." The other quoted strings were found unchanged in that code. Open items 2 and 3 updated. No case, input, AC mapping or order changed. |
+| 0.3.2 | 11 Dec 2026 | Status line only (issue #145): the line "0.3.1 review pending" is replaced. PR #109 (merged into `staging/sprint-1` on 26 Nov 2026) was approved at `279bfa3` and again at `60bc683`; `60bc683` is the commit that added 0.3.1. The header names Onsinee as reviewer, the approvals on GitHub are by `fahsai-02`; this is stated, not resolved. No case, handoff fact or expected text changes |
 
 --------------------------------------------------------------------------------
 

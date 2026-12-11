@@ -1,7 +1,7 @@
 ### Final User Acceptance Test (UAT) Cases
 
 **Project:** BunnyFit, Habit and Activity Tracking (Exercise Domain) | **Course:** CPE 334, Final Delivery (brief §3.4)
-**Document version:** 0.1.3 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
+**Document version:** 0.1.5 (0.1.3 approved on PR #167 at `e620c8b`; 0.1.4 and 0.1.5 are changes of the close-out of issue #145: the Status line, one sentence about the checklist version, and the three handoff cells of section 1) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
 **Issues:** #151 (cases), #152 (results) | **Release under test:** `final-v1.0.0` (not released when this was written)
 
 | Version | Date | Change |
@@ -10,6 +10,8 @@
 | 0.1.1 | 8 Dec 2026 | Author's scripted dry run on a local machine (build of the application code of `98dad30`, throwaway database, 360 px browser): the steps of `UAT-RT-122`, `UAT-F05`, `UAT-F11`, `UAT-F07`, `UAT-F08` and `UAT-F09` matched. `UAT-F10` and Block A (Sprint 1 cases) were not run. No case text changed. This is a check of the script, not an acceptance result. |
 | 0.1.2 | 9 Dec 2026 | Sprint 3 scope and a short form added (the handed-over checklist). `UAT-F10` compared with the merged screen (#143). Author's scripted dry run of the short form on a local build of `staging/sprint-3` at `5d2c81f`, new database with the seed, 360 px browser: 42 of 42 scripted steps matched (some pages opened by URL instead of the navigation buttons). The full cases were not re-run. This is not an acceptance result. |
 | 0.1.3 | 9 Dec 2026 | Review of PR #167: the short-form checklist is now in the repository (`docs/uat/final-uat-quick-test.md`); `UAT-RT-122` has its feature, AC and preconditions; item 8 is no longer labelled a re-test of #159; the item 4 label says what it checks; item 9 gains `UAT-F10` step 3 (AC-26b), which was **not** part of the 0.1.2 dry run. |
+| 0.1.4 | 11 Dec 2026 | Status line and one sentence (issue #145): version 0.1.3 was approved by the reviewer (`fahsai-02`) on PR #167 at `e620c8b` and merged on 8 Dec 2026; the line "draft, review pending" is replaced, and the sentence that the checklist has the same version number as this file is reworded (the checklist stays at 0.1.3, the version the UAT team ran). No case changes |
+| 0.1.5 | 11 Dec 2026 | Handoff cells of section 1 filled (issue #145, asked in the review of PR #180): release `final-v1.0.0` (`41f3a46`); revision `s27d6b925-00013-7mv` with image tag `41f3a46edb0111683293ca7ce42ce0e9386a7828`, taken from `deployment.md` §7.4 and not read on the day of the session; Habitarc, 10 Dec 2026, 19:51 to 20:01 (+07), taken from `final-uat-results.md` §1. The checklist `final-uat-quick-test.md` stays at 0.1.3. No case, step or expected text changes |
 
 --------------------------------------------------------------------------------
 
@@ -20,9 +22,9 @@
 | Product team | Nakagamon (67070501064) and Onsinee (67070501078) |
 | Repository | https://github.com/Rabbit-hop/bunnyfit |
 | Deployed URL | `https://s27d6b925-4d7hbszvwq-as.a.run.app` (`docs/labs/lab-05/deployment.md` §5) |
-| Release tag / commit | *To be filled in after #145* |
-| Deployed revision and image tag | *To be filled in on the day of the session* (command: `deployment.md` §7.4 step 1) |
-| UAT team and session | *To be filled in after booking* |
+| Release tag / commit | `final-v1.0.0` (`41f3a46`) |
+| Deployed revision and image tag | Revision `s27d6b925-00013-7mv`, image tag `41f3a46edb0111683293ca7ce42ce0e9386a7828` (the image of the last successful deploy run before the session, `deployment.md` §7.4; not read on the day of the session) |
+| UAT team and session | Habitarc (Theeraphat Jaingam, Chanya Poolketkij), 10 Dec 2026, 19:51 to 20:01 (Asia/Bangkok), as written by the testers (`final-uat-results.md` §1) |
 | Results record | `docs/uat/final-uat-results.md` (#152) |
 
 **Accounts.** `manager@exercise.test` (MANAGER), `alice@exercise.test` and `bob@exercise.test` (PARTICIPANT). Passwords are sent through a private channel only and are never written in Git, issues or screenshots.
@@ -53,7 +55,7 @@ After the reset: 1 Manager, Alice, Bob, 4 categories, 8 templates; no plan items
 
 #### 1.1 Short form used for the handoff
 
-The UAT team receives the checklist `docs/uat/final-uat-quick-test.md` (same version number as this file) with these ten items. It needs one reset, one Asia/Bangkok date and no API tool. Run the items in order.
+The UAT team receives the checklist `docs/uat/final-uat-quick-test.md` (checklist version 0.1.3, the one the UAT team ran; this file has a later version number) with these ten items. It needs one reset, one Asia/Bangkok date and no API tool. Run the items in order.
 
 | Item | Sprint / purpose | Taken from |
 | --- | --- | --- |
