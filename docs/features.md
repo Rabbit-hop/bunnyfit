@@ -1,10 +1,10 @@
 ### Feature Inventory Specification
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
-**Document Version:**  1.1.3
+**Document Version:**  1.1.4
 **SRS Baseline Version:**  1.1.0
-**Date:**  9 December 2026 (1.1.3; 1.1.2: 29 November 2026; 1.1.1: 27 November 2026; 1.1.0: 6 November 2026)
-**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved and merged (PR #127); revisions 1.1.2 and 1.1.3 are Drafts, review-pending (Updated with Resolved Architecture & Design Decisions B1–B8)
+**Date:**  11 December 2026 (1.1.4; 1.1.3: 9 December 2026; 1.1.2: 29 November 2026; 1.1.1: 27 November 2026; 1.1.0: 6 November 2026)
+**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved and merged (PR #127); revisions 1.1.2 to 1.1.4 are Drafts, review-pending (Updated with Resolved Architecture & Design Decisions B1–B8)
 
 --------------------------------------------------------------------------------
 
@@ -18,6 +18,7 @@
 | **1.1.1** | 27 Nov 2026 | Deliverable 2 Part D (issue #87). New Section 2.1 records the implementation state of every feature on 27 Nov 2026 (contract PR, implementation PR, merged or not), read from GitHub and `git` on that day. **No feature, requirement, dependency or target sprint changed** (Sections 2, 3 and 4 are unchanged). Test results are deliberately not repeated here: RTM Section 3.1 is the only place that records Implemented / Executed / Result per AC. Review-fix pass (PR #127 review at `045c8e2`): the SYS-01 row of Section 2.1 said PR #125 was "open, not merged"; PR #125 was merged on 26 Nov 2026 18:28 UTC (`b59d028`), before that row was written, so the row now says merged. No other change. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.2** | 29 Nov 2026 | Consistency after the Sprint 2 release (tag `sprint2-v1.0.0`, PR #136); branch `docs/d2-stale-rtm-features`. Section 2.1 brought to the state of 29 Nov 2026: the F-09 row said "Contract merged; not implemented" although PR #131 (issue #81) is merged; it now gives the implementation PR and the RTM result (AC-09a–c PASS at `783322b`, RTM 1.1.28). Rows that said "merged into `staging/sprint-2`" now say "released in `sprint2-v1.0.0`"; the merge commit of every PR named (#110, #111, #112, #115, #116, #117, #119, #123, #125, #131) was checked to be an ancestor of the tag with `git merge-base --is-ancestor`. F-10 stays "not implemented". The intro records the release. Header Status records 1.1.1 as approved and merged (PR #127). **Not changed:** no feature, scope, dependency, sprint or test mapping. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.3** | 9 Dec 2026 | Final baseline documents (issue #153). Section 2.1 brought to the state of `staging/sprint-3` at `172d300`: F-10 is implemented (PRs #162, #165), the F-08 row names the latency fix (PR #160) and the SYS-01 row lists the Sprint 3 pull requests and what is still open. **The final release is not made yet**, so no row says "released" for Sprint 3 work. Section 3 gains one note on the meaning of "Fully Covered". **Not changed:** no feature, requirement, dependency or target sprint. | Onsinee (67070501078) | Draft (review-pending) |
+| **1.1.4** | 11 Dec 2026 | Final status after the release `final-v1.0.0` (`41f3a46`, PR #173), issue #153: Section 2.1 only. No feature, requirement or sprint allocation changed. |
 
 --------------------------------------------------------------------------------
 
@@ -42,10 +43,10 @@ This **Feature Inventory Specification** document compiles and classifies all fe
 | **F-11** | **Estimated Duration & Calorie Calculation via METs** : Automated duration estimation and estimated calories burned calculation system (Estimated Calories Burned via METs) by retrieving body weight from `WeightLog` on the activity date combined with the activity's MET value, displaying results on user screens; when no weight exists the API returns HTTP 200 with calories `null` and `calorieError: "BODY_WEIGHT_REQUIRED"`. | FR-05, FR-08, BR-12 | F-02, F-03, F-04, F-06 | Sprint 2 | Unit Test (`tests/unit/calorie_calc.test.ts`) & API/DB Integration Test (`tests/integration/calorie_weightlog.test.ts`) |
 | **SYS-01** | **System Hardening & Final NFR Verification (system responsibility, not a user feature)** : Extends and finally verifies NFR-01 to NFR-04 on the integrated product: Endpoint Access Matrix covering every protected route added in Sprints 1–3 (401 / 403 / cross-user), per-endpoint p95 latency report, UI validation feedback across Sprint 2–3 features, and data persistence after server restart and GCP redeployment. | NFR-01, NFR-02, NFR-03, NFR-04, BR-04 | F-01 – F-11 | Sprint 3 | `tests/integration/security_access.test.ts`, `tests/performance/latency.test.ts`, `tests/e2e/validation_feedback.spec.ts`, `tests/integration/persistence.test.ts` |
 
-##### 2.1 Implementation State (9 December 2026, 1.1.3; earlier states: 27 and 29 November 2026)
-"Merged" means merged into the sprint integration branch through a reviewed pull request; it says nothing about test results, which are in RTM Section 3.1 (per AC: Implemented, Executed, Result, tested commit). Sprint 1 work is released in tag `sprint1-v1.0.0`; Sprint 2 work in `sprint2-v1.0.0` (`7a576d9`, PR #136) and its patch release `sprint2-v1.0.1`. Sprint 3 work is on `staging/sprint-3` (read at `172d300`) and is **not released yet** (final release, issue #145).
+##### 2.1 Implementation State (11 December 2026, 1.1.4; earlier states: 27 and 29 November, 9 December 2026)
+**Final status: F-01 to F-11 and SYS-01 are all implemented and released in `final-v1.0.0` (`41f3a46`).** Results per AC, and their limits, are in RTM Sections 3.1 and 2.2. "Merged" means merged through a reviewed pull request.
 
-| Feature | Contract | Implementation | State on 9 Dec 2026 |
+| Feature | Contract | Implementation | State on 11 Dec 2026 |
 | ------ | ------ | ------ | ------ |
 | **F-01** | `docs/sprints/sprint-1/F-01-authentication.md` | Sprint 1 | Merged, released in `sprint1-v1.0.0`; login latency fix PR #111 released in `sprint2-v1.0.0` |
 | **F-02** | `docs/sprints/sprint-1/F-02-exercise-library.md` | Sprint 1; AC-02d in PR #119; Lab 7 change (category name 1–30, AC-02e) in PR #123 | Sprint 1 part released in `sprint1-v1.0.0`; PRs #119 and #123 released in `sprint2-v1.0.0` |
@@ -54,11 +55,11 @@ This **Feature Inventory Specification** document compiles and classifies all fe
 | **F-05** | `docs/sprints/sprint-2/F-05-entry-modification.md` (PR #106) | PR #110 | Merged, released in `sprint2-v1.0.0` |
 | **F-06** | `docs/sprints/sprint-1/F-06-progress-display.md` | Sprint 1; monthly progress (AC-06g, AC-15) in PR #119 | Sprint 1 part released in `sprint1-v1.0.0`; PR #119 released in `sprint2-v1.0.0` |
 | **F-07** | `docs/sprints/sprint-2/F-07-goal-reconfiguration.md` (PR #107) | PR #115 | Merged, released in `sprint2-v1.0.0` |
-| **F-08** | `docs/sprints/sprint-2/F-08-history-streak.md` (PR #107) | PR #116; latency fix PR #160 (issue #159) | Merged, released in `sprint2-v1.0.0`; PR #160 merged into `staging/sprint-3`, not released |
+| **F-08** | `docs/sprints/sprint-2/F-08-history-streak.md` (PR #107) | PR #116; latency fix PR #160 (issue #159) | Merged, released in `sprint2-v1.0.0`; PR #160 released in `final-v1.0.0` |
 | **F-09** | `docs/sprints/sprint-3/F-09-schedule-reminders.md` (PR #118) | Issue #81 Part 2, PR #131 | Merged (PR #131), released in `sprint2-v1.0.0`; AC-09a–c PASS at `783322b` (RTM 1.1.28). Was on 27 Nov: "Contract merged; **not implemented** (no routes in `server/routes/registry.ts`)" |
-| **F-10** | `docs/sprints/sprint-3/F-10-monthly-summary.md` (PR #103) | API PR #162 (issue #142); UI PR #165 (issue #143) | Merged into `staging/sprint-3`, not released |
+| **F-10** | `docs/sprints/sprint-3/F-10-monthly-summary.md` (PR #103) | API PR #162 (issue #142); UI PR #165 (issue #143) | Merged, released in `final-v1.0.0` |
 | **F-11** | `docs/sprints/sprint-2/F-11-calories.md` (PR #105) | PR #117 | Merged, released in `sprint2-v1.0.0` |
-| **SYS-01** | `docs/sprints/sprint-3/SYS-01-hardening.md` (PR #103) | Sprint 1–3 (access matrix grows each sprint) | Sprint 2 access-matrix rows released in `sprint2-v1.0.0` (PR #125, issue #78); Sprint 3: latency PR #164, access matrix PR #163, restart persistence PR #169 and post-deployment marker script PR #161 merged into `staging/sprint-3`, not released. **Open:** reminder validation feedback PR #168 (issue #149), the post-deployment check TEST-24b-2 (issue #145) and latency issue #166 |
+| **SYS-01** | `docs/sprints/sprint-3/SYS-01-hardening.md` (PR #103) | Sprint 1–3 (access matrix grows each sprint) | Sprint 2 access-matrix rows released in `sprint2-v1.0.0` (PR #125, issue #78); Sprint 3: latency PR #164, access matrix PR #163, restart persistence PR #169 and post-deployment marker script PR #161 reminder validation feedback PR #168 and past-month latency case PR #172, released in `final-v1.0.0`; TEST-24b-2 run on 10 Dec 2026 (issue #145); latency issue #166 closed |
 
 --------------------------------------------------------------------------------
 
