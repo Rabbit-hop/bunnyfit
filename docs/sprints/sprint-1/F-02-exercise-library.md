@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-02
 **Sprint:**  1
-**Contract Version:**  0.4.0
+**Contract Version:**  0.4.1
 **SRS Baseline Version:**  1.1.0, with the Draft revision 1.1.1 for the Lab 7 change (Feature Inventory 1.1.0, RTM 1.1.0 and the Draft 1.1.16, System-Level SDS 1.1.0, F-01 contract 0.3.0)
-**Date:**  24 November 2026 (0.4.0; 0.3.0: 6 November 2026)
-**Status:**  v0.3.0 Approved by the reviewer's reply on PR #24 (9 Nov 2026); v0.4.0 (Lab 7 change) Draft, review-pending
+**Date:**  11 December 2026 (0.4.1); 24 November 2026 (0.4.0; 0.3.0: 6 November 2026)
+**Status:**  v0.3.0 Approved by the reviewer's reply on PR #24 (9 Nov 2026); v0.4.0 (Lab 7 change) Draft, review-pending. Note added in 0.4.1 (11 Dec 2026): the revisions of this file up to 0.4.0 were merged through pull requests that the reviewer approved (PR #43 at `d77194b`, PR #114 at `9cacb7e`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-1/F-02-exercise-library.md`
 
@@ -21,6 +21,7 @@
 | **0.3.0** | 9 Nov 2026 | Status only, no content change: the reviewer (Onsinee) approved this contract in a private chat message to the author on 9 Nov 2026 ("F-01/F-02/F-03/F-04 = approved"). The message does not name a version; it was sent after the files were last changed. Not yet repeated on PR #24 in the register's five-line format (register §3) | Nakagamon | Approved |
 | **0.3.0** | 9 Nov 2026 | Status only, no content change: the reviewer's five-line reply on PR #24 (issuecomment-6741224888, 9 Nov 2026 13:27 UTC) records `F-02 v0.3.0: approved`. This replaces the earlier private-chat relay (previous row) as the evidence | Nakagamon | Approved |
 | **0.4.0** | 24 Nov 2026 | Lab 7 change (issue #89): the maximum length of a category name goes from 50 to 30 characters (Lab 7, issue #89; spec-only revision, no code or test in this commit). **Old R2:** "Category name: trimmed, 1–50 characters, unique case-insensitively". **New R2:** "Category name: trimmed, 1–30 characters, unique case-insensitively". (1) §3.2 R2 and §3.3 failure rows for 29 / 30 / 31 / 50 / 51 characters and the trim case; (2) §6 category name input limit; (3) new criterion **AC-02e** (§7) and tests TEST-02e-1 … 02e-6 (§8) in the same file as AC-02 (`tests/integration/manager_template.test.ts`); (4) §12 P9–P11 and §13 item on existing longer names. Unchanged and not touched: template name 1–80, `targetBodyPart` 1–50, case-insensitive uniqueness (AC-02d, still deferred to Sprint 2), every other rule and test. Needs review by Onsinee before the first implementation commit (Lab 7 rule) | Nakagamon (67070501064) | Draft (review-pending) |
+| **0.4.1** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.4.0 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 *Rule: committed as a specification-only commit before any F-02 implementation; later changes are new versions with a reason.*
 

@@ -3,10 +3,10 @@
 **Course:**  CPE 334 Software Engineering
 **Feature ID:**  F-04
 **Sprint:**  1 (same-day edit/delete is F-05, Sprint 2; calorie calculation is F-11, Sprint 2)
-**Contract Version:**  0.3.1
+**Contract Version:**  0.3.3
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0, F-01 contract 0.3.0, F-02 and F-03 contracts 0.3.0)
-**Date:**  10 November 2026
-**Status:**  Approved: v0.3.0 by the reviewer's reply on PR #24 (9 Nov 2026); v0.3.1 (10 Nov 2026) is documentation-only (PR #28 review fixes B1/Q-a/Q10) and was approved by Onsinee in the PR #28 review at `0ff22bd` (10 Nov 2026)
+**Date:**  11 December 2026 (0.3.3); 10 November 2026
+**Status:**  Approved: v0.3.0 by the reviewer's reply on PR #24 (9 Nov 2026); v0.3.1 (10 Nov 2026) is documentation-only (PR #28 review fixes B1/Q-a/Q10) and was approved by Onsinee in the PR #28 review at `0ff22bd` (10 Nov 2026). Note added in 0.3.3 (11 Dec 2026): the revisions of this file up to 0.3.2 were merged through pull requests that the reviewer approved (PR #43 at `d77194b`, PR #106 at `ad48e35`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-1/F-04-daily-logging.md`
 
@@ -22,6 +22,7 @@
 | **0.3.0** | 9 Nov 2026 | Status only, no content change: the reviewer's five-line reply on PR #24 (issuecomment-6741224888, 9 Nov 2026 13:27 UTC) records `F-04 v0.3.0: approved`. This replaces the earlier private-chat relay (previous row) as the evidence | Nakagamon | Approved |
 | **0.3.1** | 10 Nov 2026 | Deviations recorded after the PR #28 review (no AC, STS or API change). (a) R14 now covers manual entries in code too: `POST /api/entries` takes the `UserExercise` row lock like Quick Complete (review B1). (b) The Quick Complete availability check (`resolvePlan`, R8) runs **before** the row lock, not after `BEGIN; … FOR UPDATE` as the §3.1 sequence diagram draws it; a plan change for today by the same user between the two steps is theoretically possible, is not handled specially and no test targets it. (c) §5.2 (Alice has one 70.0 kg `WeightLog` row) is stale against the actual seed (Alice four rows, 71.2 to 70.5 kg, 1–4 Nov; Bob none); TEST-24a-1 follows the seed (decision Q10) and §5.2 is not rewritten here. | Nakagamon | Draft |
 | **0.3.2** | 23 Nov 2026 | No content change to F-04 Sprint 1 rules; R15 is superseded for Sprint 2 by F-05 (`docs/sprints/sprint-2/F-05-entry-modification.md`) | Nakagamon | Draft |
+| **0.3.3** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.3.2 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). The header version, which still read 0.3.1 after row 0.3.2, is corrected to this version. No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
 
 *Rule: committed as a specification-only commit before any F-04 implementation; later changes are new versions with a reason, never silent rewrites.*
 

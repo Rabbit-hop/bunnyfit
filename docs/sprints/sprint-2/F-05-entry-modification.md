@@ -6,7 +6,7 @@
 **Contract Version:**  0.1.2
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10 register, System-Level SDS 1.1.1, F-04 contract 0.3.1)
 **Date:**  11 December 2026 (0.1.2); 23 November 2026
-**Status:**  Draft (v0.1.1 revises v0.1.0 after the PR #106 review; review pending; must be approved before implementation) Note added in 0.1.2 (11 Dec 2026): the revisions of this file up to 0.1.1 were merged through pull requests that the reviewer approved (PR #106 at `ad48e35`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
+**Status:**  Draft (v0.1.1 revises v0.1.0 after the PR #106 review; review pending; must be approved before implementation). Note added in 0.1.2 (11 Dec 2026): the revisions of this file up to 0.1.1 were merged through pull requests that the reviewer approved (PR #106 at `ad48e35`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-05-entry-modification.md`
 

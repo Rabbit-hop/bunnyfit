@@ -6,7 +6,7 @@
 **Contract Version:**  0.1.4
 **SRS Baseline Version:**  1.1.0 (Feature Inventory 1.1.0, RTM 1.1.10, System-Level SDS 1.1.1, Sprint Plan 1.2.0, F-04 contract 0.3.1, F-06 contract 0.3.1)
 **Date:**  11 December 2026 (0.1.4); 23 November 2026
-**Status:**  Draft (review pending; implementation must not start before the reviewer approves) Note added in 0.1.4 (11 Dec 2026): the revisions of this file up to 0.1.3 were merged through pull requests that the reviewer approved (PR #105 at `4bf55af`, PR #117 at `1e1e01f`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
+**Status:**  Draft (review pending; implementation must not start before the reviewer approves). Note added in 0.1.4 (11 Dec 2026): the revisions of this file up to 0.1.3 were merged through pull requests that the reviewer approved (PR #105 at `4bf55af`, PR #117 at `1e1e01f`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:**  Nakagamon  |  **Reviewer:**  Onsinee
 **Repository Path:**  `docs/sprints/sprint-2/F-11-calories.md`
 

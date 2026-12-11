@@ -5,7 +5,7 @@
 **Document Version:** 0.7.1
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
 **Date:** 11 December 2026 (0.7.1); 26 November 2026
-**Status:** Draft: v0.6.1, v0.6.3, v0.6.4 and v0.7.0 need re-review (v0.6.0 was Approved) Note added in 0.7.1 (11 Dec 2026): the revisions of this file up to 0.7.0 were merged through pull requests that the reviewer approved (PR #43 at `d77194b`, PR #114 at `9cacb7e`, PR #117 at `1e1e01f`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
+**Status:** Draft: v0.6.1, v0.6.3, v0.6.4 and v0.7.0 need re-review (v0.6.0 was Approved). Note added in 0.7.1 (11 Dec 2026): the revisions of this file up to 0.7.0 were merged through pull requests that the reviewer approved (PR #43 at `d77194b`, PR #114 at `9cacb7e`, PR #117 at `1e1e01f`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:** Onsinee | **Reviewer:** Nakagamon
 **Repository Path:** `docs/sprints/sprint-1/api-spec.md`
 **Scope:** Sprint 1 API for F-01, F-02, F-03 and the Sprint 1 subset of F-04/F-06. Profile (`GET/PUT /api/profile`), monthly progress (`GET /api/progress/monthly`) and the deferred AC are Sprint 2 (CHANGE-04/06); they are documented for completeness only.
