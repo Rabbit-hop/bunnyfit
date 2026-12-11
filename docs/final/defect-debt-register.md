@@ -39,8 +39,8 @@ Compromises in design or process that make later work harder. Unfinished require
 | D4 | `monthlySummary` reads plan items and entries itself and `streak()` reads them again | More database work per summary request as data grows | Medium | Share one read, then re-measure |
 | D5 | The latency guard TEST-21b-3 does not fail for a table entry whose route left the registry | A stale benchmark entry is skipped without notice | Low | Check both directions |
 | D6 | Existing categories longer than 30 characters in the deployed database were not checked | AC-02e validates new input only | Low | One count query at a deploy check |
-| D7 | README layout note still says `system/` and `performance/` tests are "planned" | Misleads a new reader | Low | Correct with #153 or the release PR |
+| D7 | README layout note said `system/` and `performance/` tests are "planned" | Misled a new reader | Low | Corrected in PR #177 (README layout line); the rest of the README was not re-read |
 
 ## 4. Blockers
 
-None for the release itself: `final-v1.0.0` is tagged and deployed. Open on 11 December, with owners: #154 (PDF, Onsinee) and #155 (video, both); the UAT record (#152) and the final documents (#153) are merged. Nothing has been submitted yet. Plan 1.4.0 releases `final-v1.0.1` on 11 December, even without code fixes, so that these documents are inside the submitted tag; they describe `final-v1.0.0` and must say so.
+None for the release itself: `final-v1.0.0` is tagged and deployed. Open on 11 December, with owners: #154 (PDF, Onsinee) and #155 (video, both); the UAT record (#152) and the final documents (#153) are merged. Plan 1.4.0 releases `final-v1.0.1` on 11 December, even without code fixes, so that these documents are inside the submitted tag. They describe `final-v1.0.0`; the code of `final-v1.0.1` is meant to be the same, which anyone can check with `git diff final-v1.0.0 final-v1.0.1 -- . ':!docs' ':!README.md'` (no output = no code change).
