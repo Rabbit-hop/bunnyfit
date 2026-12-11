@@ -1,6 +1,6 @@
 # bunnyfit
 
-Habit & Activity Tracking system — CPE 334 course project (final release `final-v1.0.0`, 10 Dec 2026). The
+Habit & Activity Tracking system — CPE 334 course project (final release line `final-v1.0.x`; `final-v1.0.0` released 10 Dec 2026). The
 application is a TypeScript modular monolith: an Express API serves a React
 single-page app, with PostgreSQL accessed through Prisma.
 
