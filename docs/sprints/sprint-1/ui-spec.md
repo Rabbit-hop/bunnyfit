@@ -2,9 +2,9 @@
 
 **Project Title:** Habit and Activity Tracking System — BunnyFit (Exercise Domain)
 **Course:** CPE 334 Software Engineering
-**Document Version:** 0.17.57
+**Document Version:** 0.17.58
 **SRS Baseline Version:** 1.1.0 (Feature Inventory 1.1.0, RTM 1.1.0, System-Level SDS 1.1.0)
-**Date:** 11 December 2026 (0.17.57); 6 November 2026
+**Date:** 11 December 2026 (0.17.58, 0.17.57); 6 November 2026
 **Status:** 0.8.0 Draft (0.7.0 reconciled the UI with PR #36; 0.8.0 aligns S-02 Today with the design reference, review pending); 0.6.0 was approved. Note added in 0.17.57 (11 Dec 2026): the revisions of this file up to 0.17.56 were merged through pull requests that the reviewer approved (PR #43 at `d77194b`, PR #117 at `1e1e01f`, PR #119 at `619002c`, PR #130 at `53f736e`, PR #135 at `e6b12cb`, PR #171 at `1a5e258`); the Status column of the rows that read Draft (review-pending) was not updated. Whether an approval covers every row was not read row by row.
 **Primary Author:** Onsinee | **Reviewer:** Nakagamon
 **Repository Path:** `docs/sprints/sprint-1/ui-spec.md`
@@ -93,6 +93,7 @@
 | **0.17.55** | 9 Dec 2026 | Visual changes before the final release, issue #170 (no route, API, AC, test-id or button-name change); asked for by the user while looking at the screens, some beyond the issue text. Session header: dark `--color-text`, white text, 68 px; user name above a light-pink role pill (the name is now visible text); title on one line, smaller on narrow screens for the long titles; side space 20 px, 24 px from 430 px. Bottom bar: the chosen tab rises 18 px instead of 24 px and its label stays inside the bar. Outlines: one colour `--color-line` (`rgba(58, 74, 140, 0.65)`) and one width `--line-width` (2 px) for cards and buttons; the colour also for the other controls that had a `--color-text` border. `btn-secondary` is white everywhere except Log out; a pressed pill keeps its own fill. Today body-weight chip `#dfe8fe`. S-05 My Plan: the day panel has no box; an empty day shows the rabbit picture, message and button centred in a white outlined box; Schedule & reminders at the top right. Schedule: the previous/next arrows are the calendar card's arrow buttons. S-07 Profile: the arc behind the avatar is the header colour and narrower (135 % instead of 170 %). Unused header and title CSS removed. | Nakagamon | Review pending |
 | **0.17.56** | 9 Dec 2026 | PR #171 review follow-up, issue #170 (styling only). Schedule: the "today" row keeps the card outline on its pink fill (as built in 0.17.55; the unused transparent border rule is removed). History: the date columns can shrink, so the search button stays inside the screen; below 430 px the date inputs have less padding and smaller text and the button is 44 px, so the whole date is readable at 360 px. | Nakagamon | Review pending |
 | **0.17.57** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions of this file up to 0.17.56 were merged through reviewed pull requests although the Status column of its rows reads Draft (review-pending). No content, rule, API, AC, test or schedule changes; the per-row Status column is not changed | Nakagamon | Draft (review pending) |
+| **0.17.58** | 11 Dec 2026 | Entry rule of Section 2 only (issue #145): says that S-00 is served at `/welcome` after a redirect from `/`, as built and as SDS 1.1.2 already records; read from `web/src/App.tsx`. No screen, route, API, AC or test-id change | Nakagamon (67070501064) | Draft (review-pending) |
 
 **Source-of-truth rule:** the approved baseline (SRS/RTM/SDS/plan 1.1.0) and Sprint 1 feature contracts 0.3.0 take precedence over this consolidated specification. The exact request/response shapes and rules in the F-xx contracts are authoritative; the UI may not depend on removed endpoints or fields. The v0.2.0 draft is reconciliation history only.
 
@@ -154,7 +155,7 @@
 
 **Navigation.** Participant: a bottom bar with Today, Progress, Add, My Plan and Profile (0.7.0). Add opens the S-04 dialog on `/plan` (`/plan?add=1`). Progress and Profile are Sprint 2 (CHANGE-06/04) and open placeholder pages; Log out is in the top header. Manager: Exercise Library, Log out. Sprint 1 uses a bottom tab bar on mobile. Tablet and desktop navigation is optional and planned for Sprint 2. After login: Participant goes to `/today`; Manager goes to `/manager/library`.
 
-**Entry rule.** An unauthenticated visitor opening `/` sees S-00. Its button goes to `/login`. A visitor with a valid session opening `/` or `/login` is redirected to their landing page. If S-00 is not shipped, `/` redirects unauthenticated visitors to `/login` and authenticated visitors to their landing page.
+**Entry rule.** An unauthenticated visitor opening `/` sees S-00. *As built (0.17.58):* `/` redirects an unauthenticated visitor to `/welcome`, where S-00 is shown (`web/src/App.tsx`, `RootRedirect`); the route table above lists the screen at `/`. Its button goes to `/login`. A visitor with a valid session opening `/` or `/login` is redirected to their landing page. If S-00 is not shipped, `/` redirects unauthenticated visitors to `/login` and authenticated visitors to their landing page.
 
 **Route guards are UX only.** No session redirects to `/login`. Wrong role shows `/403`. The API still returns 401 or 403, and automated tests prove protection through the API.
 
