@@ -1,10 +1,10 @@
 ### Feature Inventory Specification
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
-**Document Version:**  1.1.4
+**Document Version:**  1.1.5
 **SRS Baseline Version:**  1.1.0
-**Date:**  11 December 2026 (1.1.4; 1.1.3: 9 December 2026; 1.1.2: 29 November 2026; 1.1.1: 27 November 2026; 1.1.0: 6 November 2026)
-**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved and merged (PR #127); revisions 1.1.2 to 1.1.4 are Drafts, review-pending (Updated with Resolved Architecture & Design Decisions B1–B8)
+**Date:**  11 December 2026 (1.1.5, 1.1.4; 1.1.3: 9 December 2026; 1.1.2: 29 November 2026; 1.1.1: 27 November 2026; 1.1.0: 6 November 2026)
+**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved and merged (PR #127); revisions 1.1.2 to 1.1.4 are Drafts, review-pending (Updated with Resolved Architecture & Design Decisions B1–B8). Note added in 1.1.5 (11 Dec 2026): revisions 1.1.1 (PR #127), 1.1.2 (PR #139), 1.1.3 and 1.1.4 (PR #175) were merged through pull requests that the reviewer approved (PR #127 at `fe7c03b`; PR #139 at `42f4efc`; PR #175 at `82ef20b`); the Status column of those rows was not updated and still reads Draft (review-pending).
 
 --------------------------------------------------------------------------------
 
@@ -19,6 +19,7 @@
 | **1.1.2** | 29 Nov 2026 | Consistency after the Sprint 2 release (tag `sprint2-v1.0.0`, PR #136); branch `docs/d2-stale-rtm-features`. Section 2.1 brought to the state of 29 Nov 2026: the F-09 row said "Contract merged; not implemented" although PR #131 (issue #81) is merged; it now gives the implementation PR and the RTM result (AC-09a–c PASS at `783322b`, RTM 1.1.28). Rows that said "merged into `staging/sprint-2`" now say "released in `sprint2-v1.0.0`"; the merge commit of every PR named (#110, #111, #112, #115, #116, #117, #119, #123, #125, #131) was checked to be an ancestor of the tag with `git merge-base --is-ancestor`. F-10 stays "not implemented". The intro records the release. Header Status records 1.1.1 as approved and merged (PR #127). **Not changed:** no feature, scope, dependency, sprint or test mapping. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.3** | 9 Dec 2026 | Final baseline documents (issue #153). Section 2.1 brought to the state of `staging/sprint-3` at `172d300`: F-10 is implemented (PRs #162, #165), the F-08 row names the latency fix (PR #160) and the SYS-01 row lists the Sprint 3 pull requests and what is still open. **The final release is not made yet**, so no row says "released" for Sprint 3 work. Section 3 gains one note on the meaning of "Fully Covered". **Not changed:** no feature, requirement, dependency or target sprint. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.4** | 11 Dec 2026 | Final status after the release `final-v1.0.0` (`41f3a46`, PR #173), issue #153: Section 2.1 only. No feature, requirement or sprint allocation changed. | Onsinee (67070501078) | Draft (review-pending) |
+| **1.1.5** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions listed there were merged through reviewed pull requests although the Status column of their rows reads Draft (review-pending). No requirement, feature, design, rule or number changes; the per-row Status column is not changed | Nakagamon (67070501064) | Draft (review-pending) |
 
 --------------------------------------------------------------------------------
 

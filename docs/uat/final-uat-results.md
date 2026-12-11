@@ -1,13 +1,14 @@
 ### Final User Acceptance Test (UAT) Results
 
 **Project:** BunnyFit, Habit and Activity Tracking (Exercise Domain) | **Course:** CPE 334, Final Delivery (brief §3.4)
-**Document version:** 0.1.1 (draft, review pending) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
+**Document version:** 0.1.2 (0.1.1 approved on PR #174 at `a744175`; 0.1.2 changes this line only) | **Author:** Onsinee (`justfepwx12`) | **Reviewer:** Nakagamon (`fahsai-02`)
 **Issue:** #152 | **Cases:** `docs/uat/final-uat-cases.md` (0.1.3)
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1.0 | 11 Dec 2026 | Record of the partner team's run of 10 Dec 2026 on `final-v1.0.0`. |
 | 0.1.1 | 11 Dec 2026 | Review of PR #174: the result lines of items 8 and 9 and the summary say what the PASS does not cover; §3 states how the two observations are handled. No result of the UAT team is changed. |
+| 0.1.2 | 11 Dec 2026 | Status line only (issue #145): version 0.1.1 was approved by the reviewer (`fahsai-02`) on PR #174 at `a744175` and merged on 11 Dec 2026; the line "draft, review pending" is replaced. No result changes |
 
 --------------------------------------------------------------------------------
 
