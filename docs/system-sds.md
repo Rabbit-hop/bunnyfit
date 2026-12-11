@@ -1,9 +1,9 @@
 ### System-Level Software Design Specification (System-Level SDS)
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
-**Document Version:**  1.1.5
+**Document Version:**  1.1.6
 **SRS Baseline Version:**  1.1.0
-**Date:**  11 December 2026 (1.1.5, 1.1.4; 1.1.3: 9 December 2026; 1.1.2: 27 November 2026; 1.1.1: 8 November 2026)
+**Date:**  11 December 2026 (1.1.6, 1.1.5, 1.1.4; 1.1.3: 9 December 2026; 1.1.2: 27 November 2026; 1.1.1: 8 November 2026)
 **Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved in PR #19; revisions 1.1.2 to 1.1.4 are Drafts, review-pending. Note added in 1.1.5 (11 Dec 2026): revisions 1.1.2 (PR #127), 1.1.3 and 1.1.4 (PR #175) were merged through pull requests that the reviewer approved (PR #127 at `fe7c03b`; PR #175 at `82ef20b`); the Status column of those rows was not updated and still reads Draft (review-pending).
 
 --------------------------------------------------------------------------------
@@ -19,6 +19,7 @@
 | **1.1.3** | 9 Dec 2026 | Final baseline documents (issue #153): the SDS is compared with `staging/sprint-3` at `172d300`. **No endpoint, role, ownership or business-rule changes.** Section 1: SRS decisions now run to Q54. Section 2.1: packaging and delivery are built. Section 2.5: `scripts/` added. Sections 3.1–3.2: `ReminderSetting.repeatDays` is an integer bitmask; the index and unique-constraint list follows `prisma/schema.prisma`. Section 3.4: note on the database-side reads of PR #160. Section 4.1: Monthly Summary is a card on the Progress page, not a separate screen. Section 5.2: response fields of `GET /api/summary` (F-10 §12 P10-1). Sections 9.3–9.4: the system test runs in CI job `test`; TEST-24b-1 exists, TEST-24b-2 is not run. Section 12 item 4: token storage decision closed. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.4** | 11 Dec 2026 | Compared with the release `final-v1.0.0` (`41f3a46`), issue #153: since `172d300` no file under `server/` or `prisma/` changed; the web changes are visual (PR #171). Section 9.4: result of TEST-24b-2. No design, endpoint, role or business-rule change. | Onsinee (67070501078) | Draft (review-pending) |
 | **1.1.5** | 11 Dec 2026 | Status line only (issue #145): a note that the revisions listed there were merged through reviewed pull requests although the Status column of their rows reads Draft (review-pending). No requirement, feature, design, rule or number changes; the per-row Status column is not changed | Nakagamon (67070501064) | Draft (review-pending) |
+| **1.1.6** | 11 Dec 2026 | Section 2.5 only (issue #145): the indicative layout named a folder `server/services/` that does not exist in the repository (checked with `git ls-files server`); the use-case services are files in `server/domain/` (`authService.ts`, `historyService.ts`, `progressService.ts`, `summaryService.ts`), and `server/types/` is listed. No design, rule, endpoint or number changes | Nakagamon (67070501064) | Draft (review-pending) |
 
 --------------------------------------------------------------------------------
 
@@ -88,7 +89,7 @@ Server-side enforcement is authoritative. UI checks are a convenience; DB constr
 
 ##### 2.5 Indicative Repository Layout
 ```text
-server/            # API: routes/, middleware/, services/, domain/, repositories/, config/
+server/            # API: routes/, middleware/, domain/ (pure functions and the use-case services, e.g. authService.ts), repositories/, config/, types/
 web/               # SPA source and build output
 prisma/            # schema.prisma, migrations/, seed.ts
 tests/             # unit/, integration/, e2e/, system/, performance/  (paths as in the RTM)
