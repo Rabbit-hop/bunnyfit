@@ -429,3 +429,64 @@ test('F-05 R11 (UI): on a real Rest Day card the unscored entry has edit and del
   await expect(card.getByTestId('entry-delete')).toHaveCount(0)
   expect(await entriesOf(page, headers, exerciseId)).toHaveLength(0)
 })
+
+// ---- Reminder cases (Sprint 3, SYS-01 0.1.8 §8, issue #149): Schedule screen, real API and DB -----------------------
+
+async function openReminderForm(page: Page) {
+  const headers = await loginAs(page, PARTICIPANT)
+  await page.goto('/schedule')
+  await page.getByTestId('reminder-add').click()
+  await expect(page.getByTestId('reminder-form')).toBeVisible()
+  return headers
+}
+
+// Saves the form and returns the real server's answer (nothing is injected in these cases).
+async function saveReminder(page: Page) {
+  const [response] = await Promise.all([
+    page.waitForResponse((r) => r.url().endsWith('/api/reminders') && r.request().method() === 'POST'),
+    page.getByTestId('reminder-save').click(),
+  ])
+  expect(response.status()).toBe(400)
+  expect(((await response.json()) as { code: string }).code).toBe('VALIDATION_ERROR')
+}
+
+// The rejected save is reported on one field only, keeps the form open and stores nothing under this label.
+async function expectRejected(page: Page, headers: Record<string, string>, field: string, message: string, label: string) {
+  await expect(page.getByTestId(`field-error-${field}`)).toHaveText(message)
+  await expect(page.locator('[data-testid^="field-error-"]')).toHaveCount(1)
+  await expect(page.getByTestId('reminder-form')).toBeVisible()
+  await expect(page.getByTestId('reminder-label-input')).toHaveValue(label)
+  await expect(page.getByTestId('reminder-toast')).toHaveCount(0)
+  const response = await page.request.get('/api/reminders', { headers })
+  expect(response.status()).toBe(200)
+  expect(JSON.stringify(await response.json())).not.toContain(label)
+}
+
+test('TEST-23-9 (AC-23): a reminder label of 41 characters shows an error naming Label and the 1-40 limit and saves nothing', async ({ page }) => {
+  const headers = await openReminderForm(page)
+  const label = uniqueName('E2E Long').padEnd(41, 'x')
+  expect(label).toHaveLength(41)
+  await page.getByTestId('reminder-label-input').fill(label)
+  await saveReminder(page)
+  await expectRejected(page, headers, 'label', 'Label: must be text of 1-40 characters', label)
+})
+
+test('TEST-23-10 (AC-23): an empty reminder time shows an error naming Time and the HH:mm range and saves nothing', async ({ page }) => {
+  const headers = await openReminderForm(page)
+  const label = uniqueName('E2E NoTime')
+  await page.getByTestId('reminder-label-input').fill(label)
+  await page.getByTestId('reminder-time-input').fill('')
+  await saveReminder(page)
+  await expectRejected(page, headers, 'timeOfDay', 'Time: must be HH:mm between 00:00 and 23:59', label)
+  await expect(page.getByTestId('reminder-time-input')).toHaveValue('')
+})
+
+test('TEST-23-11 (AC-23): a reminder with no repeat day shows an error naming Repeat on and the allowed days and saves nothing', async ({ page }) => {
+  const headers = await openReminderForm(page)
+  const label = uniqueName('E2E NoDay')
+  await page.getByTestId('reminder-label-input').fill(label)
+  for (const day of [1, 2, 3, 4, 5, 6, 7]) await page.getByTestId(`reminder-day-${day}`).click()
+  await saveReminder(page)
+  await expectRejected(page, headers, 'repeatDays', 'Repeat on: non-empty array of unique ISO weekdays 1 (Mon) - 7 (Sun)', label)
+  for (const day of [1, 2, 3, 4, 5, 6, 7]) await expect(page.getByTestId(`reminder-day-${day}`)).toHaveAttribute('aria-pressed', 'false')
+})
