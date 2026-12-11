@@ -43,4 +43,4 @@ Compromises in design or process that make later work harder. Unfinished require
 
 ## 4. Blockers
 
-None for the release itself: `final-v1.0.0` is tagged and deployed. Open on 11 December, with owners: #154 (PDF, Onsinee) and #155 (video, both); the UAT record (#152) and the final documents (#153) are merged. Nothing has been submitted yet. Plan 1.4.0 releases `final-v1.0.1` on 11 December, even without code fixes, so that these documents are inside the submitted tag; they describe `final-v1.0.0` and must say so.
+None for the release itself: `final-v1.0.0` is tagged and deployed. Open on 11 December, with owners: #154 (PDF, Onsinee) and #155 (video, both); the UAT record (#152) and the final documents (#153) are merged. Plan 1.4.0 releases `final-v1.0.1` on 11 December, even without code fixes, so that these documents are inside the submitted tag. They describe `final-v1.0.0`; the code of `final-v1.0.1` is meant to be the same, which anyone can check with `git diff final-v1.0.0 final-v1.0.1 -- . ':!docs' ':!README.md'` (no output = no code change).

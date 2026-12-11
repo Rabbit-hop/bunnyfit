@@ -1,6 +1,6 @@
 # BunnyFit: Product Definition of Done Review (Final Delivery)
 
-Issue #146, plan §12. State of 11 December 2026 on release `final-v1.0.0` (`main` `41f3a46`; same tree as `staging/sprint-3` `a9188f7`). Verdicts: MET, PARTIAL, NOT MET. A verdict is not raised without the evidence named. The UAT record (#152, PR #174) and the final documents (#153, PR #175) are merged; items are judged on what those documents say.
+Issue #146, plan §12. State of 11 December 2026 on release `final-v1.0.0` (`main` `41f3a46`; same tree as `staging/sprint-3` `a9188f7`). The documents-only release `final-v1.0.1` (plan 1.4.0) carries this review; its tag and commit are in GitHub and are not repeated here. Verdicts: MET, PARTIAL, NOT MET. A verdict is not raised without the evidence named. The UAT record (#152, PR #174) and the final documents (#153, PR #175) are merged; items are judged on what those documents say.
 
 | # | Item (plan §12) | Verdict | Evidence | Still to do |
 | --- | --- | --- | --- | --- |
