@@ -1,10 +1,10 @@
 ### System-Level Software Design Specification (System-Level SDS)
 **Project Title:**  Habit and Activity Tracking System (Exercise Domain)
 **Course:**  CPE 334 Software Engineering
-**Document Version:**  1.1.2
+**Document Version:**  1.1.4
 **SRS Baseline Version:**  1.1.0
-**Date:**  27 November 2026 (1.1.2; 1.1.1: 8 November 2026)
-**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved in PR #19; revision 1.1.2 is a Draft, review-pending
+**Date:**  11 December 2026 (1.1.4; 1.1.3: 9 December 2026; 1.1.2: 27 November 2026; 1.1.1: 8 November 2026)
+**Status:**  Approved Baseline 1.1.0; revision 1.1.1 approved in PR #19; revisions 1.1.2 to 1.1.4 are Drafts, review-pending
 
 --------------------------------------------------------------------------------
 
@@ -16,6 +16,8 @@
 | **1.1.0** | 6 Nov 2026 | Endpoint catalog corrected against the Sprint 1 contracts (v0.2.0), Section 5.2: removed the non-existent `GET/POST /api/exercises` and `GET /api/exercises/:id`, added `GET /api/plan-items/:id` (F-03), `GET /api/user-exercises`, `GET /api/plan?date=` (F-03) and `GET /api/entries/:id` (F-04). Added the API representation of `repeatDays` (ISO weekday array exchanged at the boundary, stored as the Section 3.2 Monday–Sunday bitmask), which resolves contract pending item F-03 P3-9. Schema and Section 3.3 unchanged (already matched by contracts 0.2.0). Review-fix pass before merge: Section 1 cites SRS / Feature Inventory / RTM 1.1.0 and the SRS Baseline Version header is 1.1.0; Section 5.2 `GET/PUT /api/profile` is Sprint 2 (CHANGE-04, AC-17a–d deferred) and `GET /api/progress/monthly` is Sprint 2 (CHANGE-06, AC-15 deferred); the service-layer row (Section 4) states the entry/Quick Complete row lock (SRS Q45) and the decision log cites SRS Q1–Q49. Review-fix pass (PR #13): NFR-01 row now lists AC-21a as Sprint 2 (CHANGE-03). | Nakagamon (67070501064) & Onsinee (67070501078) | **Approved Baseline** |
 | **1.1.1** | 8 Nov 2026 | Section 6.3: the completeness rule ("every route is registered") has one explicit exemption, the non-API SPA shell fallback that serves `index.html`; routes inside a sub-`Router` are included. Source: F-01 contract v0.3.7 (PR #19 review). No other change. Status record (added in 1.1.2): this row was committed in `7c6df4d`, part of PR #19, which was approved and merged. | Nakagamon (67070501064) | Approved (PR #19) |
 | **1.1.2** | 27 Nov 2026 | Deliverable 2 Part D (issue #87): the SDS is brought in line with the product on `staging/sprint-2` (Sprint 2 features merged through PRs #110, #112, #115, #116, #117, #119; Lab 5 delivery through PR #100 on `main`). **No endpoint, role, ownership or rule changes.** (1) Section 3.2: an as-built note lists which tables have `updatedAt`; `LedgerEntry` has none although F-05 edits it (F-05 §12 P5-1, accepted in PR #106), and `RevokedToken` has `revokedAt`. (2) Section 4.1: screens that exist in `web/src/App.tsx` but were not listed are added (public Welcome page, Progress page for daily/monthly progress, 403 and not-found pages); the existing rows are unchanged (Schedule & Reminders and Monthly Summary are not built yet; their screens are Sprint 3). (3) Section 9 changes from a plan to the as-built delivery set up in Lab 5 (`docker-compose.yml`, `Dockerfile`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`, `docs/labs/lab-05/deployment.md`): one-shot `migrate` service with the seed run on demand; CI jobs `test`, `docker-build` and `e2e`; the latency suite (`pnpm run test:perf`) is run by no workflow; deploy through Workload Identity Federation, a Cloud Run job for migrations and a smoke check whose login step is conditional; Secret Manager holds `DATABASE_URL` and `JWT_SECRET`; the GCP resources come from the course portal. Gaps against the 1.1.1 plan are stated, not hidden: no system-test step in CI (no `tests/system/` files exist yet) and no CI latency job. (4) Section 12 item 5 (GCP components) is closed by Lab 5. Section 5.2 (endpoint catalog) and 6.1 (permission matrix) were compared with `server/routes/registry.ts` on 27 Nov 2026 and need no change. | Onsinee (67070501078) | Draft (review-pending) |
+| **1.1.3** | 9 Dec 2026 | Final baseline documents (issue #153): the SDS is compared with `staging/sprint-3` at `172d300`. **No endpoint, role, ownership or business-rule changes.** Section 1: SRS decisions now run to Q54. Section 2.1: packaging and delivery are built. Section 2.5: `scripts/` added. Sections 3.1–3.2: `ReminderSetting.repeatDays` is an integer bitmask; the index and unique-constraint list follows `prisma/schema.prisma`. Section 3.4: note on the database-side reads of PR #160. Section 4.1: Monthly Summary is a card on the Progress page, not a separate screen. Section 5.2: response fields of `GET /api/summary` (F-10 §12 P10-1). Sections 9.3–9.4: the system test runs in CI job `test`; TEST-24b-1 exists, TEST-24b-2 is not run. Section 12 item 4: token storage decision closed. | Onsinee (67070501078) | Draft (review-pending) |
+| **1.1.4** | 11 Dec 2026 | Compared with the release `final-v1.0.0` (`41f3a46`), issue #153: since `172d300` no file under `server/` or `prisma/` changed; the web changes are visual (PR #171). Section 9.4: result of TEST-24b-2. No design, endpoint, role or business-rule change. | Onsinee (67070501078) | Draft (review-pending) |
 
 --------------------------------------------------------------------------------
 
@@ -24,7 +26,7 @@ This document defines the **system-wide design** of the Habit and Activity Track
 
 | Document | Role |
 | ------ | ------ |
-| SRS 1.1.0 | What the system must do (FR/BR/NFR, decisions Q1–Q49, Appendix A) |
+| SRS 1.1.0 | What the system must do (FR/BR/NFR, decisions Q1–Q54, Appendix A) |
 | Feature Inventory 1.1.0 | Features F-01 – F-11 and SYS-01, dependencies, sprint allocation |
 | RTM 1.1.0 | Requirement → feature → sprint → AC → test traceability |
 | **System-Level SDS (this document)** | How the system is structured and which rules apply to every feature |
@@ -45,7 +47,7 @@ The product is a **modular monolith** packaged as one Docker image: a TypeScript
 | Data access | Prisma ORM with versioned migrations and a seed script | SRS NFR-04, Assumption 3 | Decided |
 | Authentication | Local passwords hashed with `bcrypt`; JWT (HS256, 1 hour) with `jti`; `RevokedToken` denylist | SRS FR-01, Q9, B4 | Decided |
 | Testing | Vitest (unit, integration, system), Supertest (HTTP), Playwright (UI E2E) | RTM test-level plan | Decided |
-| Packaging / delivery | Docker (multi-stage), GitHub Actions, GCP | Course requirement, Lab 5 | Planned (see Section 9) |
+| Packaging / delivery | Docker (multi-stage), GitHub Actions, GCP | Course requirement, Lab 5 | Built (see Section 9) |
 
 ##### 2.2 Component Diagram
 ```mermaid
@@ -89,6 +91,7 @@ server/            # API: routes/, middleware/, services/, domain/, repositories
 web/               # SPA source and build output
 prisma/            # schema.prisma, migrations/, seed.ts
 tests/             # unit/, integration/, e2e/, system/, performance/  (paths as in the RTM)
+scripts/           # post-deploy-marker.mjs, report/
 docs/              # srs.md, features.md, traceability.md, system-sds.md, sprints/
 Dockerfile  docker-compose.yml  .env.example  .github/workflows/
 ```
@@ -169,7 +172,7 @@ erDiagram
     uuid id PK
     uuid userId FK
     string timeOfDay
-    string repeatDays
+    int repeatDays
     string label
     boolean enabled
   }
@@ -190,7 +193,7 @@ Every private row has a `userId` owner link. `createdAt` (and `updatedAt` where 
 | **WeightLog** | `id`, `userId`, `weightKg`, `effectiveDate` | **Append-only**: no update/delete operation exists; `weightKg` CHECK between 1 and 800 (one decimal place, SRS Q44); queried via latest `effectiveDate <= logDate` (AC-28a–c) | table and seed: 1; profile endpoints: 2 |
 | **ReminderSetting** | `id`, `userId`, `timeOfDay` (HH:mm), `repeatDays`, `label`, `enabled` | Stored and displayed only; no delivery component exists (Exclusion 6) | 3 |
 
-Indexes: `LedgerEntry(userId, logDate)`, `PlanItem(userId, effectiveFrom)`, `WeightLog(userId, effectiveDate)`, `UserExercise(userId)`, `RevokedToken(expiresAt)`.
+Indexes: `LedgerEntry(userId, logDate)`, `LedgerEntry(userExerciseId, logDate)`, `PlanItem(userId, effectiveFrom)`, `PlanItem(userExerciseId, effectiveFrom)`, `WeightLog(userId, effectiveDate)`, `UserExercise(userId)`, `ReminderSetting(userId)`, `ExerciseTemplate(categoryId)`, `RevokedToken(expiresAt)`. Besides the keys named in the table, `ExerciseTemplate(categoryId, name)` and `UserExercise(id, userId)` are unique; `PlanItem` and `LedgerEntry` reference `UserExercise` through (`userExerciseId`, `userId`), so a row cannot point at another user's exercise.
 
 ##### 3.3 Plan Resolution (Plan Versioning, BR-11)
 For a user and a date *d*, each `planKey` contributes **at most one** occurrence:
@@ -200,7 +203,7 @@ For a user and a date *d*, each `planKey` contributes **at most one** occurrence
 The resulting set is the day's **targeted items**. If it is empty, *d* is a **Rest Day** (Q24). A goal change inserts a new version with `effectiveFrom` = today, so every earlier date still resolves to the earlier version and past scores and streaks are unchanged (AC-07b).
 
 ##### 3.4 Derived Values (Not Stored)
-Item Score, Daily Overall %, monthly average, Streak, estimated minutes, calories and the monthly summary are **computed on read** by pure domain functions from plan resolution, ledger entries and `WeightLog`. Nothing is cached in the database, so there is no stale aggregate to correct after an edit (F-05) or a plan change (F-07). If NFR-01 is at risk, the first remedy is indexing and range-limited queries, not stored aggregates.
+Item Score, Daily Overall %, monthly average, Streak, estimated minutes, calories and the monthly summary are **computed on read** by pure domain functions from plan resolution, ledger entries and `WeightLog`. Nothing is cached in the database, so there is no stale aggregate to correct after an edit (F-05) or a plan change (F-07). If NFR-01 is at risk, the first remedy is indexing and range-limited queries, not stored aggregates. *As built (1.1.3, PR #160, issue #159):* the entries used for the Streak are summed in the database and history entries are read with SQL; the values are still computed on every request and nothing new is stored.
 
 ##### 3.5 Database Setup, Migrations and Seed Data
 - **Migrations:** Prisma migrations are committed; `prisma migrate dev` locally, `prisma migrate deploy` in CI and in the deployment pipeline. The schema is never changed by hand.
@@ -221,10 +224,9 @@ Item Score, Daily Overall %, monthly average, Streak, estimated minutes, calorie
 | Manager | **Exercise Library** | Categories and base exercise templates: list, create, edit, delete | F-02 |
 | Participant | **Today (Dashboard)** | Planned items for today, progress per item, Daily Overall %, manual log form, Quick Complete (disabled on Rest Days), entry list, estimated kcal | F-04, F-06, F-05, F-11 |
 | Participant | **Plan** | Choose a template or create a custom exercise, set targets, priority, repeat days, start/end; change a goal (new version) | F-03, F-07 |
-| Participant | **Progress** (`/progress`, added in 1.1.2) | Daily and monthly progress (monthly average on targeted days only) | F-06 |
-| Participant | **History & Streak** | Past days, daily %, current Streak | F-08 |
-| Participant | **Schedule & Reminders** | Week/month schedule, reminder settings (display only) | F-09 |
-| Participant | **Monthly Summary** | Monthly report | F-10 |
+| Participant | **Progress** (`/progress`, added in 1.1.2) | Daily and monthly progress (monthly average on targeted days only) and the monthly summary card | F-06, F-10 |
+| Participant | **History & Streak** (`/history`) | Past days, daily %, current Streak | F-08 |
+| Participant | **Schedule & Reminders** (`/schedule`) | Week/month schedule, reminder settings (display only) | F-09 |
 | Participant | **Profile** | View/update body weight (Sprint 2, CHANGE-04) | F-04 |
 
 Route guards hide screens a role cannot use, but this is **not** authorization; the API rejects the request regardless (Section 6).
@@ -274,6 +276,8 @@ Exact request/response shapes are defined in each feature contract; this catalog
 | `GET /api/schedule?view=`, `GET/POST /api/reminders`, `PUT/DELETE /api/reminders/:id` | F-09 | 3 |
 | `GET /api/summary?month=` | F-10 | 3 |
 | `GET /api/health` | SYS-01 (deployment check) | 1 |
+
+*`GET /api/summary` response (1.1.3, F-10 §3.1 and §4.1):* `month`, `from` (`null` when the user has no plan item), `to`, `targetedDays`, `restDaysExcluded`, `daysAtOrAbove70`, `averagePercent` (`null` when there is no targeted day), `currentStreak` (as of today, also for a past month), `totalKcal` (`null` only when every day with entries has no body weight), `kcalDaysSkipped`, and `exercises[]` (`userExerciseId`, `name`, `trackingMode`, `unit`, `total`, `kcal`). The calorie figures and `exercises[]` cover every entry from the first day of the month up to `to` (SRS Q53).
 
 --------------------------------------------------------------------------------
 
@@ -356,7 +360,7 @@ Multi-stage build: install and build UI and API, then a slim runtime image runni
 | Trigger | Checks (as built: workflow `CI`, file `.github/workflows/ci.yml`; deploy: `.github/workflows/deploy.yml`) |
 | ------ | ------ |
 | Pull request into a sprint staging branch (`staging/**`) | Job `test`: install (`--frozen-lockfile`), type-check, build, unit and API/DB integration tests (Vitest) against a PostgreSQL 17 service container; `tests/globalSetup.ts` applies the committed migrations and the seed first. Job `docker-build`: builds the runtime and the `migrate` images |
-| Release pull request into `main` | The same jobs + job `e2e` (Playwright, Chromium, against a migrated and seeded database). Required checks block the merge through GitHub rulesets (`protect-staging`, `protect-main`; set in GitHub, not in the file). *Differs from the 1.1.1 plan:* there is no system-test step; no `tests/system/` files exist yet (AC-26a–c are Sprint 3) |
+| Release pull request into `main` | The same jobs + job `e2e` (Playwright, Chromium, against a migrated and seeded database). Required checks block the merge through GitHub rulesets (`protect-staging`, `protect-main`; set in GitHub, not in the file). *Differs from the 1.1.1 plan:* there is no separate system-test step; `tests/system/monthly_summary.test.ts` (F-10) is run by Vitest in job `test` (`vitest.config.ts` includes `tests/**/*.test.ts`) |
 | Merge to `main` | Sign in to GCP with Workload Identity Federation (no key file in GitHub); build and push the runtime image (tag = commit SHA) and the migrate image; run `prisma migrate deploy` (`pnpm run db:migrate`) as a Cloud Run job; deploy the service; smoke check `GET /api/health`, then a login and `GET /api/categories` **only when** the smoke account is configured in the GitHub environment `demo` (otherwise that step is skipped and the summary says so) |
 | On demand | Latency benchmark (NFR-01): `pnpm run test:perf` (`tests/performance/latency.test.ts`). *Differs from the 1.1.1 plan:* no workflow runs it; it is started by hand |
 
@@ -374,7 +378,7 @@ The resources were created by the course portal, not by the team (`docs/labs/lab
 | Secret Manager | `DATABASE_URL` and the seed passwords (portal secrets) and `JWT_SECRET` (a portal secret slot, because the team account cannot create secrets), injected as environment variables |
 | GitHub Actions | Builds and deploys from `main` through the environment `demo` (deployment branches limited to `main`) |
 
-Migrations run as a pipeline step before the new revision is deployed. The smoke check reads seeded data (`GET /api/categories`) when the smoke account is configured; it does not by itself verify AC-24b (TEST-24b, `tests/integration/persistence.test.ts`, Sprint 3, PLANNED in RTM §3.1).
+Migrations run as a pipeline step before the new revision is deployed. The smoke check reads seeded data (`GET /api/categories`) when the smoke account is configured; it does not by itself verify AC-24b. TEST-24b-1 (restart, `tests/integration/persistence.test.ts`) is merged (PR #169); TEST-24b-2, the marker check across a redeployment (`scripts/post-deploy-marker.mjs`, `docs/labs/lab-05/deployment.md` §7.4), passed on 10 Dec 2026 on `final-v1.0.0` (RTM §3.1.2, with its limit in §2.2).
 
 ##### 9.5 Branches and Releases
 `main` (released) ← `staging/sprint-N` (integration) ← `feature/F-xx-…` / `fix/…`. Authors do not approve their own PRs. Each accepted release on `main` is tagged (e.g. `sprint1-v1.0.0`); later commits never silently replace a submitted tag.
@@ -409,6 +413,6 @@ Migrations run as a pipeline step before the new revision is deployed. The smoke
 | 1 | UI library and API framework (Section 2.1) | Express framework and React single-page app selected | Both |
 | 2 | Error codes missing from SRS Appendix A.5 (`NOT_FOUND`, `CATEGORY_HAS_TEMPLATES`, `INTERNAL_ERROR`, `QUICK_COMPLETE_NOT_AVAILABLE`) | **Resolved:** Added and baseline-approved in SRS 1.0.0 Appendix A.5 | Nakagamon (67070501064) |
 | 3 | Cross-user access returns 403 (SRS BR-04) even when the ID exists, which reveals that the ID exists | Accepted trade-off; documented here | Both |
-| 4 | Token stored in `sessionStorage` rather than an HttpOnly cookie | Accepted for simplicity; revisit if time allows in Sprint 3 | Onsinee (67070501078) |
+| 4 | Token stored in `sessionStorage` rather than an HttpOnly cookie | **Closed (1.1.3):** `sessionStorage` is kept for the final release; accepted as a known limitation (a script injected into the page could read the token; see Section 7) | Onsinee (67070501078) |
 | 5 | GCP component choice (Section 9.4) | **Resolved (1.1.2):** the components were provisioned by the course portal for Lab 5 and are recorded as built in Section 9.4 and `docs/labs/lab-05/deployment.md` | Nakagamon (67070501064) |
 | 6 | `userId` query parameter on self-scoped endpoints is rejected with 403 if different (Section 5.1) | Keep; needed to make cross-user tests on endpoints without IDs (AC-12b, AC-26c) | Both |
